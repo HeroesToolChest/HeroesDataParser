@@ -10,7 +10,7 @@
     </CardLayouts>
   </CUnit>
   <CAbilEffectInstant id="ZeratulSeekerInTheDark">
-    <hdp-ParentTalentArray valu="ZeratulSeekerInTheDark" />
+    <hdp-ParentTalentArray value="ZeratulSeekerInTheDark" />
   </CAbilEffectInstant>
   <CAbilEffectInstant id="ZeratulCleaveMightOfTheNerazim">
     <hdp-ParentAbilArray value="ZeratulMightOfTheNerazimDummy" />
