@@ -194,11 +194,23 @@
               "scale": {
                 "type": "number"
               },
+              "amountFormula": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "regenRate": {
                 "type": "number"
               },
               "regenScale": {
                 "type": "number"
+              },
+              "regenRateFormula": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "type": {
                 "type": [
@@ -234,11 +246,23 @@
               "scale": {
                 "type": "number"
               },
+              "amountFormula": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "regenRate": {
                 "type": "number"
               },
               "regenScale": {
                 "type": "number"
+              },
+              "regenRateFormula": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "regenDelay": {
                 "type": "number"
@@ -333,6 +357,12 @@
                 },
                 "damageScale": {
                   "type": "number"
+                },
+                "damageFormula": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "damageFactors": {
                   "type": "object",
