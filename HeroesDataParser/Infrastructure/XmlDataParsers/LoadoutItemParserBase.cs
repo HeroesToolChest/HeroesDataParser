@@ -1,10 +1,10 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public abstract class LoadoutItemParserBase<T> : StoreItemParserBase<T>
     where T : ElementObject, IElementObject, ILoadoutItem
 {
-    public LoadoutItemParserBase(ILogger logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public LoadoutItemParserBase(ILogger logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
     }
 
@@ -18,16 +18,16 @@ public abstract class LoadoutItemParserBase<T> : StoreItemParserBase<T>
         return collectionObject;
     }
 
-    protected override void SetProperties(T elementObject, StormElement stormElement)
+    protected override void SetProperties(T elementObject, StormXmlElement stormElement)
     {
         base.SetProperties(elementObject, stormElement);
     }
 
-    protected override void SetCommonProperties(T collectionObject, StormElement stormElement)
+    protected override void SetCommonProperties(T collectionObject, StormXmlElement stormElement)
     {
         base.SetCommonProperties(collectionObject, stormElement);
 
-        if (stormElement.DataValues.TryGetElementDataAt("attributeid", out StormElementData? attributeIdData))
-            collectionObject.AttributeId = attributeIdData.Value.GetString();
+        if (stormElement.TryGetMemberValue("AttributeId", out StormXmlValue attributeIdValue))
+            collectionObject.AttributeId = attributeIdValue.GetString();
     }
 }

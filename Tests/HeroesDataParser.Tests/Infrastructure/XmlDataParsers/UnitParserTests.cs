@@ -1,4 +1,4 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
 
 [TestClass]
 public class UnitParserTests
@@ -6,23 +6,23 @@ public class UnitParserTests
     private readonly ILogger<UnitParser> _logger;
     private readonly ILogger<GameStringTextService> _tooltipLogger;
     private readonly IOptions<RootOptions> _options;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
     private readonly IAbilityParser _abilityParser;
     private readonly IGameStringTextService _gameStringTextService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public UnitParserTests()
     {
         _logger = Substitute.For<ILogger<UnitParser>>();
         _tooltipLogger = Substitute.For<ILogger<GameStringTextService>>();
         _options = Substitute.For<IOptions<RootOptions>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
         _abilityParser = Substitute.For<IAbilityParser>();
         _gameStringTextService = Substitute.For<IGameStringTextService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
         _options.Value.Returns(new RootOptions()
         {
             GameStringText = new GameStringTextOptions()
@@ -32,7 +32,7 @@ public class UnitParserTests
         });
 
         // allow the real instance
-        _gameStringTextService = new GameStringTextService(_tooltipLogger, _options, _heroesXmlLoaderService);
+        _gameStringTextService = new GameStringTextService(_tooltipLogger, _options, _heroesStormLoaderService);
     }
 
     [TestMethod]
@@ -41,7 +41,7 @@ public class UnitParserTests
         // arrange
         string unitId = "HeroAbathur";
 
-        UnitParser unitParser = new(_logger, _options, _heroesXmlLoaderService, _abilityParser, _gameStringTextService);
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
 
         Ability abathurUltimateEvolutionAbility = new()
         {
@@ -66,8 +66,8 @@ public class UnitParserTests
             },
         };
 
-        _abilityParser.GetAbility(Arg.Is<StormElementData>(x => x.Field == "CardLayouts[0].LayoutButtons[24]")).Returns(abathurUltimateEvolutionAbility);
-        _abilityParser.GetAbility(Arg.Is<StormElementData>(x => x.Field == "CardLayouts[0].LayoutButtons[27]")).Returns(abathurSymbioteAbility);
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[24]"))).Returns(abathurUltimateEvolutionAbility);
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[27]"))).Returns(abathurSymbioteAbility);
 
         // act
         Unit? unit = unitParser.Parse(unitId);
@@ -90,16 +90,20 @@ public class UnitParserTests
             .Contain("HeroDummyVeterancy");
         unit.Life.LifeMax.Should().Be(685);
         unit.Life.LifeMaxScaling.Should().Be(0.04);
+        unit.Life.LifeMaxFormula.Should().Be("scaled(685,0.0400390625)");
         unit.Life.LifeRegenerationRate.Should().Be(1.4257);
         unit.Life.LifeRegenerationRateScaling.Should().Be(0.04);
+        unit.Life.LifeRegenerationRateFormula.Should().Be("scaled(0.089111328125,0.0400390625)*16"); // 1.4257/16 is stored as 365/4096
         unit.Life.LifeType!.RawText.Should().Be("Health");
         unit.Energy.EnergyMax.Should().Be(0);
         unit.Energy.EnergyRegenerationRate.Should().Be(0);
         unit.Energy.EnergyType.Should().BeNull();
         unit.Shield.ShieldMax.Should().Be(0);
         unit.Shield.ShieldMaxScaling.Should().Be(0);
+        unit.Shield.ShieldMaxFormula.Should().BeNull();
         unit.Shield.ShieldRegenerationRate.Should().Be(0);
         unit.Shield.ShieldRegenerationRateScaling.Should().Be(0);
+        unit.Shield.ShieldRegenerationRateFormula.Should().BeNull();
         unit.Shield.ShieldType!.RawText.Should().Be("Shields");
         unit.Armor.Should().BeEmpty();
         unit.UnitPortraits.MiniMapIcon.Should().Be("storm_ui_minimapicon_heros_infestor.png");
@@ -120,10 +124,11 @@ public class UnitParserTests
         abathurWeapon1.NameId.Should().Be("HeroAbathur");
         abathurWeapon1.Damage.Should().Be(26);
         abathurWeapon1.DamageScaling.Should().Be(0.04);
+        abathurWeapon1.DamageFormula.Should().Be("scaled(26,0.0400390625)");
         abathurWeapon1.AttacksPerSecond.Should().BeApproximately(1.429, 3);
 
         // we are not mocking all the ability returns
-        _abilityParser.Received(30).GetAbility(Arg.Any<StormElementData>());
+        _abilityParser.Received(30).GetAbility(Arg.Any<StormXmlMember>());
         _abilityParser.Received(24).GetAbility(Arg.Any<string>());
     }
 
@@ -133,7 +138,7 @@ public class UnitParserTests
         // arrange
         string unitId = "HeroFenix";
 
-        UnitParser unitParser = new(_logger, _options, _heroesXmlLoaderService, _abilityParser, _gameStringTextService);
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
 
         // act
         Unit? unit = unitParser.Parse(unitId);
@@ -145,6 +150,23 @@ public class UnitParserTests
         unit.Shield.ShieldRegenerationRate.Should().Be(76);
         unit.Shield.ShieldRegenerationDelay.Should().Be(5);
         unit.Shield.ShieldType!.RawText.Should().Be("Shields");
+        unit.UnitPortraits.TargetInfoPanel.Should().Be("storm_ui_ingame_partyframe_fenix.png"); // from an Image with an index
+    }
+
+    [TestMethod]
+    public void Parse_GroupIconHasMultipleImages_ReturnsLastImageThatIsSet()
+    {
+        // arrange - the images are the clone's own icon, an empty one, then the hero's portrait
+        string unitId = "SamuroMirrorImage";
+
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
+
+        // act
+        Unit? unit = unitParser.Parse(unitId);
+
+        // assert
+        unit.Should().NotBeNull();
+        unit.UnitPortraits.TargetInfoPanel.Should().Be("storm_ui_ingame_partyframe_samuro.png");
     }
 
     [TestMethod]
@@ -153,7 +175,7 @@ public class UnitParserTests
         // arrange
         string unitId = "AbathurSymbiote";
 
-        UnitParser unitParser = new(_logger, _options, _heroesXmlLoaderService, _abilityParser, _gameStringTextService);
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
 
         // act
         Unit? unit = unitParser.Parse(unitId);
@@ -165,7 +187,7 @@ public class UnitParserTests
         unit.Description!.RawText.Should().Be("Spawn and attach a Symbiote...");
         unit.Attributes.Should().HaveCount(6);
 
-        _abilityParser.Received(10).GetAbility(Arg.Any<StormElementData>());
+        _abilityParser.Received(10).GetAbility(Arg.Any<StormXmlMember>());
         _abilityParser.Received(7).GetAbility(Arg.Any<string>());
     }
 
@@ -175,16 +197,16 @@ public class UnitParserTests
         // arrange
         string unitId = "HeroAbathur";
 
-        UnitParser unitParser = new(_logger, _options, _heroesXmlLoaderService, _abilityParser, _gameStringTextService);
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
 
-        _abilityParser.GetAbility(Arg.Is<StormElementData>(x => x.Field == "CardLayouts[0].LayoutButtons[25]")).Returns(new Ability()
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[25]"))).Returns(new Ability()
         {
             AbilityElementId = "AbathurEvolveMonstrosityActiveSymbiote",
             ButtonElementId = "EvolveMonstrosityActiveHotbar",
             AbilityType = AbilityType.Heroic,
             ParentAbilityElementIds = ["AbathurEvolveMonstrosity"],
         });
-        _abilityParser.GetAbility(Arg.Is<StormElementData>(x => x != null && x.Field == "CardLayouts[0].LayoutButtons[26]")).Returns(new Ability()
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[26]"))).Returns(new Ability()
         {
             AbilityElementId = "AbathurEvolveMonstrosity",
             ButtonElementId = "AbathurEvolveMonstrosityHotbar",
@@ -208,9 +230,9 @@ public class UnitParserTests
         // arrange
         string unitId = "HeroAlarak";
 
-        UnitParser unitParser = new(_logger, _options, _heroesXmlLoaderService, _abilityParser, _gameStringTextService);
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
 
-        _abilityParser.GetAbility(Arg.Is<StormElementData>(x => x.Field == "CardLayouts[0].LayoutButtons[32]")).Returns(new Ability()
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[32]"))).Returns(new Ability()
         {
             AbilityElementId = "AlarakDeadlyChargeExecute2ndHeroic",
             ButtonElementId = "AlarakUnleashDeadlyCharge",
@@ -218,7 +240,7 @@ public class UnitParserTests
             Tier = AbilityTier.Trait,
             ParentAbilityElementIds = ["AlarakDeadlyChargeActivate2ndHeroic"],
         });
-        _abilityParser.GetAbility(Arg.Is<StormElementData>(x => x.Field == "CardLayouts[0].LayoutButtons[33]")).Returns(new Ability()
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[33]"))).Returns(new Ability()
         {
             AbilityElementId = "AlarakDeadlyChargeActivate2ndHeroic",
             ButtonElementId = "AlarakDeadlyCharge2ndHeroicSadism",
@@ -242,7 +264,7 @@ public class UnitParserTests
         // arrange
         string unitId = "HeroAmazon";
 
-        UnitParser unitParser = new(_logger, _options, _heroesXmlLoaderService, _abilityParser, _gameStringTextService)
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService)
         {
             AllowHiddenAbilities = false,
         };
@@ -263,33 +285,33 @@ public class UnitParserTests
         // arrange
         string unitId = "HeroAmazon";
 
-        UnitParser unitParser = new(_logger, _options, _heroesXmlLoaderService, _abilityParser, _gameStringTextService)
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService)
         {
             AllowSpecialAbilities = allow,
         };
 
-        _abilityParser.GetAbility(Arg.Is<StormElementData>(x => x.Field == "CardLayouts[0].LayoutButtons[13]")).Returns(new Ability()
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[13]"))).Returns(new Ability()
         {
             AbilityElementId = "stop",
             ButtonElementId = "Tease",
             AbilityType = AbilityType.Taunt,
             Tier = AbilityTier.Taunt,
         });
-        _abilityParser.GetAbility(Arg.Is<StormElementData>(x => x.Field == "CardLayouts[0].LayoutButtons[14]")).Returns(new Ability()
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[14]"))).Returns(new Ability()
         {
             AbilityElementId = "stop",
             ButtonElementId = "Dance",
             AbilityType = AbilityType.Dance,
             Tier = AbilityTier.Dance,
         });
-        _abilityParser.GetAbility(Arg.Is<StormElementData>(x => x.Field == "CardLayouts[0].LayoutButtons[20]")).Returns(new Ability()
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[20]"))).Returns(new Ability()
         {
             AbilityElementId = "LootSpray",
             ButtonElementId = "LootSpray",
             AbilityType = AbilityType.Spray,
             Tier = AbilityTier.Spray,
         });
-        _abilityParser.GetAbility(Arg.Is<StormElementData>(x => x.Field == "CardLayouts[0].LayoutButtons[21]")).Returns(new Ability()
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[21]"))).Returns(new Ability()
         {
             AbilityElementId = "LootYellVoiceLine",
             ButtonElementId = "LootYellVoiceLine",
@@ -313,12 +335,12 @@ public class UnitParserTests
         // arrange
         string unitId = "HeroHpTESTHero";
 
-        UnitParser unitParser = new(_logger, _options, _heroesXmlLoaderService, _abilityParser, _gameStringTextService)
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService)
         {
             AllowHiddenAbilities = allow,
         };
 
-        _abilityParser.GetAbility(Arg.Is<StormElementData>(x => x.Field == "CardLayouts[0].LayoutButtons[0]")).Returns(new Ability()
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[0]"))).Returns(new Ability()
         {
             AbilityElementId = "Test",
             ButtonElementId = "Test",
@@ -331,7 +353,7 @@ public class UnitParserTests
 
         // assert
         unit.Should().NotBeNull();
-        _abilityParser.Received().GetAbility(Arg.Any<StormElementData>());
+        _abilityParser.Received().GetAbility(Arg.Any<StormXmlMember>());
         unit.Abilities.Should().HaveCount(count);
     }
 
@@ -341,7 +363,7 @@ public class UnitParserTests
         // arrange
         string unitId = "HeroCho";
 
-        UnitParser unitParser = new(_logger, _options, _heroesXmlLoaderService, _abilityParser, _gameStringTextService);
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
 
         // act
         Unit? unit = unitParser.Parse(unitId);
@@ -373,7 +395,7 @@ public class UnitParserTests
         // arrange
         string unitId = "HeroTracer";
 
-        UnitParser unitParser = new(_logger, _options, _heroesXmlLoaderService, _abilityParser, _gameStringTextService);
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
 
         // act
         Unit? unit = unitParser.Parse(unitId);
@@ -394,9 +416,9 @@ public class UnitParserTests
         // arrange
         string unitId = "HeroDeathwing";
 
-        UnitParser unitParser = new(_logger, _options, _heroesXmlLoaderService, _abilityParser, _gameStringTextService);
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
 
-        _abilityParser.GetBehaviorAbility(Arg.Is<StormElementData>(x => x.Field == "Buttons[0]")).Returns(new Ability()
+        _abilityParser.GetBehaviorAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Behavior", "DeathwingFormSwitchAbility", "Buttons[0]"))).Returns(new Ability()
         {
             AbilityElementId = "Test",
             ButtonElementId = "Test",
@@ -420,7 +442,7 @@ public class UnitParserTests
         // arrange
         string unitId = "HeroDeathwing";
 
-        UnitParser unitParser = new(_logger, _options, _heroesXmlLoaderService, _abilityParser, _gameStringTextService);
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
 
         Ability deathwingLavaBurstAbility = new()
         {
@@ -435,7 +457,7 @@ public class UnitParserTests
             },
         };
 
-        _abilityParser.GetBehaviorAbility(Arg.Is<StormElementData>(x => x.Field == "Buttons[0]")).Returns(new Ability()
+        _abilityParser.GetBehaviorAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Behavior", "DeathwingFormSwitchAbility", "Buttons[0]"))).Returns(new Ability()
         {
             AbilityElementId = "DeathwingFormSwitch",
             ButtonElementId = "DeathwingFormSwitch",
@@ -443,7 +465,7 @@ public class UnitParserTests
             Tier = AbilityTier.Activable,
         });
 
-        _abilityParser.GetAbility(Arg.Is<StormElementData>(x => x.Field == "CardLayouts[0].LayoutButtons[29]")).Returns(deathwingLavaBurstAbility);
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[29]"))).Returns(deathwingLavaBurstAbility);
 
         // act
         Unit? unit = unitParser.Parse(unitId);
@@ -456,7 +478,7 @@ public class UnitParserTests
         unit.SubAbilities.Should().ContainKey(new AbilityLinkId("DeathwingFormSwitch", "DeathwingFormSwitch", AbilityType.Active));
 
         // we are not mocking all the ability returns
-        _abilityParser.Received(35).GetAbility(Arg.Any<StormElementData>());
+        _abilityParser.Received(35).GetAbility(Arg.Any<StormXmlMember>());
         _abilityParser.Received(30).GetAbility(Arg.Any<string>());
     }
 
@@ -466,7 +488,7 @@ public class UnitParserTests
         // arrange
         string unitId = "HeroDVaMech";
 
-        UnitParser unitParser = new(_logger, _options, _heroesXmlLoaderService, _abilityParser, _gameStringTextService);
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
 
         Ability dVaMechBunnyHopHeroicOff = new()
         {
@@ -485,8 +507,8 @@ public class UnitParserTests
             Tier = AbilityTier.Heroic,
         };
 
-        _abilityParser.GetAbility(Arg.Is<StormElementData>(x => x.Field == "CardLayouts[0].LayoutButtons[23]")).Returns(dVaMechBunnyHopHeroicOff);
-        _abilityParser.GetAbility(Arg.Is<StormElementData>(x => x.Field == "CardLayouts[0].LayoutButtons[24]")).Returns(dVaMechBunnyHopHeroicOn);
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[23]"))).Returns(dVaMechBunnyHopHeroicOff);
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[24]"))).Returns(dVaMechBunnyHopHeroicOn);
 
         // act
         Unit? unit = unitParser.Parse(unitId);
@@ -503,7 +525,7 @@ public class UnitParserTests
         // arrange
         string unitId = "HeroFenix";
 
-        UnitParser unitParser = new(_logger, _options, _heroesXmlLoaderService, _abilityParser, _gameStringTextService);
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
 
         Ability fenixShieldCapacitorPassiveAbility = new()
         {
@@ -522,8 +544,8 @@ public class UnitParserTests
             ParentAbilityLinkIds = [new AbilityLinkId(AbilityTalentParserBase.PassiveAbilityElementId, "FenixShieldCapacitor", AbilityType.Trait)],
         };
 
-        _abilityParser.GetAbility(Arg.Is<StormElementData>(x => x.Field == "CardLayouts[0].LayoutButtons[32]")).Returns(fenixShieldCapacitorPassiveAbility);
-        _abilityParser.GetAbility(Arg.Is<StormElementData>(x => x.Field == "CardLayouts[0].LayoutButtons[33]")).Returns(fenixShieldCapacitorVisualAbility);
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[32]"))).Returns(fenixShieldCapacitorPassiveAbility);
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[33]"))).Returns(fenixShieldCapacitorVisualAbility);
 
         // act
         Unit? unit = unitParser.Parse(unitId);
@@ -540,7 +562,7 @@ public class UnitParserTests
         // arrange
         string unitId = "HeroNecromancer";
 
-        UnitParser unitParser = new(_logger, _options, _heroesXmlLoaderService, _abilityParser, _gameStringTextService);
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
 
         Ability necromancerBoneArmorBehaviorAbility = new()
         {
@@ -566,9 +588,9 @@ public class UnitParserTests
             Tier = AbilityTier.Activable,
         };
 
-        _abilityParser.GetBehaviorAbility(Arg.Is<StormElementData>(x => x.Field == "Buttons[0]")).Returns(necromancerBoneArmorBehaviorAbility);
-        _abilityParser.GetBehaviorAbility(Arg.Is<StormElementData>(x => x.Field == "Buttons[1]")).Returns(necromancerBoneArmorAbilBacklashBehaviorAbility);
-        _abilityParser.GetBehaviorAbility(Arg.Is<StormElementData>(x => x.Field == "Buttons[2]")).Returns(necromancerBoneArmorAbilShacklerAbility);
+        _abilityParser.GetBehaviorAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Behavior", "NecromancerBoneArmor", "Buttons[0]"))).Returns(necromancerBoneArmorBehaviorAbility);
+        _abilityParser.GetBehaviorAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Behavior", "NecromancerBoneArmor", "Buttons[1]"))).Returns(necromancerBoneArmorAbilBacklashBehaviorAbility);
+        _abilityParser.GetBehaviorAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Behavior", "NecromancerBoneArmor", "Buttons[2]"))).Returns(necromancerBoneArmorAbilShacklerAbility);
 
         // act
         Unit? unit = unitParser.Parse(unitId);
@@ -587,7 +609,7 @@ public class UnitParserTests
         // arrange
         string unitId = "HeroSamuro";
 
-        UnitParser unitParser = new(_logger, _options, _heroesXmlLoaderService, _abilityParser, _gameStringTextService);
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
 
         _abilityParser.GetUnitButtonAbility("SamuroSelectSamuroPrime").Returns(new Ability()
         {
@@ -613,4 +635,189 @@ public class UnitParserTests
         unit.Abilities[AbilityTier.Activable][0].LinkId.ToString().Should().Be(":PASSIVE:|SamuroSelectSamuroPrime|Active");
         unit.Abilities[AbilityTier.Activable][1].LinkId.ToString().Should().Be(":PASSIVE:|SamuroSelectAll|Active");
     }
+
+    [TestMethod]
+    public void Parse_TwoLayoutButtonsAreTheSameAbility_AddsAbilityOnce()
+    {
+        // arrange - like Chen's HearthstoneBrew, which is at LayoutButtons index 1 and is also an added LayoutButtons
+        string unitId = "HeroAmazon";
+
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
+
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[13]"))).Returns(CreateHearthstoneAbility());
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[14]"))).Returns(CreateHearthstoneAbility());
+
+        // act
+        Unit? unit = unitParser.Parse(unitId);
+
+        // assert
+        unit.Should().NotBeNull();
+        unit.Abilities.Should().ContainSingle();
+        unit.Abilities[AbilityTier.Hearth].Should().ContainSingle()
+            .Which.LinkId.ToString().Should().Be("Hearthstone|HearthstoneBrew|B");
+    }
+
+    [TestMethod]
+    public void Parse_TwoLayoutButtonsAreTheSameAbilityButDifferentButton_AddsBothAbilities()
+    {
+        // arrange
+        string unitId = "HeroAmazon";
+
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
+
+        Ability hearthstoneNoMana = CreateHearthstoneAbility();
+        hearthstoneNoMana.ButtonElementId = "HearthstoneNoMana";
+
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[13]"))).Returns(CreateHearthstoneAbility());
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[14]"))).Returns(hearthstoneNoMana);
+
+        // act
+        Unit? unit = unitParser.Parse(unitId);
+
+        // assert
+        unit.Should().NotBeNull();
+        unit.Abilities[AbilityTier.Hearth].Select(x => x.LinkId.ToString()).Should()
+            .Equal("Hearthstone|HearthstoneBrew|B", "Hearthstone|HearthstoneNoMana|B");
+    }
+
+    [TestMethod]
+    public void Parse_TwoLayoutButtonsAreTheSameSubAbility_AddsSubAbilityOnce()
+    {
+        // arrange
+        string unitId = "HeroDVaMech";
+
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
+
+        Ability dVaMechBunnyHopHeroicOn = new()
+        {
+            AbilityElementId = "DVaMechBunnyHopHeroic",
+            ButtonElementId = "DVaBunnyHopOn",
+            AbilityType = AbilityType.Heroic,
+            Tier = AbilityTier.Heroic,
+        };
+
+        static Ability CreateBunnyHopOff() => new()
+        {
+            AbilityElementId = "DVaMechBunnyHopHeroic",
+            ButtonElementId = "DVaBunnyHopOff",
+            AbilityType = AbilityType.Heroic,
+            Tier = AbilityTier.Heroic,
+            ParentAbilityElementIds = ["DVaMechBunnyHopHeroic"],
+        };
+
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[22]"))).Returns(CreateBunnyHopOff());
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[23]"))).Returns(CreateBunnyHopOff());
+        _abilityParser.GetAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Unit", unitId, "CardLayouts[0].LayoutButtons[24]"))).Returns(dVaMechBunnyHopHeroicOn);
+
+        // act
+        Unit? unit = unitParser.Parse(unitId);
+
+        // assert
+        unit.Should().NotBeNull();
+        unit.Abilities[AbilityTier.Heroic].Should().ContainSingle();
+        unit.SubAbilities[new AbilityLinkId("DVaMechBunnyHopHeroic", "DVaBunnyHopOn", AbilityType.Heroic)][AbilityTier.Heroic].Should().ContainSingle()
+            .Which.ButtonElementId.Should().Be("DVaBunnyHopOff");
+    }
+
+    [TestMethod]
+    public void Parse_TwoBehaviorButtonsAreTheSameAbility_AddsAbilityOnce()
+    {
+        // arrange
+        string unitId = "HeroNecromancer";
+
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
+
+        static Ability CreateBoneArmorAbility() => new()
+        {
+            AbilityElementId = "NecromancerBoneArmor",
+            ButtonElementId = "NecromancerBoneArmor",
+            AbilityType = AbilityType.Active,
+            Tier = AbilityTier.Activable,
+        };
+
+        _abilityParser.GetBehaviorAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Behavior", "NecromancerBoneArmor", "Buttons[0]"))).Returns(CreateBoneArmorAbility());
+        _abilityParser.GetBehaviorAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Behavior", "NecromancerBoneArmor", "Buttons[1]"))).Returns(CreateBoneArmorAbility());
+
+        // act
+        Unit? unit = unitParser.Parse(unitId);
+
+        // assert
+        unit.Should().NotBeNull();
+        unit.Abilities[AbilityTier.Activable].Should().ContainSingle()
+            .Which.LinkId.ToString().Should().Be("NecromancerBoneArmor|NecromancerBoneArmor|Active");
+    }
+
+    [TestMethod]
+    public void Parse_TwoUnitButtonsAreTheSameAbility_AddsAbilityOnce()
+    {
+        // arrange
+        string unitId = "HeroSamuro";
+
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
+
+        static Ability CreateSelectAllAbility() => new()
+        {
+            AbilityElementId = AbilityTalentParserBase.PassiveAbilityElementId,
+            ButtonElementId = "SamuroSelectAll",
+            AbilityType = AbilityType.Active,
+            Tier = AbilityTier.Activable,
+        };
+
+        _abilityParser.GetUnitButtonAbility("SamuroSelectSamuroPrime").Returns(CreateSelectAllAbility());
+        _abilityParser.GetUnitButtonAbility("SamuroSelectAll").Returns(CreateSelectAllAbility());
+
+        // act
+        Unit? unit = unitParser.Parse(unitId);
+
+        // assert
+        unit.Should().NotBeNull();
+        unit.Abilities[AbilityTier.Activable].Should().ContainSingle()
+            .Which.LinkId.ToString().Should().Be(":PASSIVE:|SamuroSelectAll|Active");
+    }
+
+    [TestMethod]
+    public void Parse_UnitButtonAbilityIsTheSameAsLayoutButtonAbility_KeepsLayoutButtonAbility()
+    {
+        // arrange
+        string unitId = "HeroSamuro";
+
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
+
+        Ability layoutButtonAbility = new()
+        {
+            AbilityElementId = AbilityTalentParserBase.PassiveAbilityElementId,
+            ButtonElementId = "SamuroSelectAll",
+            AbilityType = AbilityType.Active,
+            Tier = AbilityTier.Activable,
+        };
+
+        Ability unitButtonAbility = new()
+        {
+            AbilityElementId = AbilityTalentParserBase.PassiveAbilityElementId,
+            ButtonElementId = "SamuroSelectAll",
+            AbilityType = AbilityType.Active,
+            Tier = AbilityTier.Activable,
+        };
+
+        // every layout button is the same ability, so it is added once
+        _abilityParser.GetAbility(Arg.Any<StormXmlMember>()).Returns(layoutButtonAbility);
+        _abilityParser.GetUnitButtonAbility("SamuroSelectAll").Returns(unitButtonAbility);
+
+        // act
+        Unit? unit = unitParser.Parse(unitId);
+
+        // assert
+        unit.Should().NotBeNull();
+        _abilityParser.Received().GetUnitButtonAbility("SamuroSelectAll");
+        unit.Abilities[AbilityTier.Activable].Should().ContainSingle()
+            .Which.Should().BeSameAs(layoutButtonAbility);
+    }
+
+    private static Ability CreateHearthstoneAbility() => new()
+    {
+        AbilityElementId = "Hearthstone",
+        ButtonElementId = "HearthstoneBrew",
+        AbilityType = AbilityType.B,
+        Tier = AbilityTier.Hearth,
+    };
 }

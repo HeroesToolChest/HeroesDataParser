@@ -1,4 +1,4 @@
-﻿using Serilog.Context;
+using Serilog.Context;
 
 namespace HeroesDataParser.Infrastructure.Extractors;
 
@@ -7,7 +7,7 @@ public class MapDataExtractorService : IMapDataExtractorService
     private readonly ILogger<MapDataExtractorService> _logger;
     private readonly RootOptions _options;
     private readonly IAnsiConsole _console;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
     private readonly IDataParser<Map> _mapDataParser;
     private readonly IResultSummaryService _resultSummaryService;
     private readonly Stopwatch _stopwatch = new();
@@ -16,14 +16,14 @@ public class MapDataExtractorService : IMapDataExtractorService
         ILogger<MapDataExtractorService> logger,
         IOptions<RootOptions> options,
         IAnsiConsole console,
-        IHeroesXmlLoaderService heroesXmlLoaderService,
+        IHeroesStormLoaderService heroesStormLoaderService,
         IDataParser<Map> mapDataParser,
         IResultSummaryService resultSummaryService)
     {
         _logger = logger;
         _options = options.Value;
         _console = console;
-        _heroesXmlLoaderService = heroesXmlLoaderService;
+        _heroesStormLoaderService = heroesStormLoaderService;
         _mapDataParser = mapDataParser;
         _resultSummaryService = resultSummaryService;
     }
@@ -32,15 +32,15 @@ public class MapDataExtractorService : IMapDataExtractorService
     {
         _stopwatch.Restart();
 
-        int currentXmlCount = _heroesXmlLoaderService.HeroesXmlLoader.GetCountOfXmlDataFiles();
-        int currentFontStyleCount = _heroesXmlLoaderService.HeroesXmlLoader.GetCountOfFontStyleFiles();
-        int currentGameStringCount = _heroesXmlLoaderService.HeroesXmlLoader.GetCountOfGameStringsFiles();
+        int currentXmlCount = _heroesStormLoaderService.HeroesLoader.GetCountOfXmlDataFiles();
+        int currentFontStyleCount = _heroesStormLoaderService.HeroesLoader.GetCountOfFontStyleFiles();
+        int currentGameStringCount = _heroesStormLoaderService.HeroesLoader.GetCountOfGameStringsFiles();
 
         _logger.LogDebug("Starting data extractor for data object type {DataObjectType}", _mapDataParser.DataObjectType);
 
         SortedDictionary<string, Map> parsedMaps = new(StringComparer.Ordinal);
 
-        IEnumerable<string> mapTitles = _heroesXmlLoaderService.HeroesXmlLoader.GetMapTitles()
+        IEnumerable<string> mapTitles = _heroesStormLoaderService.HeroesLoader.GetMapTitles()
             .OrderBy(x => x);
 
         _logger.LogDebug("Map ids: {@MapIds}", mapTitles);
@@ -55,11 +55,11 @@ public class MapDataExtractorService : IMapDataExtractorService
             {
                 _console.MarkupLineInterpolated($"[DarkSeaGreen2]{(_options.StorageLoad.Type == StorageType.Online ? "Downloading" : "Loading")} '{mapTitle}' mod[/]...");
 
-                _heroesXmlLoaderService.HeroesXmlLoader.LoadMapMod(mapTitle);
+                _heroesStormLoaderService.HeroesLoader.LoadMapMod(mapTitle);
 
-                _console.MarkupLineInterpolated($"{_heroesXmlLoaderService.HeroesXmlLoader.GetCountOfXmlDataFiles() - currentXmlCount,6} xml files loaded");
-                _console.MarkupLineInterpolated($"{_heroesXmlLoaderService.HeroesXmlLoader.GetCountOfFontStyleFiles() - currentFontStyleCount,6} storm style files loaded");
-                _console.MarkupLineInterpolated($"{_heroesXmlLoaderService.HeroesXmlLoader.GetCountOfGameStringsFiles() - currentGameStringCount,6} gamestring files loaded");
+                _console.MarkupLineInterpolated($"{_heroesStormLoaderService.HeroesLoader.GetCountOfXmlDataFiles() - currentXmlCount,6} xml files loaded");
+                _console.MarkupLineInterpolated($"{_heroesStormLoaderService.HeroesLoader.GetCountOfFontStyleFiles() - currentFontStyleCount,6} storm style files loaded");
+                _console.MarkupLineInterpolated($"{_heroesStormLoaderService.HeroesLoader.GetCountOfGameStringsFiles() - currentGameStringCount,6} gamestring files loaded");
 
                 Map? map = null;
 
@@ -97,7 +97,7 @@ public class MapDataExtractorService : IMapDataExtractorService
             }
         }
 
-        _heroesXmlLoaderService.HeroesXmlLoader.UnloadMapMod();
+        _heroesStormLoaderService.HeroesLoader.UnloadMapMod();
 
         _stopwatch.Stop();
         _logger.LogDebug("Map data extractor complete for data object type {DataObjectType}", _mapDataParser.DataObjectType);

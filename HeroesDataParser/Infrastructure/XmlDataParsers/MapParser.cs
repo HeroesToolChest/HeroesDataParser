@@ -1,4 +1,4 @@
-﻿using Serilog.Context;
+using Serilog.Context;
 
 namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
@@ -6,8 +6,8 @@ public class MapParser : DataParser<Map>
 {
     private readonly ILogger<MapParser> _logger;
 
-    public MapParser(ILogger<MapParser> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public MapParser(ILogger<MapParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
         _logger = logger;
     }
@@ -19,8 +19,7 @@ public class MapParser : DataParser<Map>
     {
         _logger.LogTrace("Parsing map title {MapTitle}", id);
 
-        StormMap? stormMap = HeroesXmlLoader.GetStormMap(id);
-        if (stormMap is null)
+        if (!HeroesLoader.TryGetStormMap(id, out StormMap? stormMap))
         {
             _logger.LogWarning("Could not find s2m data for map title {MapTitle}", id);
             return null;
@@ -36,8 +35,7 @@ public class MapParser : DataParser<Map>
                 MapSize = new MapSize(stormMap.MapSize.X, stormMap.MapSize.Y),
             };
 
-            StormElement? stormElement = HeroesData.GetCompleteStormElement(DataObjectType, stormMap.MapLink);
-            if (stormElement is null)
+            if (!StormCatalog.TryGetElement(DataObjectType, stormMap.MapLink, out StormXmlElement? stormElement))
                 _logger.LogWarning("No storm element found for map link {MapLink} of map title {MapTitle}", stormMap.MapLink, id);
             else
                 SetDataFromXmlFiles(stormElement, map, stormMap);
@@ -52,7 +50,7 @@ public class MapParser : DataParser<Map>
         }
     }
 
-    protected override void SetProperties(Map elementObject, StormElement stormElement)
+    protected override void SetProperties(Map elementObject, StormXmlElement stormElement)
     {
         // Parse method was overridden, so this method is not needed
         return;
@@ -74,22 +72,18 @@ public class MapParser : DataParser<Map>
             map.Name = new GameStringText(name, Options.CurrentLocale);
     }
 
-    private void SetDataFromXmlFiles(StormElement stormElement, Map map, StormMap stormMap)
+    private void SetDataFromXmlFiles(StormXmlElement stormElement, Map map, StormMap stormMap)
     {
-        if (stormElement.DataValues.TryGetElementDataAt("DraftIntroImage", out StormElementData? draftIntroImageData))
+        if (stormElement.TryGetMemberValue("DraftIntroImage", out StormXmlValue draftIntroImageData))
         {
-            string imagePath = draftIntroImageData.Value.GetString();
+            string imagePath = draftIntroImageData.GetString();
 
             if (imagePath.StartsWith("assets", StringComparison.OrdinalIgnoreCase))
             {
-                StormFile? stormAssetFile = HeroesData.GetStormAssetFile(imagePath);
-                if (stormAssetFile is not null)
+                if (StormCatalog.TryGetAssetFile(imagePath, out StormFile? stormAssetFile))
                 {
-                    map.LoadingScreenImage = GetImagePath(stormAssetFile.StormPath.Path);
-                    map.LoadingScreenImagePath = new ImagePath()
-                    {
-                        FilePath = stormAssetFile.StormPath.Path,
-                    };
+                    map.LoadingScreenImage = GetImagePath(stormAssetFile.RelativePath);
+                    map.LoadingScreenImagePath = CreateImagePath(stormAssetFile);
                 }
             }
             else
@@ -112,28 +106,24 @@ public class MapParser : DataParser<Map>
 
         if (stormMap.ReplayPreviewImagePath.StartsWith("assets", StringComparison.OrdinalIgnoreCase))
         {
-            StormFile? stormAssetFile = HeroesData.GetStormAssetFile(stormMap.ReplayPreviewImagePath);
-            if (stormAssetFile is not null)
+            if (StormCatalog.TryGetAssetFile(stormMap.ReplayPreviewImagePath, out StormFile? stormAssetFile))
             {
-                map.ReplayPreviewImage = GetImagePath(stormAssetFile.StormPath.Path);
-                map.ReplayPreviewImagePath = new ImagePath()
-                {
-                    FilePath = stormAssetFile.StormPath.Path,
-                };
+                map.ReplayPreviewImage = GetImagePath(stormAssetFile.RelativePath);
+                map.ReplayPreviewImagePath = CreateImagePath(stormAssetFile);
             }
 
             return;
         }
 
         // mpq file
-        if (!HeroesXmlLoader.FileExists(stormMap.S2MAFilePath, stormMap.ReplayPreviewImagePath))
+        if (!HeroesLoader.FileExists(stormMap.S2MAFilePath, stormMap.ReplayPreviewImagePath))
         {
             string replayPreviewImageFileName = Path.GetFileName(stormMap.ReplayPreviewImagePath);
 
             string baseAssetPath = Path.Combine("base.stormassets", replayPreviewImageFileName);
             string mpqBaseAssetPath = string.Join('\\', "base.stormassets", replayPreviewImageFileName);
 
-            if (!HeroesXmlLoader.FileExists(stormMap.S2MAFilePath, mpqBaseAssetPath))
+            if (!HeroesLoader.FileExists(stormMap.S2MAFilePath, mpqBaseAssetPath))
             {
                 _logger.LogWarning("Could not find replay preview image {ReplayPreviewImagePath} in mpq {S2MAFilePath} or base.stormassets", stormMap.ReplayPreviewImagePath, stormMap.S2MAFilePath);
                 return;
@@ -159,15 +149,14 @@ public class MapParser : DataParser<Map>
 
     private void SetMapObjectives(Map map, StormMap stormMap)
     {
-        StormFile? layoutStormFile = HeroesData.GetStormLayoutFile(stormMap.LayoutFilePath);
-        if (layoutStormFile is null)
+        if (!StormCatalog.TryGetStormLayoutFile(stormMap.LayoutFilePath, out StormFile? layoutStormFile))
         {
             _logger.LogWarning("No StormFile found for {LayoutFilePath}", stormMap.LayoutFilePath);
 
             return;
         }
 
-        if (!HeroesXmlLoader.FileExists(layoutStormFile))
+        if (!HeroesLoader.FileExists(layoutStormFile))
         {
             _logger.LogWarning("No layout file found for {@LayoutStormFile}", layoutStormFile);
 
@@ -208,7 +197,7 @@ public class MapParser : DataParser<Map>
 
     private XDocument GetLayoutDocument(StormFile layoutStormFile)
     {
-        using Stream layoutFileStream = HeroesXmlLoader.GetFile(layoutStormFile);
+        using Stream layoutFileStream = HeroesLoader.GetFile(layoutStormFile);
         return XDocument.Load(layoutFileStream);
     }
 
@@ -226,14 +215,10 @@ public class MapParser : DataParser<Map>
 
             if (!string.IsNullOrEmpty(resolvedTexturePath))
             {
-                StormFile? stormAssetFile = HeroesData.GetStormAssetFile(resolvedTexturePath);
-                if (stormAssetFile is not null)
+                if (StormCatalog.TryGetAssetFile(resolvedTexturePath, out StormFile? stormAssetFile))
                 {
-                    mapIcon.Image = Path.ChangeExtension(Path.GetFileName(stormAssetFile.StormPath.Path), StaticImageFileExtension);
-                    mapIcon.ImagePath = new ImagePath()
-                    {
-                        FilePath = stormAssetFile.StormPath.Path,
-                    };
+                    mapIcon.Image = Path.ChangeExtension(Path.GetFileName(stormAssetFile.RelativePath), StaticImageFileExtension);
+                    mapIcon.ImagePath = CreateImagePath(stormAssetFile);
                 }
                 else
                 {
@@ -280,12 +265,7 @@ public class MapParser : DataParser<Map>
 
         if (assetPath.StartsWith('@'))
         {
-#if DEBUG
-            StormAssetString? stormAssetString = HeroesData.GetStormAssetString(assetPath[1..]);
-            return stormAssetString?.Value;
-#else
-            return HeroesData.GetStormAssetString(assetPath.AsSpan()[1..]);
-#endif
+            return StormCatalog.TryGetAssetString(assetPath.AsSpan()[1..], out string? assetString) ? assetString : null;
         }
 
         return assetPath;
@@ -298,21 +278,10 @@ public class MapParser : DataParser<Map>
 
         if (assetPath.StartsWith('@'))
         {
-#if DEBUG
-            string assetPathLookup = assetPath[1..];
-
-            StormAssetString? stormAssetString = HeroesData.GetStormAssetString(assetPathLookup);
-            string? value = stormAssetString?.Value;
-
-            if (value is null)
-                return GameStringTextService.GetGameStringTextFromId(assetPathLookup);
-#else
             ReadOnlySpan<char> assetPathLookup = assetPath.AsSpan()[1..];
 
-            string? value = HeroesData.GetStormAssetString(assetPathLookup);
-            if (value is null)
+            if (!StormCatalog.AssetStringExists(assetPathLookup))
                 return GameStringTextService.GetGameStringTextFromId(assetPathLookup.ToString());
-#endif
         }
 
         return new GameStringText(assetPath);

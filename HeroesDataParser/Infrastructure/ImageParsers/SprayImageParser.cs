@@ -1,9 +1,9 @@
-﻿namespace HeroesDataParser.Infrastructure.ImageParsers;
+namespace HeroesDataParser.Infrastructure.ImageParsers;
 
 public class SprayImageParser : ImageParserBase<Spray>
 {
-    public SprayImageParser(ILogger<SprayImageParser> logger, IHeroesXmlLoaderService heroesXmlLoaderService)
-        : base(logger, heroesXmlLoaderService)
+    public SprayImageParser(ILogger<SprayImageParser> logger, IHeroesStormLoaderService heroesStormLoaderService)
+        : base(logger, heroesStormLoaderService)
     {
     }
 

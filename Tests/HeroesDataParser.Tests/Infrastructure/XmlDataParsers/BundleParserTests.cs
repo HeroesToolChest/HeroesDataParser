@@ -1,31 +1,31 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
 
 [TestClass]
 public class BundleParserTests
 {
     private readonly ILogger<BundleParser> _logger;
     private readonly IOptions<RootOptions> _options;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
     private readonly IGameStringTextService _gameStringTextService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public BundleParserTests()
     {
         _logger = Substitute.For<ILogger<BundleParser>>();
         _options = Substitute.For<IOptions<RootOptions>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
         _gameStringTextService = Substitute.For<IGameStringTextService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
     public void Parse_BattleBundle_ReturnsBundleData()
     {
         // arrange
-        BundleParser bundleParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        BundleParser bundleParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Bundle? bundle = bundleParser.Parse("BattleBundle");
@@ -64,7 +64,7 @@ public class BundleParserTests
         _gameStringTextService.GetGameStringTextFromId("Bundle/Name/AlteredWarBundle").Returns(new GameStringText("name"));
         _gameStringTextService.GetGameStringTextFromId("Bundle/SortName/AlteredWarBundle").Returns(new GameStringText("sortname"));
 
-        BundleParser bundleParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        BundleParser bundleParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Bundle? bundle = bundleParser.Parse("AlteredWarBundle");

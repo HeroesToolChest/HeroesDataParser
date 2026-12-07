@@ -1,44 +1,29 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public class SkinParser : LoadoutItemParserBase<Skin>
 {
-    public SkinParser(ILogger<SkinParser> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public SkinParser(ILogger<SkinParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
     }
 
     public override string DataObjectType => "Skin";
 
-    protected override void SetAdditionalProperties(Skin collectionObject, StormElement stormElement)
+    protected override void SetAdditionalProperties(Skin collectionObject, StormXmlElement stormElement)
     {
-        if (stormElement.DataValues.TryGetElementDataAt("FeatureArray", out StormElementData? featureArrayData))
+        foreach ((_, StormXmlMember item) in stormElement.GetArrayItems("FeatureArray"))
         {
-            IEnumerable<string> featureArrayIndexes = featureArrayData.GetElementDataIndexes();
-
-            foreach (string featureArrayIndex in featureArrayIndexes)
-            {
-                collectionObject.Features.Add(featureArrayData[featureArrayIndex].Value.GetString());
-            }
+            collectionObject.Features.Add(item.Value.GetString());
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("VariationArray", out StormElementData? variationArrayData))
+        foreach ((_, StormXmlMember item) in stormElement.GetArrayItems("VariationArray"))
         {
-            IEnumerable<string> variationArrayIndexes = variationArrayData.GetElementDataIndexes();
-
-            foreach (string variationArrayIndex in variationArrayIndexes)
-            {
-                collectionObject.VariationSkinIds.Add(variationArrayData[variationArrayIndex].Value.GetString());
-            }
+            collectionObject.VariationSkinIds.Add(item.Value.GetString());
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("VoiceLineArray", out StormElementData? voiceLineArrayData))
+        foreach ((_, StormXmlMember item) in stormElement.GetArrayItems("VoiceLineArray"))
         {
-            IEnumerable<string> voiceLineArrayIndexes = voiceLineArrayData.GetElementDataIndexes();
-
-            foreach (string voiceLineArrayIndex in voiceLineArrayIndexes)
-            {
-                collectionObject.VoiceLineIds.Add(voiceLineArrayData[voiceLineArrayIndex].Value.GetString());
-            }
+            collectionObject.VoiceLineIds.Add(item.Value.GetString());
         }
     }
 }

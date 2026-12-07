@@ -1,24 +1,24 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
 
 [TestClass]
 public class MatchAwardParserTests
 {
     private readonly ILogger<MatchAwardParser> _logger;
     private readonly IOptions<RootOptions> _options;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
     private readonly IGameStringTextService _gameStringTextService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public MatchAwardParserTests()
     {
         _logger = Substitute.For<ILogger<MatchAwardParser>>();
         _options = Substitute.For<IOptions<RootOptions>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
         _gameStringTextService = Substitute.For<IGameStringTextService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
@@ -32,7 +32,7 @@ public class MatchAwardParserTests
         _gameStringTextService.GetGameStringTextFromId("UserData/EndOfMatchGeneralAward/Experienced_Description").Returns(new GameStringText("Contributed ~AwardValue~% of Team's XP"));
         _gameStringTextService.GetGameStringTextFromId("UserData/EndOfMatchGeneralAward/Experienced_Tooltip Text").Returns(new GameStringText("~TooltipAmount~ XP Contributed"));
 
-        MatchAwardParser matchAwardParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        MatchAwardParser matchAwardParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         MatchAward? matchAward = matchAwardParser.Parse("EndOfMatchAwardMostXPContributionBoolean");
@@ -58,7 +58,7 @@ public class MatchAwardParserTests
     public void Parse_EndOfMatchAwardHighestKillStreakBoolean_ReturnsMatchAwardData()
     {
         // arrange
-        MatchAwardParser matchAwardParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        MatchAwardParser matchAwardParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         MatchAward? matchAward = matchAwardParser.Parse("EndOfMatchAwardHighestKillStreakBoolean");
@@ -75,7 +75,7 @@ public class MatchAwardParserTests
     public void Parse_EndOfMatchAwardMostAltarDamageDone_ReturnsMatchAwardData()
     {
         // arrange
-        MatchAwardParser matchAwardParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        MatchAwardParser matchAwardParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         MatchAward? matchAward = matchAwardParser.Parse("EndOfMatchAwardMostAltarDamageDone");
@@ -97,7 +97,7 @@ public class MatchAwardParserTests
         _gameStringTextService.GetGameStringTextFromId("UserData/EndOfMatchMapSpecificAward/Shriner_Description").Returns(new GameStringText("~AwardValue~ Shrines Captured"));
         _gameStringTextService.GetGameStringTextFromId("UserData/EndOfMatchMapSpecificAward/Shriner_Tooltip Text").Returns(new GameStringText("~TooltipAmount~ Shrines Captured"));
 
-        MatchAwardParser matchAwardParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        MatchAwardParser matchAwardParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         MatchAward? matchAward = matchAwardParser.Parse("EndOfMatchAwardMostDragonShrinesCapturedBoolean");

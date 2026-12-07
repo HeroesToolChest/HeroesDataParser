@@ -1,4 +1,4 @@
-﻿using HeroesDataParser.Infrastructure;
+using HeroesDataParser.Infrastructure;
 using Spectre.Console;
 
 namespace HeroesDataParser.Tests.Infrastructure;
@@ -9,7 +9,7 @@ public class ConfigurationLoaderServiceTests
     private readonly ILogger<ConfigurationLoaderService> _logger;
     private readonly IOptions<RootOptions> _options;
     private readonly IAnsiConsole _console;
-    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly ICASCStorageService _cascStorageService;
     private readonly IParsingConfigurationService _parsingConfigurationService;
     private readonly ICustomConfigurationService _customConfigurationService;
 
@@ -18,13 +18,13 @@ public class ConfigurationLoaderServiceTests
         _logger = Substitute.For<ILogger<ConfigurationLoaderService>>();
         _options = Substitute.For<IOptions<RootOptions>>();
         _console = Substitute.For<IAnsiConsole>();
-        _httpClientFactory = Substitute.For<IHttpClientFactory>();
+        _cascStorageService = Substitute.For<ICASCStorageService>();
         _parsingConfigurationService = Substitute.For<IParsingConfigurationService>();
         _customConfigurationService = Substitute.For<ICustomConfigurationService>();
     }
 
     [TestMethod]
-    public void LoadConfiguration_ExtractOptions_SetsExtractDataOptions()
+    public async Task LoadConfiguration_ExtractOptions_SetsExtractDataOptions()
     {
         // arrange
         _options.Value.Returns(new RootOptions()
@@ -60,12 +60,12 @@ public class ConfigurationLoaderServiceTests
             _logger,
             _options,
             _console,
-            _httpClientFactory,
+            _cascStorageService,
             _parsingConfigurationService,
             _customConfigurationService);
 
         // act
-        _ = configurationLoaderService.LoadConfiguration();
+        await configurationLoaderService.LoadConfiguration();
 
         // assert
         _options.Value.ExtractDataOptions.Should().Be(ExtractDataOptions.VoiceLine | ExtractDataOptions.Boost | ExtractDataOptions.Hero | ExtractDataOptions.Map);
@@ -73,7 +73,7 @@ public class ConfigurationLoaderServiceTests
     }
 
     [TestMethod]
-    public void LoadConfiguration_ExtractDataOptionsNoneSet_ExtractDataOptionsShouldBeNone()
+    public async Task LoadConfiguration_ExtractDataOptionsNoneSet_ExtractDataOptionsShouldBeNone()
     {
         // arrange
         _options.Value.Returns(new RootOptions()
@@ -93,12 +93,12 @@ public class ConfigurationLoaderServiceTests
             _logger,
             _options,
             _console,
-            _httpClientFactory,
+            _cascStorageService,
             _parsingConfigurationService,
             _customConfigurationService);
 
         // act
-        _ = configurationLoaderService.LoadConfiguration();
+        await configurationLoaderService.LoadConfiguration();
 
         // assert
         _options.Value.ExtractDataOptions.Should().Be(ExtractDataOptions.None);
@@ -115,7 +115,7 @@ public class ConfigurationLoaderServiceTests
     [DataRow(true, false, false, true, false, false, ExtractImageOptions.HeroPortrait | ExtractImageOptions.AbilityTalent)]
     [DataRow(false, true, true, false, false, false, ExtractImageOptions.Talent | ExtractImageOptions.Ability)]
     [DataRow(false, false, false, false, false, false, ExtractImageOptions.None)]
-    public void LoadConfiguration_ExtractImageOptionsHeroSettings_SetsExtractImageOptionsForHero(bool heroPortraits, bool talents, bool abilities, bool abilityTalents, bool heroData, bool heroDataSplit, ExtractImageOptions resultOptions)
+    public async Task LoadConfiguration_ExtractImageOptionsHeroSettings_SetsExtractImageOptionsForHero(bool heroPortraits, bool talents, bool abilities, bool abilityTalents, bool heroData, bool heroDataSplit, ExtractImageOptions resultOptions)
     {
         // arrange
         _options.Value.Returns(new RootOptions()
@@ -148,12 +148,12 @@ public class ConfigurationLoaderServiceTests
             _logger,
             _options,
             _console,
-            _httpClientFactory,
+            _cascStorageService,
             _parsingConfigurationService,
             _customConfigurationService);
 
         // act
-        _ = configurationLoaderService.LoadConfiguration();
+        await configurationLoaderService.LoadConfiguration();
 
         // assert
         _options.Value.ExtractImageOptions.Should().Be(resultOptions);
@@ -165,7 +165,7 @@ public class ConfigurationLoaderServiceTests
     [DataRow(false, false, true, ExtractImageOptions.MapObjectives)]
     [DataRow(true, true, true, ExtractImageOptions.ReplayPreview | ExtractImageOptions.LoadingScreen | ExtractImageOptions.MapObjectives)]
     [DataRow(false, false, false, ExtractImageOptions.None)]
-    public void LoadConfiguration_ExtractImageOptionsMapSettings_SetsExtractImageOptionsForMap(bool replayPreviews, bool loadingScreens, bool mapObjectiveIcons, ExtractImageOptions resultOptions)
+    public async Task LoadConfiguration_ExtractImageOptionsMapSettings_SetsExtractImageOptionsForMap(bool replayPreviews, bool loadingScreens, bool mapObjectiveIcons, ExtractImageOptions resultOptions)
     {
         // arrange
         _options.Value.Returns(new RootOptions()
@@ -194,12 +194,12 @@ public class ConfigurationLoaderServiceTests
             _logger,
             _options,
             _console,
-            _httpClientFactory,
+            _cascStorageService,
             _parsingConfigurationService,
             _customConfigurationService);
 
         // act
-        _ = configurationLoaderService.LoadConfiguration();
+        await configurationLoaderService.LoadConfiguration();
 
         // assert
         _options.Value.ExtractImageOptions.Should().Be(resultOptions);

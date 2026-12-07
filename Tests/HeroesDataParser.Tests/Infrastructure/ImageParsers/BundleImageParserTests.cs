@@ -1,27 +1,27 @@
-﻿namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
+namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
 
 [TestClass]
 public class BundleImageParserTests : ImageWriterBase
 {
     private readonly ILogger<BundleImageParser> _logger;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public BundleImageParserTests()
     {
         _logger = Substitute.For<ILogger<BundleImageParser>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
     public void GetImages_HasImages_GetImagePaths()
     {
         // arrange
-        BundleImageParser bundleImageParser = new(_logger, _heroesXmlLoaderService);
+        BundleImageParser bundleImageParser = new(_logger, _heroesStormLoaderService);
 
         SortedDictionary<string, Bundle> elementsById = [];
         Bundle bundle = new("id1")
@@ -70,7 +70,7 @@ public class BundleImageParserTests : ImageWriterBase
 
         elementsById.Add("bundle1", bundle);
 
-        BundleImageParser bundleImageParser = new(_logger, _heroesXmlLoaderService);
+        BundleImageParser bundleImageParser = new(_logger, _heroesStormLoaderService);
         HashSet<ImageWriterFile> imageWriterFiles = bundleImageParser.GetImages(elementsById);
 
         // act

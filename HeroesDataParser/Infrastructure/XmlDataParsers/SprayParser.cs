@@ -1,29 +1,29 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public class SprayParser : LoadoutItemParserBase<Spray>
 {
-    public SprayParser(ILogger<SprayParser> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-    : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public SprayParser(ILogger<SprayParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+    : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
     }
 
     public override string DataObjectType => "Spray";
 
-    protected override void SetAdditionalProperties(Spray collectionObject, StormElement stormElement)
+    protected override void SetAdditionalProperties(Spray collectionObject, StormXmlElement stormElement)
     {
         int animCount = 0;
         int animDuration = 0;
 
         string? texture = null;
 
-        if (stormElement.DataValues.TryGetElementDataAt("AnimCount", out StormElementData? animCountData))
-            animCount = animCountData.Value.GetInt32();
+        if (stormElement.TryGetMemberValue("AnimCount", out StormXmlValue animCountData))
+            animCount = animCountData.GetInt32();
 
-        if (stormElement.DataValues.TryGetElementDataAt("AnimDuration", out StormElementData? animDurationData))
-            animDuration = animDurationData.Value.GetInt32();
+        if (stormElement.TryGetMemberValue("AnimDuration", out StormXmlValue animDurationData))
+            animDuration = animDurationData.GetInt32();
 
-        if (stormElement.DataValues.TryGetElementDataAt("Texture", out StormElementData? textureData))
-            texture = textureData.Value.GetString();
+        if (stormElement.TryGetMemberValue("Texture", out StormXmlValue textureData))
+            texture = textureData.GetString();
 
         if (animCount > 0 && animDuration > 0)
         {

@@ -1,27 +1,27 @@
-﻿namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
+namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
 
 [TestClass]
 public class AnnouncerImageParserTests : ImageWriterBase
 {
     private readonly ILogger<AnnouncerPackImageParser> _logger;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public AnnouncerImageParserTests()
     {
         _logger = Substitute.For<ILogger<AnnouncerPackImageParser>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
     public void GetImages_HasImages_GetImagePaths()
     {
         // arrange
-        AnnouncerPackImageParser announcerImageParser = new(_logger, _heroesXmlLoaderService);
+        AnnouncerPackImageParser announcerImageParser = new(_logger, _heroesStormLoaderService);
 
         SortedDictionary<string, AnnouncerPack> elementsById = [];
         AnnouncerPack announcer = new("id1")
@@ -70,7 +70,7 @@ public class AnnouncerImageParserTests : ImageWriterBase
 
         elementsById.Add("announcer1", announcer);
 
-        AnnouncerPackImageParser announcerImageParser = new(_logger, _heroesXmlLoaderService);
+        AnnouncerPackImageParser announcerImageParser = new(_logger, _heroesStormLoaderService);
         HashSet<ImageWriterFile> imageWriterFiles = announcerImageParser.GetImages(elementsById);
 
         // act

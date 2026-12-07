@@ -1,4 +1,4 @@
-﻿global using AwesomeAssertions;
+global using AwesomeAssertions;
 global using Heroes.Element.JsonConverters;
 global using Heroes.Element.JsonTypeInfoResolvers;
 global using Heroes.Element.JsonTypeInfoResolvers.GameStringModifier;
@@ -8,8 +8,9 @@ global using Heroes.Element.Models.Meta;
 global using Heroes.Element.Models.ObjectProperties;
 global using Heroes.Element.Models.Types;
 global using Heroes.LocaleText;
-global using Heroes.XmlData;
-global using Heroes.XmlData.StormData;
+global using Heroes.StormData;
+global using Heroes.StormData.Xml.Elements;
+global using Heroes.StormData.Xml.Members;
 global using HeroesDataParser.Core;
 global using HeroesDataParser.Core.Models;
 global using HeroesDataParser.Infrastructure.XmlDataParsers.SubParsers;

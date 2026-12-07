@@ -1,19 +1,20 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public class VoiceLineParser : LoadoutItemParserBase<VoiceLine>
 {
-    public VoiceLineParser(ILogger<VoiceLineParser> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public VoiceLineParser(ILogger<VoiceLineParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
     }
 
     public override string DataObjectType => "VoiceLine";
 
-    protected override void SetAdditionalProperties(VoiceLine collectionObject, StormElement stormElement)
+    protected override void SetAdditionalProperties(VoiceLine collectionObject, StormXmlElement stormElement)
     {
-        if (stormElement.DataValues.TryGetElementDataAt("heroid", out StormElementData? heroIdData))
-            collectionObject.HeroId = heroIdData.Value.GetString();
-        if (string.IsNullOrEmpty(collectionObject.HeroId) && stormElement.DataValues.TryGetElementDataAt("hero", out StormElementData? heroData))
-            collectionObject.HeroId = heroData.Value.GetString();
+        // the Hero element is the voice line's own value, while the heroid token can be inherited from its parent (e.g. GreymaneWorgen lines have the heroid of Greymane)
+        if (stormElement.TryGetMemberValue("Hero", out StormXmlValue heroValue))
+            collectionObject.HeroId = heroValue.GetString();
+        if (string.IsNullOrEmpty(collectionObject.HeroId) && stormElement.TryGetMemberValue("heroid", out StormXmlValue heroIdValue))
+            collectionObject.HeroId = heroIdValue.GetString();
     }
 }

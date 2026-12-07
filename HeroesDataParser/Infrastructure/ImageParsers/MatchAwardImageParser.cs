@@ -1,11 +1,11 @@
-﻿using SixLabors.ImageSharp;
+using SixLabors.ImageSharp;
 
 namespace HeroesDataParser.Infrastructure.ImageParsers;
 
 public class MatchAwardImageParser : ImageParserBase<MatchAward>
 {
-    public MatchAwardImageParser(ILogger<MatchAwardImageParser> logger, IHeroesXmlLoaderService heroesXmlLoaderService)
-        : base(logger, heroesXmlLoaderService)
+    public MatchAwardImageParser(ILogger<MatchAwardImageParser> logger, IHeroesStormLoaderService heroesStormLoaderService)
+        : base(logger, heroesStormLoaderService)
     {
     }
 
@@ -47,7 +47,7 @@ public class MatchAwardImageParser : ImageParserBase<MatchAward>
     {
         VerifyFileExists(imagePath);
 
-        using Stream stream = HeroesXmlLoaderService.HeroesXmlLoader.GetFile(imagePath.FilePath, imagePath.MpqEntryPath);
+        using Stream stream = HeroesStormLoaderService.HeroesLoader.GetFile(imagePath.FilePath, imagePath.MpqEntryPath);
         using DDSImage ddsImage = new(stream);
 
         string scoreImagePath = Path.Combine(directoryPath, scoreScreenImage.Replace("%team%", color, StringComparison.OrdinalIgnoreCase));
@@ -59,7 +59,7 @@ public class MatchAwardImageParser : ImageParserBase<MatchAward>
     {
         VerifyFileExists(imagePath);
 
-        using Stream stream = HeroesXmlLoaderService.HeroesXmlLoader.GetFile(imagePath.FilePath, imagePath.MpqEntryPath);
+        using Stream stream = HeroesStormLoaderService.HeroesLoader.GetFile(imagePath.FilePath, imagePath.MpqEntryPath);
         using DDSImage ddsImage = new(stream);
 
         int newWidth = ddsImage.Width / 3;

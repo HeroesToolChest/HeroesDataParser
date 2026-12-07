@@ -1,9 +1,9 @@
-﻿namespace HeroesDataParser.Infrastructure.ImageParsers;
+namespace HeroesDataParser.Infrastructure.ImageParsers;
 
 public class EmoticonImageParser : ImageParserBase<Emoticon>
 {
-    public EmoticonImageParser(ILogger<EmoticonImageParser> logger, IHeroesXmlLoaderService heroesXmlLoaderService)
-    : base(logger, heroesXmlLoaderService)
+    public EmoticonImageParser(ILogger<EmoticonImageParser> logger, IHeroesStormLoaderService heroesStormLoaderService)
+    : base(logger, heroesStormLoaderService)
     {
     }
 

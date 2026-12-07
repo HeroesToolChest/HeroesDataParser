@@ -1,31 +1,31 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
 
 [TestClass]
 public class BoostParserTests
 {
     private readonly ILogger<BoostParser> _logger;
     private readonly IOptions<RootOptions> _options;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
     private readonly IGameStringTextService _gameStringTextService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public BoostParserTests()
     {
         _logger = Substitute.For<ILogger<BoostParser>>();
         _options = Substitute.For<IOptions<RootOptions>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
         _gameStringTextService = Substitute.For<IGameStringTextService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
     public void Parse_360DayStimpack_ReturnsBoostData()
     {
         // arrange
-        BoostParser boostParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        BoostParser boostParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Boost? boost = boostParser.Parse("360DayStimpack");

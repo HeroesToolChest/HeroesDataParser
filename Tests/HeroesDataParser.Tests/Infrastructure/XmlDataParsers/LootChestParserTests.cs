@@ -1,24 +1,24 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
 
 [TestClass]
 public class LootChestParserTests
 {
     private readonly ILogger<LootChestParser> _logger;
     private readonly IOptions<RootOptions> _options;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
     private readonly IGameStringTextService _gameStringTextService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public LootChestParserTests()
     {
         _logger = Substitute.For<ILogger<LootChestParser>>();
         _options = Substitute.For<IOptions<RootOptions>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
         _gameStringTextService = Substitute.For<IGameStringTextService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
@@ -27,7 +27,7 @@ public class LootChestParserTests
         // arrange
         _gameStringTextService.GetGameStringTextFromId("LootChest/Name/AlarakChest").Returns(new GameStringText("name"));
 
-        LootChestParser lootChestParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        LootChestParser lootChestParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         LootChest? lootChest = lootChestParser.Parse("AlarakChest");
@@ -48,7 +48,7 @@ public class LootChestParserTests
     public void Parse_Halloween2018EpicLootChest_ReturnsNullSinceDefault()
     {
         // arrange
-        LootChestParser lootChestParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        LootChestParser lootChestParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         LootChest? lootChest = lootChestParser.Parse("Halloween2018EpicLootChest");
@@ -63,7 +63,7 @@ public class LootChestParserTests
         // arrange
         _gameStringTextService.GetGameStringTextFromId("LootChest/Name/LootChestHalloween2018Epic").Returns(new GameStringText("name"));
 
-        LootChestParser lootChestParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        LootChestParser lootChestParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         LootChest? lootChest = lootChestParser.Parse("LootChestHalloween2018Epic");

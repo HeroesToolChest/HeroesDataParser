@@ -1,59 +1,47 @@
-﻿using Heroes.Element.Comparers;
+using Heroes.Element.Comparers;
 
 namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public class EmoticonParser : DataParser<Emoticon>
 {
-    public EmoticonParser(ILogger<EmoticonParser> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-    : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public EmoticonParser(ILogger<EmoticonParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+    : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
     }
 
     public override string DataObjectType => "Emoticon";
 
-    protected override void SetProperties(Emoticon elementObject, StormElement stormElement)
+    protected override void SetProperties(Emoticon elementObject, StormXmlElement stormElement)
     {
         SetImageProperties(elementObject, stormElement);
 
-        if (stormElement.DataValues.TryGetElementDataAt("Expression", out StormElementData? expressionData))
-            elementObject.Expression = expressionData.Value.GetString();
+        if (stormElement.TryGetMemberValue("Expression", out StormXmlValue expressionValue))
+            elementObject.Expression = expressionValue.GetString();
 
-        if (stormElement.DataValues.TryGetElementDataAt("Description", out StormElementData? descriptionData))
-            elementObject.Description = GameStringTextService.GetGameStringTextFromId(descriptionData.Value.GetString());
+        if (stormElement.TryGetMemberValue("Description", out StormXmlValue descriptionValue))
+            elementObject.Description = GameStringTextService.GetGameStringTextFromId(descriptionValue.GetString());
 
-        if (stormElement.DataValues.TryGetElementDataAt("UniversalAliasArray", out StormElementData? universalAliasesData))
+        foreach ((_, StormXmlMember universalAlias) in stormElement.GetArrayItems("UniversalAliasArray"))
         {
-            IEnumerable<string> universalAliasesIndexes = universalAliasesData.GetElementDataIndexes();
+            elementObject.UniversalAliases.Add(universalAlias.Value.GetString());
+        }
 
-            foreach (string universalAliasesIndex in universalAliasesIndexes)
+        foreach ((_, StormXmlMember localizedAliasItem) in stormElement.GetArrayItems("LocalizedAliasArray"))
+        {
+            GameStringText? localizedAlias = GameStringTextService.GetGameStringTextFromId(localizedAliasItem.Value.GetString());
+            if (localizedAlias is not null)
             {
-                elementObject.UniversalAliases.Add(universalAliasesData[universalAliasesIndex].Value.GetString());
+                elementObject.LocalizedAliases.Add(localizedAlias);
             }
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("LocalizedAliasArray", out StormElementData? localizedAliasesData))
-        {
-            IEnumerable<string> localizedAliasesIndexes = localizedAliasesData.GetElementDataIndexes();
-
-            foreach (string localizedAliasesIndex in localizedAliasesIndexes)
-            {
-                GameStringText? localizedAlias = GameStringTextService.GetGameStringTextFromId(localizedAliasesData[localizedAliasesIndex].Value.GetString());
-                if (localizedAlias is not null)
-                {
-                    elementObject.LocalizedAliases.Add(localizedAlias);
-                }
-            }
-        }
-
-        if (stormElement.DataValues.TryGetElementDataAt("SearchTextArray", out StormElementData? searchTextArrayData))
+        if (stormElement.TryGetMember("SearchTextArray", out StormXmlArray? searchTextArrayData))
         {
             HashSet<GameStringText> searchTexts = new(new GameStringTextEqualityComparer());
 
-            IEnumerable<string> searchTextIndexes = searchTextArrayData.GetElementDataIndexes();
-
-            foreach (string searchTextIndex in searchTextIndexes)
+            foreach (StormXmlValue searchTextValue in searchTextArrayData.GetItemValues())
             {
-                GameStringText? searchText = GameStringTextService.GetGameStringTextFromId(searchTextArrayData[searchTextIndex].Value.GetString());
+                GameStringText? searchText = GameStringTextService.GetGameStringTextFromId(searchTextValue.GetString());
                 if (searchText is not null && !string.IsNullOrWhiteSpace(searchText.RawText))
                 {
                     searchTexts.Add(searchText);
@@ -66,20 +54,20 @@ public class EmoticonParser : DataParser<Emoticon>
             }
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("Flags", out StormElementData? flagsData))
+        if (stormElement.TryGetMember("Flags", out StormXmlArray? flagsData))
         {
-            if (flagsData.TryGetElementDataAt("CaseSensitive", out StormElementData? caseSensitiveData))
-                elementObject.IsCaseSensitive = caseSensitiveData.Value.GetInt32() == 1;
+            if (flagsData.TryGetIndexValue("CaseSensitive", out StormXmlValue caseSensitiveValue))
+                elementObject.IsCaseSensitive = caseSensitiveValue.GetInt32() == 1;
 
-            if (flagsData.TryGetElementDataAt("Hidden", out StormElementData? hiddenData))
-                elementObject.IsHidden = hiddenData.Value.GetInt32() == 1;
+            if (flagsData.TryGetIndexValue("Hidden", out StormXmlValue hiddenValue))
+                elementObject.IsHidden = hiddenValue.GetInt32() == 1;
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("Hero", out StormElementData? heroData))
-            elementObject.HeroId = heroData.Value.GetString();
+        if (stormElement.TryGetMemberValue("Hero", out StormXmlValue heroValue))
+            elementObject.HeroId = heroValue.GetString();
 
-        if (stormElement.DataValues.TryGetElementDataAt("Skin", out StormElementData? skinData))
-            elementObject.SkinId = skinData.Value.GetString();
+        if (stormElement.TryGetMemberValue("Skin", out StormXmlValue skinValue))
+            elementObject.SkinId = skinValue.GetString();
     }
 
     private static string GetStaticImageOutputFileName(ImageFileNamePath imageFilePath, int index)
@@ -90,30 +78,31 @@ public class EmoticonParser : DataParser<Emoticon>
         return $"{fileName}_{index}{extension}";
     }
 
-    private void SetImageProperties(Emoticon elementObject, StormElement stormElement)
+    private void SetImageProperties(Emoticon elementObject, StormXmlElement stormElement)
     {
         int index = 0;
         int count = 0;
         int durationPerFrame = 0;
         int width = 0;
 
-        if (stormElement.DataValues.TryGetElementDataAt("Image", out StormElementData? imageData))
+        // the Image element can have an Index attribute, which makes it an array
+        if (stormElement.TryGetMember("Image", out StormXmlArray? imageData))
         {
-            if (imageData.TryGetElementDataAt("TextureSheet", out StormElementData? textureSheetData))
+            if (imageData.TryGetMemberOfAny("TextureSheet", out StormXmlArray? textureSheetData))
             {
                 SetTextureSheetProperties(elementObject, textureSheetData.Value.GetString());
             }
 
-            if (imageData.TryGetElementDataAt("Index", out StormElementData? indexData))
+            if (imageData.TryGetMemberOfAny("Index", out StormXmlArray? indexData))
                 index = indexData.Value.GetInt32();
 
-            if (imageData.TryGetElementDataAt("Width", out StormElementData? widthData))
+            if (imageData.TryGetMemberOfAny("Width", out StormXmlArray? widthData))
                 width = widthData.Value.GetInt32();
 
-            if (imageData.TryGetElementDataAt("Count", out StormElementData? countData))
+            if (imageData.TryGetMemberOfAny("Count", out StormXmlArray? countData))
                 count = countData.Value.GetInt32();
 
-            if (imageData.TryGetElementDataAt("DurationPerFrame", out StormElementData? durationPerFrameData))
+            if (imageData.TryGetMemberOfAny("DurationPerFrame", out StormXmlArray? durationPerFrameData))
                 durationPerFrame = durationPerFrameData.Value.GetInt32();
 
             if (count > 0 && durationPerFrame > 0)
@@ -140,19 +129,17 @@ public class EmoticonParser : DataParser<Emoticon>
 
     private void SetTextureSheetProperties(Emoticon elementObject, string textureSheetId)
     {
-        StormElement? textureSheetElement = HeroesData.GetCompleteStormElement("TextureSheet", textureSheetId);
-
-        if (textureSheetElement is null)
+        if (!StormCatalog.TryGetElement("TextureSheet", textureSheetId, out StormXmlElement? textureSheetElement))
             return;
 
-        if (textureSheetElement.DataValues.TryGetElementDataAt("Image", out StormElementData? imageData))
-            elementObject.TextureSheet.ImagePath = imageData.Value.GetString();
+        if (textureSheetElement.TryGetMemberValue("Image", out StormXmlValue imageValue))
+            elementObject.TextureSheet.ImagePath = imageValue.GetString();
 
-        if (textureSheetElement.DataValues.TryGetElementDataAt("Rows", out StormElementData? rowsData))
-            elementObject.TextureSheet.Rows = rowsData.Value.GetInt32();
+        if (textureSheetElement.TryGetMemberValue("Rows", out StormXmlValue rowsValue))
+            elementObject.TextureSheet.Rows = rowsValue.GetInt32();
 
-        if (textureSheetElement.DataValues.TryGetElementDataAt("Columns", out StormElementData? columnsData))
-            elementObject.TextureSheet.Columns = columnsData.Value.GetInt32();
+        if (textureSheetElement.TryGetMemberValue("Columns", out StormXmlValue columnsValue))
+            elementObject.TextureSheet.Columns = columnsValue.GetInt32();
     }
 
     private void SetImageFilePath(Emoticon elementObject, string? texture)

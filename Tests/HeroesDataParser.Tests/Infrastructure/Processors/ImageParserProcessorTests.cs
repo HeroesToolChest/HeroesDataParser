@@ -1,4 +1,4 @@
-﻿using HeroesDataParser.Infrastructure.ImageParsers;
+using HeroesDataParser.Infrastructure.ImageParsers;
 
 namespace HeroesDataParser.Infrastructure.Processors.Tests;
 
@@ -8,14 +8,14 @@ public class ImageParserProcessorTests
     private readonly ILogger<ImageParserProcessor> _logger;
     private readonly IOptions<RootOptions> _options;
     private readonly IImageWriterService _imageWriterService;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
 
     public ImageParserProcessorTests()
     {
         _logger = Substitute.For<ILogger<ImageParserProcessor>>();
         _options = Substitute.For<IOptions<RootOptions>>();
         _imageWriterService = Substitute.For<IImageWriterService>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
     }
 
     [TestMethod]
@@ -25,7 +25,7 @@ public class ImageParserProcessorTests
         _options.Value.Returns(new RootOptions());
 
         // only Map has an image parser, Banner has none
-        IServiceProvider serviceProvider = CreateKeyedServiceProvider(new ReplayPreviewImageParser(Substitute.For<ILogger<ReplayPreviewImageParser>>(), _heroesXmlLoaderService));
+        IServiceProvider serviceProvider = CreateKeyedServiceProvider(new ReplayPreviewImageParser(Substitute.For<ILogger<ReplayPreviewImageParser>>(), _heroesStormLoaderService));
 
         ImageParserProcessor processor = new(_logger, _options, serviceProvider, _imageWriterService);
 
@@ -53,8 +53,8 @@ public class ImageParserProcessorTests
         });
 
         IServiceProvider serviceProvider = CreateKeyedServiceProvider(
-            new ReplayPreviewImageParser(Substitute.For<ILogger<ReplayPreviewImageParser>>(), _heroesXmlLoaderService),
-            new LoadingScreenImageParser(Substitute.For<ILogger<LoadingScreenImageParser>>(), _heroesXmlLoaderService));
+            new ReplayPreviewImageParser(Substitute.For<ILogger<ReplayPreviewImageParser>>(), _heroesStormLoaderService),
+            new LoadingScreenImageParser(Substitute.For<ILogger<LoadingScreenImageParser>>(), _heroesStormLoaderService));
 
         ImageParserProcessor processor = new(_logger, _options, serviceProvider, _imageWriterService);
 
@@ -79,7 +79,7 @@ public class ImageParserProcessorTests
             ExtractImageOptions = ExtractImageOptions.UnitPortrait,
         });
 
-        IServiceProvider serviceProvider = CreateKeyedServiceProvider(new AnnouncerPackImageParser(Substitute.For<ILogger<AnnouncerPackImageParser>>(), _heroesXmlLoaderService));
+        IServiceProvider serviceProvider = CreateKeyedServiceProvider(new AnnouncerPackImageParser(Substitute.For<ILogger<AnnouncerPackImageParser>>(), _heroesStormLoaderService));
 
         ImageParserProcessor processor = new(_logger, _options, serviceProvider, _imageWriterService);
 

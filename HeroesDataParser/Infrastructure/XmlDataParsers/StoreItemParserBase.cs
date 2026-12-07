@@ -1,4 +1,4 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public abstract class StoreItemParserBase<T> : DataParser<T>
     where T : ElementObject, IElementObject, IStoreItem
@@ -7,21 +7,21 @@ public abstract class StoreItemParserBase<T> : DataParser<T>
     // https://web.archive.org/web/20140525185554/http://www.heroesofthestorm.com/en-us/news/13290651/the-heroes-of-the-storm-technical-alpha-is-now-live
     private readonly DateOnly _technicalAlphaReleaseDate = new(2014, 3, 13);
 
-    public StoreItemParserBase(ILogger logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public StoreItemParserBase(ILogger logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
     }
 
     public abstract override string DataObjectType { get; }
 
-    protected override void SetProperties(T elementObject, StormElement stormElement)
+    protected override void SetProperties(T elementObject, StormXmlElement stormElement)
     {
         SetCommonProperties(elementObject, stormElement);
         SetAdditionalProperties(elementObject, stormElement);
         SetValidatedProperties(elementObject);
     }
 
-    protected virtual void SetCommonProperties(T collectionObject, StormElement stormElement)
+    protected virtual void SetCommonProperties(T collectionObject, StormXmlElement stormElement)
     {
         SetNameProperty(collectionObject, stormElement);
         SetHyperlinkIdProperty(collectionObject, stormElement);
@@ -34,31 +34,32 @@ public abstract class StoreItemParserBase<T> : DataParser<T>
         SetRewardLicenseIdsProperty(collectionObject, stormElement);
         SetFreePlayProperty(collectionObject, stormElement);
 
-        if (stormElement.DataValues.TryGetElementDataAt("sortname", out StormElementData? sortNameData))
-            collectionObject.SortName = GameStringTextService.GetGameStringTextFromId(sortNameData.Value.GetString());
+        if (stormElement.TryGetMemberValue("SortName", out StormXmlValue sortNameValue))
+            collectionObject.SortName = GameStringTextService.GetGameStringTextFromId(sortNameValue.GetString());
 
-        if (stormElement.DataValues.TryGetElementDataAt("releasedate", out StormElementData? releasetDateData))
+        if (stormElement.TryGetMember("ReleaseDate", out StormXmlArray? releasetDateData))
         {
             int year = 2014;
             int month = 1;
             int day = 1;
 
-            if (releasetDateData.TryGetElementDataAt("year", out StormElementData? yearData) && yearData.Value.TryGetInt32(out int yearValue))
+            // can be the child elements (<Year value="2014"/>) or the attributes (Year="2014")
+            if (releasetDateData.TryGetMemberValue("Year", out StormXmlValue yearData) && yearData.TryGetInt32(out int yearValue))
                 year = yearValue;
 
-            if (releasetDateData.TryGetElementDataAt("month", out StormElementData? monthData) && monthData.Value.TryGetInt32(out int monthValue))
+            if (releasetDateData.TryGetMemberValue("Month", out StormXmlValue monthData) && monthData.TryGetInt32(out int monthValue))
                 month = monthValue;
 
-            if (releasetDateData.TryGetElementDataAt("day", out StormElementData? dayData) && dayData.Value.TryGetInt32(out int dayValue))
+            if (releasetDateData.TryGetMemberValue("Day", out StormXmlValue dayData) && dayData.TryGetInt32(out int dayValue))
                 day = dayValue;
 
             collectionObject.ReleaseDate = new DateOnly(year, month, day);
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("collectioncategory", out StormElementData? collectionCategoryData))
-            collectionObject.Category = collectionCategoryData.Value.GetString();
+        if (stormElement.TryGetMemberValue("CollectionCategory", out StormXmlValue collectionCategoryValue))
+            collectionObject.Category = collectionCategoryValue.GetString();
 
-        if (stormElement.DataValues.TryGetElementDataAt("AdditionalSearchText", out StormElementData? additionalSearchTextData))
+        if (stormElement.TryGetMemberValue("AdditionalSearchText", out StormXmlValue additionalSearchTextData))
         {
             if (collectionObject.SearchText is not null && !string.IsNullOrWhiteSpace(collectionObject.SearchText.RawText))
             {
@@ -67,18 +68,18 @@ public abstract class StoreItemParserBase<T> : DataParser<T>
                 if (currentSearchText[^1] != ' ')
                     currentSearchText += ' ';
 
-                currentSearchText += GameStringTextService.GetStormGameString(additionalSearchTextData.Value.GetString());
+                currentSearchText += GameStringTextService.GetStormGameString(additionalSearchTextData.GetString());
 
                 collectionObject.SearchText = GameStringTextService.GetGameStringTextFromGameString(currentSearchText);
             }
             else
             {
-                collectionObject.SearchText = GameStringTextService.GetGameStringTextFromId(additionalSearchTextData.Value.GetString());
+                collectionObject.SearchText = GameStringTextService.GetGameStringTextFromId(additionalSearchTextData.GetString());
             }
         }
     }
 
-    protected abstract void SetAdditionalProperties(T collectionObject, StormElement stormElement);
+    protected abstract void SetAdditionalProperties(T collectionObject, StormXmlElement stormElement);
 
     protected virtual void SetValidatedProperties(T collectionObject)
     {
@@ -89,12 +90,12 @@ public abstract class StoreItemParserBase<T> : DataParser<T>
             collectionObject.ReleaseDate = _technicalAlphaReleaseDate;
     }
 
-    private static void SetFranchiseProperty(IFranchise franchiseObject, StormElement stormElement)
+    private static void SetFranchiseProperty(IFranchise franchiseObject, StormXmlElement stormElement)
     {
-        if (!stormElement.DataValues.TryGetElementDataAt("universe", out StormElementData? universeData))
+        if (!stormElement.TryGetMemberValue("Universe", out StormXmlValue universeData))
             return;
 
-        string universe = universeData.Value.GetString();
+        string universe = universeData.GetString();
 
         if (universe.Equals("retro", StringComparison.OrdinalIgnoreCase))
             franchiseObject.Franchise = Franchise.Classic;
@@ -112,27 +113,27 @@ public abstract class StoreItemParserBase<T> : DataParser<T>
             franchiseObject.Franchise = Franchise.Unknown;
     }
 
-    private static void SetFreePlayProperty(T elementObject, StormElement stormElement)
+    private static void SetFreePlayProperty(T elementObject, StormXmlElement stormElement)
     {
         if (elementObject is not IFreePlay freePlayObject)
             return;
 
-        if (stormElement.DataValues.TryGetElementDataAt("Flags", out StormElementData? flagsData) && flagsData.TryGetElementDataAt("FreePlay", out StormElementData? freePlayData) && freePlayData.Value.TryGetInt32(out int freePlayValue))
+        if (stormElement.TryGetMember("Flags", out StormXmlArray? flagsData) && flagsData.TryGetIndexValue("FreePlay", out StormXmlValue freePlayData) && freePlayData.TryGetInt32(out int freePlayValue))
             freePlayObject.IsFreePlay = freePlayValue == 1;
     }
 
-    private void SetRewardLicenseIdsProperty(T elementObject, StormElement stormElement)
+    private void SetRewardLicenseIdsProperty(T elementObject, StormXmlElement stormElement)
     {
         if (elementObject is not IRewardLicenseIds rewardLicenseIdsObject)
             return;
 
-        if (!stormElement.DataValues.TryGetElementDataAt("RequiredRewardArray", out StormElementData? requiredRewardArrayData))
+        if (!stormElement.TryGetMember("RequiredRewardArray", out StormXmlArray? requiredRewardArrayData))
             return;
 
-        foreach (string index in requiredRewardArrayData.GetElementDataIndexes())
+        foreach (StormXmlValue rewardValue in requiredRewardArrayData.GetItemValues())
         {
-            string rewardId = requiredRewardArrayData.GetElementDataAt(index).Value.GetString();
-            if (!HeroesData.StormElementExists("Reward", rewardId))
+            string rewardId = rewardValue.GetString();
+            if (!StormCatalog.ElementExists("Reward", rewardId))
                 continue;
 
             rewardLicenseIdsObject.RewardLicenseIds.Add(rewardId);

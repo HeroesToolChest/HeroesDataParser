@@ -1,4 +1,4 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers.SubParsers.Tests;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers.SubParsers.Tests;
 
 [TestClass]
 public class TalentParserTests
@@ -7,10 +7,10 @@ public class TalentParserTests
     private readonly ILogger<GameStringTextService> _tooltipLogger;
     private readonly IOptions<RootOptions> _options;
     private readonly IAbilityParser _abilityParser = Substitute.For<IAbilityParser>();
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
     private readonly IGameStringTextService _gameStringTextService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public TalentParserTests()
     {
@@ -18,11 +18,11 @@ public class TalentParserTests
         _tooltipLogger = Substitute.For<ILogger<GameStringTextService>>();
         _options = Substitute.For<IOptions<RootOptions>>();
         _abilityParser = Substitute.For<IAbilityParser>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
         _gameStringTextService = Substitute.For<IGameStringTextService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
         _options.Value.Returns(new RootOptions()
         {
             GameStringText = new GameStringTextOptions()
@@ -32,7 +32,7 @@ public class TalentParserTests
         });
 
         // allow the real instance
-        _gameStringTextService = new GameStringTextService(_tooltipLogger, _options, _heroesXmlLoaderService);
+        _gameStringTextService = new GameStringTextService(_tooltipLogger, _options, _heroesStormLoaderService);
     }
 
     [TestMethod]
@@ -41,8 +41,8 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Abathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("0");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("0");
 
         Hero hero = new(heroUnit);
         Unit abathurSymbioteUnit = new("AbathurSymbiote");
@@ -55,7 +55,7 @@ public class TalentParserTests
 
         hero.HeroUnits.Add(abathurSymbioteUnit.Id, abathurSymbioteUnit);
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -89,8 +89,8 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Abathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("1");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("1");
 
         Hero hero = new(heroUnit);
         hero.AddLayoutAbility(new Ability()
@@ -100,7 +100,7 @@ public class TalentParserTests
             AbilityType = AbilityType.W,
         });
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -131,12 +131,12 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Abathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("3");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("3");
 
         Hero hero = new(heroUnit);
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -168,8 +168,8 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Abathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("10");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("10");
 
         Hero hero = new(heroUnit);
         hero.AddLayoutAbility(new Ability()
@@ -179,7 +179,7 @@ public class TalentParserTests
             AbilityType = AbilityType.Heroic,
         });
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -207,12 +207,12 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Abathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("20");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("20");
 
         Hero hero = new(heroUnit);
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -230,12 +230,12 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Abathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("9");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("9");
 
         Hero hero = new(heroUnit);
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -267,8 +267,8 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Muradin";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("16");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("16");
 
         Hero hero = new(heroUnit);
         hero.AddLayoutAbility(new Ability()
@@ -278,7 +278,7 @@ public class TalentParserTests
             AbilityType = AbilityType.Trait,
         });
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -308,8 +308,8 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Alarak";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("2");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("2");
 
         Hero hero = new(heroUnit);
         hero.AddLayoutAbility(new Ability()
@@ -319,7 +319,7 @@ public class TalentParserTests
             AbilityType = AbilityType.E,
         });
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -344,12 +344,12 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Alarak";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("13");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("13");
 
         Hero hero = new(heroUnit);
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -373,12 +373,12 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Alarak";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("5");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("5");
 
         Hero hero = new(heroUnit);
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -402,12 +402,12 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Alarak";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("16");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("16");
 
         Hero hero = new(heroUnit);
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -430,12 +430,12 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Garrosh";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("2");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("2");
 
         Hero hero = new(heroUnit);
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -465,8 +465,8 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Garrosh";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("20");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("20");
 
         Hero hero = new(heroUnit);
         hero.AssignLayoutSubAbilityToLink(
@@ -479,7 +479,7 @@ public class TalentParserTests
             },
             new TalentLinkId("GarroshArmorUpBodyCheck", "GarroshArmorUpBodyCheck", AbilityType.Active, TalentTier.Level1));
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -497,12 +497,12 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Barbarian";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("8");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("8");
 
         Hero hero = new(heroUnit);
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -528,12 +528,12 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Thrall";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("7");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("7");
 
         Hero hero = new(heroUnit);
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -559,8 +559,8 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Gall";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("0");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("0");
 
         Hero hero = new(heroUnit);
         hero.AddLayoutAbility(new Ability()
@@ -570,7 +570,7 @@ public class TalentParserTests
             AbilityType = AbilityType.Z,
         });
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -597,11 +597,11 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Anubarak";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("1");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("1");
 
         Hero hero = new(heroUnit);
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -628,8 +628,8 @@ public class TalentParserTests
         // arrange
         string heroUnit = "DVa";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("2");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("2");
 
         Hero hero = new(heroUnit);
         hero.AddLayoutAbility(new Ability()
@@ -639,7 +639,7 @@ public class TalentParserTests
             AbilityType = AbilityType.Active,
         });
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -666,8 +666,8 @@ public class TalentParserTests
         // arrange
         string heroUnit = "MeiOW";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("16");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("16");
 
         Hero hero = new(heroUnit);
         hero.AddLayoutAbility(new Ability()
@@ -677,7 +677,7 @@ public class TalentParserTests
             AbilityType = AbilityType.Active,
         });
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -694,12 +694,12 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Ragnaros";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("5");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("5");
 
         Hero hero = new(heroUnit);
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         Ability ragnarosCatchingFileAbility = new()
         {
@@ -709,7 +709,7 @@ public class TalentParserTests
             Tier = AbilityTier.Activable,
         };
 
-        _abilityParser.GetBehaviorAbility(Arg.Is<StormElementData>(x => x.Field == "Buttons[0]")).Returns(ragnarosCatchingFileAbility);
+        _abilityParser.GetBehaviorAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Behavior", "RagnarosCatchingFireItem", "Buttons[0]"))).Returns(ragnarosCatchingFileAbility);
 
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
 
@@ -729,12 +729,12 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Junkrat";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("8");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("8");
 
         Hero hero = new(heroUnit);
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         Ability junkratDirtyTricksterAbility = new()
         {
@@ -744,7 +744,7 @@ public class TalentParserTests
             Tier = AbilityTier.Activable,
         };
 
-        _abilityParser.GetBehaviorAbility(Arg.Is<StormElementData>(x => x.Field == "Buttons[0]")).Returns(junkratDirtyTricksterAbility);
+        _abilityParser.GetBehaviorAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Behavior", "JunkratTotalMayhemDirtyTricksterItem", "Buttons[0]"))).Returns(junkratDirtyTricksterAbility);
 
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
 
@@ -765,12 +765,12 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Anubarak";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("1");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("1");
 
         Hero hero = new(heroUnit);
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         Ability anubarakScarabHostToggleLegionOfBeetlesOnAbility = new()
         {
@@ -789,8 +789,8 @@ public class TalentParserTests
             Tier = AbilityTier.Activable,
         };
 
-        _abilityParser.GetBehaviorAbility(Arg.Is<StormElementData>(x => x.Field == "Buttons[0]")).Returns(anubarakScarabHostToggleLegionOfBeetlesOnAbility);
-        _abilityParser.GetBehaviorAbility(Arg.Is<StormElementData>(x => x.Field == "Buttons[1]")).Returns(anubarakScarabHostToggleLegionOfBeetlesOffAbility);
+        _abilityParser.GetBehaviorAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Behavior", "AnubarakLegionOfBeetlesItem", "Buttons[0]"))).Returns(anubarakScarabHostToggleLegionOfBeetlesOnAbility);
+        _abilityParser.GetBehaviorAbility(Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Behavior", "AnubarakLegionOfBeetlesItem", "Buttons[1]"))).Returns(anubarakScarabHostToggleLegionOfBeetlesOffAbility);
 
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
 
@@ -814,12 +814,12 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Barbarian";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("5");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("5");
 
         Hero hero = new(heroUnit);
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         Ability barbarianShotofFuryAbility = new()
         {
@@ -846,12 +846,12 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Varian";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("5");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("5");
 
         Hero hero = new(heroUnit);
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -870,8 +870,8 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Varian";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("6");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("6");
 
         Hero hero = new(heroUnit);
         hero.AddLayoutAbility(new Ability()
@@ -881,7 +881,7 @@ public class TalentParserTests
             AbilityType = AbilityType.Q,
         });
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -899,12 +899,12 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Alarak";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("21");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("21");
 
         Hero hero = new(heroUnit);
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -920,12 +920,12 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Alexstrasza";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("12");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("12");
 
         Hero hero = new(heroUnit);
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -942,12 +942,12 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Anduin";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("21");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("21");
 
         Hero hero = new(heroUnit);
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -964,8 +964,8 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Deathwing";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("8");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("8");
 
         Hero hero = new(heroUnit);
         hero.AddLayoutAbility(new Ability()
@@ -975,7 +975,7 @@ public class TalentParserTests
             AbilityType = AbilityType.E,
         });
 
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -993,11 +993,11 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Ana";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("2");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("2");
 
         Hero hero = new(heroUnit);
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);
@@ -1017,8 +1017,8 @@ public class TalentParserTests
         // arrange
         string heroUnit = "Zeratul";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Hero", heroUnit)!;
-        StormElementData talentTreeArray = stormElement.DataValues.GetElementDataAt("TalentTreeArray").GetElementDataAt("9");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Hero", heroUnit);
+        StormXmlMember talentTreeArray = stormElement.Members.GetMember("TalentTreeArray").GetByIndex("9");
 
         Hero hero = new(heroUnit);
         hero.AddLayoutAbility(new Ability()
@@ -1027,7 +1027,7 @@ public class TalentParserTests
             ButtonElementId = "ZeratulMightOfTheNerazimPassive",
             AbilityType = AbilityType.Heroic,
         });
-        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesXmlLoaderService, _gameStringTextService);
+        TalentParser talentParser = new(_talentLogger, _options, _abilityParser, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Talent? talent = talentParser.GetTalent(hero, talentTreeArray);

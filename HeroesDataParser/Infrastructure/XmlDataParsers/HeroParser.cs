@@ -1,27 +1,25 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public class HeroParser : LoadoutItemParserBase<Hero>
 {
     private readonly IUnitParser _unitParser;
     private readonly ITalentParser _talentParser;
 
-    private readonly string _roleGameStringText;
+    private string? _roleGameStringText;
 
-    public HeroParser(ILogger<HeroParser> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IUnitParser unitParser, ITalentParser talentParser, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public HeroParser(ILogger<HeroParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IUnitParser unitParser, ITalentParser talentParser, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
         _unitParser = unitParser;
         _talentParser = talentParser;
-
-        _roleGameStringText = GetRoleText();
     }
 
     public override string DataObjectType => "Hero";
 
-    protected override void SetProperties(Hero elementObject, StormElement stormElement)
+    protected override void SetProperties(Hero elementObject, StormXmlElement stormElement)
     {
-        if (stormElement.DataValues.TryGetElementDataAt("Unit", out StormElementData? unitData))
-            elementObject.UnitId = unitData.Value.GetString();
+        if (stormElement.TryGetMemberValue("Unit", out StormXmlValue unitData))
+            elementObject.UnitId = unitData.GetString();
 
         // first thing to do is to set the unit data
         SetUnitData(elementObject);
@@ -34,56 +32,49 @@ public class HeroParser : LoadoutItemParserBase<Hero>
         SetSummonedUnitIds(elementObject);
     }
 
-    protected override void SetAdditionalProperties(Hero collectionObject, StormElement stormElement)
+    protected override void SetAdditionalProperties(Hero collectionObject, StormXmlElement stormElement)
     {
-        StormElementData elementData = stormElement.DataValues;
+        if (stormElement.TryGetMemberValue("Difficulty", out StormXmlValue difficultyData))
+            collectionObject.Difficulty = GameStringTextService.GetGameStringTextFromId(GameStringConstants.DifficultyGameString.Replace(GameStringConstants.IdPlaceHolder, difficultyData.GetString()));
 
-        if (elementData.TryGetElementDataAt("difficulty", out StormElementData? difficultyData))
-            collectionObject.Difficulty = GameStringTextService.GetGameStringTextFromId(GameStringConstants.DifficultyGameString.Replace(GameStringConstants.IdPlaceHolder, difficultyData.Value.GetString()));
+        if (stormElement.TryGetMemberValue("Title", out StormXmlValue titleData))
+            collectionObject.Title = GameStringTextService.GetGameStringTextFromId(titleData.GetString());
 
-        if (elementData.TryGetElementDataAt("title", out StormElementData? titleData))
-            collectionObject.Title = GameStringTextService.GetGameStringTextFromId(titleData.Value.GetString());
-
-        if (elementData.TryGetElementDataAt("melee", out StormElementData? meleeData) && meleeData.Value.TryGetInt32(out int meleeValue) && meleeValue == 1)
+        if (stormElement.TryGetMemberValue("Melee", out StormXmlValue meleeData) && meleeData.TryGetInt32(out int meleeValue) && meleeValue == 1)
             collectionObject.IsMelee = true;
 
-        SetAlternateSearchText(collectionObject, elementData);
+        SetAlternateSearchText(collectionObject, stormElement);
 
-        if (stormElement.DataValues.TryGetElementDataAt("role", out StormElementData? roleData))
+        if (stormElement.TryGetMemberValue("Role", out StormXmlValue roleData))
         {
-            GameStringText? roleTooltipDescription = GameStringTextService.GetGameStringTextFromId(GameStringConstants.HeroRoleGameString.Replace(GameStringConstants.IdPlaceHolder, roleData.Value.GetString()));
+            GameStringText? roleTooltipDescription = GameStringTextService.GetGameStringTextFromId(GameStringConstants.HeroRoleGameString.Replace(GameStringConstants.IdPlaceHolder, roleData.GetString()));
             if (roleTooltipDescription is not null)
                 collectionObject.Roles.Add(roleTooltipDescription);
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("RolesMultiClass", out StormElementData? rolesMultiClassData))
+        foreach ((_, StormXmlMember roleItem) in stormElement.GetArrayItems("RolesMultiClass"))
         {
-            IEnumerable<string> roleDataIndexes = rolesMultiClassData.GetElementDataIndexes();
-
-            foreach (string index in roleDataIndexes)
-            {
-                GameStringText? roleTooltipDescription = GameStringTextService.GetGameStringTextFromId(GameStringConstants.HeroRoleGameString.Replace(GameStringConstants.IdPlaceHolder, rolesMultiClassData.GetElementDataAt(index).Value.GetString()));
-                if (roleTooltipDescription is not null)
-                    collectionObject.Roles.Add(roleTooltipDescription);
-            }
+            GameStringText? roleTooltipDescription = GameStringTextService.GetGameStringTextFromId(GameStringConstants.HeroRoleGameString.Replace(GameStringConstants.IdPlaceHolder, roleItem.Value.GetString()));
+            if (roleTooltipDescription is not null)
+                collectionObject.Roles.Add(roleTooltipDescription);
         }
 
-        if (elementData.TryGetElementDataAt("ExpandedRole", out StormElementData? expandedRoleData))
-            collectionObject.ExpandedRole = GameStringTextService.GetGameStringTextFromId(_roleGameStringText.Replace(GameStringConstants.IdPlaceHolder, expandedRoleData.Value.GetString()));
+        if (stormElement.TryGetMemberValue("ExpandedRole", out StormXmlValue expandedRoleData))
+            collectionObject.ExpandedRole = GameStringTextService.GetGameStringTextFromId((_roleGameStringText ??= GetRoleText()).Replace(GameStringConstants.IdPlaceHolder, expandedRoleData.GetString()));
 
-        if (elementData.TryGetElementDataAt("ratings", out StormElementData? ratingsData))
+        if (stormElement.TryGetMember("Ratings", out StormXmlArray? ratingsData))
         {
-            if (ratingsData.TryGetElementDataAt("damage", out StormElementData? damageData))
-                collectionObject.Ratings.Damage = damageData.Value.GetDouble();
-            if (ratingsData.TryGetElementDataAt("utility", out StormElementData? utilityData))
-                collectionObject.Ratings.Utility = utilityData.Value.GetDouble();
-            if (ratingsData.TryGetElementDataAt("survivability", out StormElementData? survivabilityData))
-                collectionObject.Ratings.Survivability = survivabilityData.Value.GetDouble();
-            if (ratingsData.TryGetElementDataAt("complexity", out StormElementData? complexityData))
-                collectionObject.Ratings.Complexity = complexityData.Value.GetDouble();
+            if (ratingsData.TryGetMemberValue("Damage", out StormXmlValue damageData))
+                collectionObject.Ratings.Damage = damageData.GetDouble();
+            if (ratingsData.TryGetMemberValue("Utility", out StormXmlValue utilityData))
+                collectionObject.Ratings.Utility = utilityData.GetDouble();
+            if (ratingsData.TryGetMemberValue("Survivability", out StormXmlValue survivabilityData))
+                collectionObject.Ratings.Survivability = survivabilityData.GetDouble();
+            if (ratingsData.TryGetMemberValue("Complexity", out StormXmlValue complexityData))
+                collectionObject.Ratings.Complexity = complexityData.GetDouble();
         }
 
-        if (elementData.TryGetElementDataAt("SelectScreenButtonImage", out StormElementData? selectScreenButtonImageData))
+        if (stormElement.TryGetMemberValue("SelectScreenButtonImage", out StormXmlValue selectScreenButtonImageData))
         {
             ImageFileNamePath? imageFilePath = GetImageFilePath(selectScreenButtonImageData);
             if (imageFilePath is not null)
@@ -93,7 +84,7 @@ public class HeroParser : LoadoutItemParserBase<Hero>
             }
         }
 
-        if (elementData.TryGetElementDataAt("ScoreScreenImage", out StormElementData? scoreScreenImageData))
+        if (stormElement.TryGetMemberValue("ScoreScreenImage", out StormXmlValue scoreScreenImageData))
         {
             ImageFileNamePath? imageFilePath = GetImageFilePath(scoreScreenImageData);
             if (imageFilePath is not null)
@@ -103,7 +94,7 @@ public class HeroParser : LoadoutItemParserBase<Hero>
             }
         }
 
-        if (elementData.TryGetElementDataAt("LoadingScreenImage", out StormElementData? loadingScreenImageData))
+        if (stormElement.TryGetMemberValue("LoadingScreenImage", out StormXmlValue loadingScreenImageData))
         {
             ImageFileNamePath? imageFilePath = GetImageFilePath(loadingScreenImageData);
             if (imageFilePath is not null)
@@ -113,7 +104,7 @@ public class HeroParser : LoadoutItemParserBase<Hero>
             }
         }
 
-        if (elementData.TryGetElementDataAt("PartyPanelButtonImage", out StormElementData? partyPanelImageData))
+        if (stormElement.TryGetMemberValue("PartyPanelButtonImage", out StormXmlValue partyPanelImageData))
         {
             ImageFileNamePath? imageFilePath = GetImageFilePath(partyPanelImageData);
             if (imageFilePath is not null)
@@ -123,7 +114,7 @@ public class HeroParser : LoadoutItemParserBase<Hero>
             }
         }
 
-        if (elementData.TryGetElementDataAt("Portrait", out StormElementData? portraitData))
+        if (stormElement.TryGetMemberValue("Portrait", out StormXmlValue portraitData))
         {
             ImageFileNamePath? imageFilePath = GetImageFilePath(portraitData);
             if (imageFilePath is not null)
@@ -133,7 +124,7 @@ public class HeroParser : LoadoutItemParserBase<Hero>
             }
         }
 
-        if (elementData.TryGetElementDataAt("DraftScreenPortrait", out StormElementData? draftScreenPortraitData))
+        if (stormElement.TryGetMemberValue("DraftScreenPortrait", out StormXmlValue draftScreenPortraitData))
         {
             ImageFileNamePath? imageFilePath = GetImageFilePath(draftScreenPortraitData);
             if (imageFilePath is not null)
@@ -143,7 +134,7 @@ public class HeroParser : LoadoutItemParserBase<Hero>
             }
         }
 
-        if (elementData.TryGetElementDataAt("PartyFrameImage", out StormElementData? partyFrameData))
+        if (stormElement.TryGetMemberValue("PartyFrameImage", out StormXmlValue partyFrameData))
         {
             ImageFileNamePath? imageFilePath = GetImageFilePath(partyFrameData);
             if (imageFilePath is not null)
@@ -153,68 +144,51 @@ public class HeroParser : LoadoutItemParserBase<Hero>
             }
         }
 
-        if (elementData.TryGetElementDataAt("hdp-PartyFrameImageArray", out StormElementData? hdpPartyFrameArrayData))
+        foreach ((_, StormXmlMember partyFrameItem) in stormElement.GetArrayItems("hdp-PartyFrameImageArray"))
         {
-            IEnumerable<string> hdpParyFrameArrayIndexes = hdpPartyFrameArrayData.GetElementDataIndexes();
-
-            foreach (string index in hdpParyFrameArrayIndexes)
+            ImageFileNamePath? imageFilePath = GetImageFilePath(partyFrameItem.Value);
+            if (imageFilePath is not null)
             {
-                ImageFileNamePath? imageFilePath = GetImageFilePath(hdpPartyFrameArrayData.GetElementDataAt(index));
-                if (imageFilePath is not null)
-                {
-                    collectionObject.HeroPortraits.PartyFrames.Add(imageFilePath.Image);
-                    collectionObject.HeroPortraits.PartyFramePaths.Add(imageFilePath.FilePath);
-                }
+                collectionObject.HeroPortraits.PartyFrames.Add(imageFilePath.Image);
+                collectionObject.HeroPortraits.PartyFramePaths.Add(imageFilePath.FilePath);
             }
         }
 
-        if (elementData.TryGetElementDataAt("SkinArray", out StormElementData? skinArrayData))
+        foreach ((_, StormXmlMember skinItem) in stormElement.GetArrayItems("SkinArray"))
         {
-            foreach (string item in skinArrayData.GetElementDataIndexes())
-            {
-                string value = skinArrayData.GetElementDataAt(item).Value.GetString();
+            string value = skinItem.Value.GetString();
 
-                if (HeroesData.StormElementExists("Skin", value))
-                    collectionObject.SkinIds.Add(value);
-            }
+            if (StormCatalog.ElementExists("Skin", value))
+                collectionObject.SkinIds.Add(value);
         }
 
-        if (elementData.TryGetElementDataAt("VariationArray", out StormElementData? variationArrayData))
+        foreach ((_, StormXmlMember variationItem) in stormElement.GetArrayItems("VariationArray"))
         {
-            foreach (string item in variationArrayData.GetElementDataIndexes())
-            {
-                string value = variationArrayData.GetElementDataAt(item).Value.GetString();
+            string value = variationItem.Value.GetString();
 
-                if (HeroesData.StormElementExists("Skin", value))
-                    collectionObject.VariationSkinIds.Add(value);
-            }
+            if (StormCatalog.ElementExists("Skin", value))
+                collectionObject.VariationSkinIds.Add(value);
         }
 
-        if (elementData.TryGetElementDataAt("VoiceLineArray", out StormElementData? voiceLineArrayData))
+        foreach ((_, StormXmlMember voiceLineItem) in stormElement.GetArrayItems("VoiceLineArray"))
         {
-            foreach (string item in voiceLineArrayData.GetElementDataIndexes())
-            {
-                string value = voiceLineArrayData.GetElementDataAt(item).Value.GetString();
+            string value = voiceLineItem.Value.GetString();
 
-                if (HeroesData.StormElementExists("VoiceLine", value))
-                    collectionObject.VoiceLineIds.Add(value);
-            }
+            if (StormCatalog.ElementExists("VoiceLine", value))
+                collectionObject.VoiceLineIds.Add(value);
         }
 
-        if (elementData.TryGetElementDataAt("AllowedMountCategoryArray", out StormElementData? allowedMountCategoryArrayData))
+        foreach ((_, StormXmlMember allowedMountCategoryItem) in stormElement.GetArrayItems("AllowedMountCategoryArray"))
         {
-            foreach (string item in allowedMountCategoryArrayData.GetElementDataIndexes())
-            {
-                collectionObject.MountCategoryIds.Add(allowedMountCategoryArrayData.GetElementDataAt(item).Value.GetString());
-            }
+            collectionObject.MountCategoryIds.Add(allowedMountCategoryItem.Value.GetString());
         }
 
-        if (elementData.TryGetElementDataAt("DefaultMount", out StormElementData? defaultMountData))
-            collectionObject.DefaultMountId = defaultMountData.Value.GetString();
+        if (stormElement.TryGetMemberValue("DefaultMount", out StormXmlValue defaultMountData))
+            collectionObject.DefaultMountId = defaultMountData.GetString();
 
-        if (elementData.TryGetElementDataAt("Gender", out StormElementData? genderData))
+        if (stormElement.TryGetMemberValue("Gender", out StormXmlValue genderData))
         {
-            string genderValue = genderData.Value.GetString();
+            string genderValue = genderData.GetString();
 
             if (Enum.TryParse(genderValue, out Gender genderResult))
                 collectionObject.Gender = genderResult;
@@ -273,12 +247,12 @@ public class HeroParser : LoadoutItemParserBase<Hero>
             StringComparer.Ordinal);
     }
 
-    private void SetAlternateSearchText(Hero collectionObject, StormElementData elementData)
+    private void SetAlternateSearchText(Hero collectionObject, StormXmlElement stormElement)
     {
-        if (!elementData.TryGetElementDataAt("AlternateNameSearchText", out StormElementData? alternateNameSearchTextData))
+        if (!stormElement.TryGetMemberValue("AlternateNameSearchText", out StormXmlValue alternateNameSearchTextData))
             return;
 
-        GameStringText? alternateNameSearchText = GameStringTextService.GetGameStringTextFromId(alternateNameSearchTextData.Value.GetString());
+        GameStringText? alternateNameSearchText = GameStringTextService.GetGameStringTextFromId(alternateNameSearchTextData.GetString());
         if (alternateNameSearchText is null)
             return;
 
@@ -318,36 +292,27 @@ public class HeroParser : LoadoutItemParserBase<Hero>
         collectionObject.HeroPortraits.TargetInfoPanelPath = collectionObject.UnitPortraits.TargetInfoPanelPath;
     }
 
-    private void SetHeroUnits(Hero collectionObject, StormElement stormElement)
+    private void SetHeroUnits(Hero collectionObject, StormXmlElement stormElement)
     {
-        if (stormElement.DataValues.TryGetElementDataAt("AlternateUnitArray", out StormElementData? alternateUnitArrayData))
+        foreach ((_, StormXmlMember alternateUnitItem) in stormElement.GetArrayItems("AlternateUnitArray"))
         {
-            foreach (string item in alternateUnitArrayData.GetElementDataIndexes())
-            {
-                string value = alternateUnitArrayData.GetElementDataAt(item).Value.GetString();
-                Unit? unit = _unitParser.Parse(value);
+            string value = alternateUnitItem.Value.GetString();
+            Unit? unit = _unitParser.Parse(value);
 
-                if (unit is not null)
-                    collectionObject.HeroUnits.Add(unit.Id, unit);
-            }
+            if (unit is not null)
+                collectionObject.HeroUnits.Add(unit.Id, unit);
         }
     }
 
-    private void SetTalentData(Hero collectionObject, StormElement stormElement)
+    private void SetTalentData(Hero collectionObject, StormXmlElement stormElement)
     {
-        if (stormElement.DataValues.TryGetElementDataAt("TalentTreeArray", out StormElementData? talentTreeArray))
+        foreach ((_, StormXmlMember talentTreeArrayData) in stormElement.GetArrayItems("TalentTreeArray"))
         {
-            IEnumerable<string> talentTreeArrayIndexes = talentTreeArray.GetElementDataIndexes();
+            Talent? talent = _talentParser.GetTalent(collectionObject, talentTreeArrayData);
 
-            foreach (string talentTreeArrayIndex in talentTreeArrayIndexes)
+            if (talent is not null)
             {
-                StormElementData talentTreeArrayData = talentTreeArray.GetElementDataAt(talentTreeArrayIndex);
-                Talent? talent = _talentParser.GetTalent(collectionObject, talentTreeArrayData);
-
-                if (talent is not null)
-                {
-                    AddTalent(collectionObject, talent);
-                }
+                AddTalent(collectionObject, talent);
             }
         }
     }
@@ -394,10 +359,9 @@ public class HeroParser : LoadoutItemParserBase<Hero>
 
     private string GetRoleText()
     {
-        StormElement? stormElement = HeroesData.GetStormElement("CHeroRole");
-        if (stormElement is not null && stormElement.DataValues.TryGetElementDataAt("name", out StormElementData? nameData))
+        if (StormCatalog.TryGetDefaultElement("CHeroRole", out StormXmlElement? stormElement) && stormElement.TryGetMemberValue("Name", out StormXmlValue nameData))
         {
-            return nameData.Value.GetString();
+            return nameData.GetString();
         }
 
         Logger.LogWarning("Could not get role game string text from CHeroRole");

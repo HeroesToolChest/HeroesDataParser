@@ -1,9 +1,9 @@
-﻿namespace HeroesDataParser.Infrastructure.ImageParsers;
+namespace HeroesDataParser.Infrastructure.ImageParsers;
 
 public class AnnouncerPackImageParser : ImageParserBase<AnnouncerPack>
 {
-    public AnnouncerPackImageParser(ILogger<AnnouncerPackImageParser> logger, IHeroesXmlLoaderService heroesXmlLoaderService)
-        : base(logger, heroesXmlLoaderService)
+    public AnnouncerPackImageParser(ILogger<AnnouncerPackImageParser> logger, IHeroesStormLoaderService heroesStormLoaderService)
+        : base(logger, heroesStormLoaderService)
     {
     }
 

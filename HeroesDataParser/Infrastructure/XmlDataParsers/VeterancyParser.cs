@@ -1,11 +1,11 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public class VeterancyParser : DataParser<Veterancy>
 {
     private readonly ILogger<VeterancyParser> _logger;
 
-    public VeterancyParser(ILogger<VeterancyParser> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public VeterancyParser(ILogger<VeterancyParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
         _logger = logger;
     }
@@ -14,191 +14,180 @@ public class VeterancyParser : DataParser<Veterancy>
 
     protected override string[] AllowedElementTypes => ["CBehaviorVeterancy"];
 
-    protected override void SetProperties(Veterancy elementObject, StormElement stormElement)
+    protected override void SetProperties(Veterancy elementObject, StormXmlElement stormElement)
     {
-        if (stormElement.DataValues.TryGetElementDataAt("Flags", out StormElementData? flagsData))
+        if (stormElement.TryGetMember("Flags", out StormXmlArray? flagsData))
         {
-            if (flagsData.TryGetElementDataAt("CombineNumericModifications", out StormElementData? numericModsData) && numericModsData.Value.TryGetInt32(out int numericModsValue))
+            if (flagsData.TryGetIndexValue("CombineNumericModifications", out StormXmlValue numericModsData) && numericModsData.TryGetInt32(out int numericModsValue))
                 elementObject.CombineModifications = numericModsValue == 1;
-            if (flagsData.TryGetElementDataAt("CombineXP", out StormElementData? combineXPData) && combineXPData.Value.TryGetInt32(out int combineXPDataValue))
+            if (flagsData.TryGetIndexValue("CombineXP", out StormXmlValue combineXPData) && combineXPData.TryGetInt32(out int combineXPDataValue))
                 elementObject.CombineXP = combineXPDataValue == 1;
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("VeterancyLevelArray", out StormElementData? veterancyLevelArrayData))
+        foreach ((_, StormXmlMember veterancyLevelData) in stormElement.GetArrayItems("VeterancyLevelArray"))
         {
-            IEnumerable<string> veterandcyLevelArrayIndexes = veterancyLevelArrayData.GetElementDataIndexes();
+            VeterancyLevel veterancyLevel = new();
 
-            foreach (string veterancyLevelArrayIndex in veterandcyLevelArrayIndexes)
+            if (veterancyLevelData.TryGetMemberValue("MinVeterancyXP", out StormXmlValue minVeterancyXpValue))
+                veterancyLevel.MinimumVeterancyXP = minVeterancyXpValue.GetInt32();
+
+            if (veterancyLevelData.TryGetMember("Modification", out StormXmlArray? modificationData))
             {
-                VeterancyLevel veterancyLevel = new();
-                StormElementData veterancyLevelData = veterancyLevelArrayData[veterancyLevelArrayIndex];
+                VeterancyModification veterancyModification = new();
 
-                if (veterancyLevelData.TryGetElementDataAt("MinVeterancyXP", out StormElementData? minVeterancyXpData))
-                    veterancyLevel.MinimumVeterancyXP = minVeterancyXpData.Value.GetInt32();
+                if (modificationData.TryGetMemberValue("KillXPBonus", out StormXmlValue killXpBonusValue))
+                    veterancyModification.KillXpBonus = killXpBonusValue.GetDouble();
 
-                if (veterancyLevelData.TryGetElementDataAt("Modification", out StormElementData? modificationData))
-                {
-                    VeterancyModification veterancyModification = new();
+                ParseDamageDealtScaled(modificationData, veterancyModification);
+                ParseDamageDealtFraction(modificationData, veterancyModification);
+                ParseVitalMaxArray(modificationData, veterancyModification);
+                ParseVitalMaxFractionArray(modificationData, veterancyModification);
+                ParseVitalRegenArray(modificationData, veterancyModification);
+                ParseVitalRegenFractionArray(modificationData, veterancyModification);
 
-                    if (modificationData.TryGetElementDataAt("KillXpBonus", out StormElementData? killXpBonusData))
-                        veterancyModification.KillXpBonus = killXpBonusData.Value.GetDouble();
-
-                    ParseDamageDealtScaled(modificationData, veterancyModification);
-                    ParseDamageDealtFraction(modificationData, veterancyModification);
-                    ParseVitalMaxArray(modificationData, veterancyModification);
-                    ParseVitalMaxFractionArray(modificationData, veterancyModification);
-                    ParseVitalRegenArray(modificationData, veterancyModification);
-                    ParseVitalRegenFractionArray(modificationData, veterancyModification);
-
-                    veterancyLevel.VeterancyModification = veterancyModification;
-                }
-
-                elementObject.VeterancyLevels.Add(veterancyLevel);
+                veterancyLevel.VeterancyModification = veterancyModification;
             }
+
+            elementObject.VeterancyLevels.Add(veterancyLevel);
         }
     }
 
-    private static void ParseDamageDealtScaled(StormElementData modificationData, VeterancyModification veterancyModification)
+    // the values of an array that is indexed by the name (e.g. <DamageDealtScaled index="Basic" value="25" />)
+    private static bool TryGetIndexedDouble(StormXmlArray modificationData, string arrayName, string index, out double value)
     {
-        if (modificationData.TryGetElementDataAt("DamageDealtScaled", out StormElementData? damageDealtScaledData))
+        if (modificationData.TryGetMember(arrayName, out StormXmlArray? arrayData) && arrayData.TryGetIndexValue(index, out StormXmlValue indexValue))
         {
-            if (damageDealtScaledData.TryGetElementDataAt("Basic", out StormElementData? basicData))
-            {
-                veterancyModification.DamageDealtScaled ??= new();
-                veterancyModification.DamageDealtScaled.Basic = basicData.Value.GetDouble();
-            }
+            value = indexValue.GetDouble();
+            return true;
+        }
 
-            if (damageDealtScaledData.TryGetElementDataAt("Ability", out StormElementData? abilityData))
-            {
-                veterancyModification.DamageDealtScaled ??= new();
-                veterancyModification.DamageDealtScaled.Ability = abilityData.Value.GetDouble();
-            }
+        value = 0;
+        return false;
+    }
 
-            if (damageDealtScaledData.TryGetElementDataAt("Splash", out StormElementData? splashData))
-            {
-                veterancyModification.DamageDealtScaled ??= new();
-                veterancyModification.DamageDealtScaled.Splash = splashData.Value.GetDouble();
-            }
+    private static void ParseDamageDealtScaled(StormXmlArray modificationData, VeterancyModification veterancyModification)
+    {
+        if (TryGetIndexedDouble(modificationData, "DamageDealtScaled", "Basic", out double basic))
+        {
+            veterancyModification.DamageDealtScaled ??= new();
+            veterancyModification.DamageDealtScaled.Basic = basic;
+        }
+
+        if (TryGetIndexedDouble(modificationData, "DamageDealtScaled", "Ability", out double ability))
+        {
+            veterancyModification.DamageDealtScaled ??= new();
+            veterancyModification.DamageDealtScaled.Ability = ability;
+        }
+
+        if (TryGetIndexedDouble(modificationData, "DamageDealtScaled", "Splash", out double splash))
+        {
+            veterancyModification.DamageDealtScaled ??= new();
+            veterancyModification.DamageDealtScaled.Splash = splash;
         }
     }
 
-    private static void ParseDamageDealtFraction(StormElementData modificationData, VeterancyModification veterancyModification)
+    private static void ParseDamageDealtFraction(StormXmlArray modificationData, VeterancyModification veterancyModification)
     {
-        if (modificationData.TryGetElementDataAt("DamageDealtFraction", out StormElementData? damageDealtFractionData))
+        if (TryGetIndexedDouble(modificationData, "DamageDealtFraction", "Basic", out double basic))
         {
-            if (damageDealtFractionData.TryGetElementDataAt("Basic", out StormElementData? basicData))
-            {
-                veterancyModification.DamageDealtFraction ??= new();
-                veterancyModification.DamageDealtFraction.Basic = basicData.Value.GetDouble();
-            }
+            veterancyModification.DamageDealtFraction ??= new();
+            veterancyModification.DamageDealtFraction.Basic = basic;
+        }
 
-            if (damageDealtFractionData.TryGetElementDataAt("Ability", out StormElementData? abilityData))
-            {
-                veterancyModification.DamageDealtFraction ??= new();
-                veterancyModification.DamageDealtFraction.Ability = abilityData.Value.GetDouble();
-            }
+        if (TryGetIndexedDouble(modificationData, "DamageDealtFraction", "Ability", out double ability))
+        {
+            veterancyModification.DamageDealtFraction ??= new();
+            veterancyModification.DamageDealtFraction.Ability = ability;
+        }
 
-            if (damageDealtFractionData.TryGetElementDataAt("Splash", out StormElementData? splashData))
-            {
-                veterancyModification.DamageDealtFraction ??= new();
-                veterancyModification.DamageDealtFraction.Splash = splashData.Value.GetDouble();
-            }
+        if (TryGetIndexedDouble(modificationData, "DamageDealtFraction", "Splash", out double splash))
+        {
+            veterancyModification.DamageDealtFraction ??= new();
+            veterancyModification.DamageDealtFraction.Splash = splash;
         }
     }
 
-    private static void ParseVitalMaxArray(StormElementData modificationData, VeterancyModification veterancyModification)
+    private static void ParseVitalMaxArray(StormXmlArray modificationData, VeterancyModification veterancyModification)
     {
-        if (modificationData.TryGetElementDataAt("VitalMaxArray", out StormElementData? vitalMaxArrayData))
+        if (TryGetIndexedDouble(modificationData, "VitalMaxArray", "Life", out double life))
         {
-            if (vitalMaxArrayData.TryGetElementDataAt("Life", out StormElementData? lifeData))
-            {
-                veterancyModification.VitalMaxValue ??= new();
-                veterancyModification.VitalMaxValue.Life = lifeData.Value.GetDouble();
-            }
+            veterancyModification.VitalMaxValue ??= new();
+            veterancyModification.VitalMaxValue.Life = life;
+        }
 
-            if (vitalMaxArrayData.TryGetElementDataAt("Energy", out StormElementData? energyData))
-            {
-                veterancyModification.VitalMaxValue ??= new();
-                veterancyModification.VitalMaxValue.Energy = energyData.Value.GetDouble();
-            }
+        if (TryGetIndexedDouble(modificationData, "VitalMaxArray", "Energy", out double energy))
+        {
+            veterancyModification.VitalMaxValue ??= new();
+            veterancyModification.VitalMaxValue.Energy = energy;
+        }
 
-            if (vitalMaxArrayData.TryGetElementDataAt("Shield", out StormElementData? shieldData))
-            {
-                veterancyModification.VitalMaxValue ??= new();
-                veterancyModification.VitalMaxValue.Shield = shieldData.Value.GetDouble();
-            }
+        if (TryGetIndexedDouble(modificationData, "VitalMaxArray", "Shield", out double shield))
+        {
+            veterancyModification.VitalMaxValue ??= new();
+            veterancyModification.VitalMaxValue.Shield = shield;
         }
     }
 
-    private static void ParseVitalMaxFractionArray(StormElementData modificationData, VeterancyModification veterancyModification)
+    private static void ParseVitalMaxFractionArray(StormXmlArray modificationData, VeterancyModification veterancyModification)
     {
-        if (modificationData.TryGetElementDataAt("VitalMaxFractionArray", out StormElementData? vitalMaxFractionArrayData))
+        if (TryGetIndexedDouble(modificationData, "VitalMaxFractionArray", "Life", out double life))
         {
-            if (vitalMaxFractionArrayData.TryGetElementDataAt("Life", out StormElementData? lifeData))
-            {
-                veterancyModification.VitalMaxFraction ??= new();
-                veterancyModification.VitalMaxFraction.Life = lifeData.Value.GetDouble();
-            }
+            veterancyModification.VitalMaxFraction ??= new();
+            veterancyModification.VitalMaxFraction.Life = life;
+        }
 
-            if (vitalMaxFractionArrayData.TryGetElementDataAt("Energy", out StormElementData? energyData))
-            {
-                veterancyModification.VitalMaxFraction ??= new();
-                veterancyModification.VitalMaxFraction.Energy = energyData.Value.GetDouble();
-            }
+        if (TryGetIndexedDouble(modificationData, "VitalMaxFractionArray", "Energy", out double energy))
+        {
+            veterancyModification.VitalMaxFraction ??= new();
+            veterancyModification.VitalMaxFraction.Energy = energy;
+        }
 
-            if (vitalMaxFractionArrayData.TryGetElementDataAt("Shield", out StormElementData? shieldData))
-            {
-                veterancyModification.VitalMaxFraction ??= new();
-                veterancyModification.VitalMaxFraction.Shield = shieldData.Value.GetDouble();
-            }
+        if (TryGetIndexedDouble(modificationData, "VitalMaxFractionArray", "Shield", out double shield))
+        {
+            veterancyModification.VitalMaxFraction ??= new();
+            veterancyModification.VitalMaxFraction.Shield = shield;
         }
     }
 
-    private static void ParseVitalRegenArray(StormElementData modificationData, VeterancyModification veterancyModification)
+    private static void ParseVitalRegenArray(StormXmlArray modificationData, VeterancyModification veterancyModification)
     {
-        if (modificationData.TryGetElementDataAt("VitalRegenArray", out StormElementData? vitalRegenArrayData))
+        if (TryGetIndexedDouble(modificationData, "VitalRegenArray", "Life", out double life))
         {
-            if (vitalRegenArrayData.TryGetElementDataAt("Life", out StormElementData? lifeData))
-            {
-                veterancyModification.VitalRegeneration ??= new();
-                veterancyModification.VitalRegeneration.Life = lifeData.Value.GetDouble();
-            }
+            veterancyModification.VitalRegeneration ??= new();
+            veterancyModification.VitalRegeneration.Life = life;
+        }
 
-            if (vitalRegenArrayData.TryGetElementDataAt("Energy", out StormElementData? energyData))
-            {
-                veterancyModification.VitalRegeneration ??= new();
-                veterancyModification.VitalRegeneration.Energy = energyData.Value.GetDouble();
-            }
+        if (TryGetIndexedDouble(modificationData, "VitalRegenArray", "Energy", out double energy))
+        {
+            veterancyModification.VitalRegeneration ??= new();
+            veterancyModification.VitalRegeneration.Energy = energy;
+        }
 
-            if (vitalRegenArrayData.TryGetElementDataAt("Shield", out StormElementData? shieldData))
-            {
-                veterancyModification.VitalRegeneration ??= new();
-                veterancyModification.VitalRegeneration.Shield = shieldData.Value.GetDouble();
-            }
+        if (TryGetIndexedDouble(modificationData, "VitalRegenArray", "Shield", out double shield))
+        {
+            veterancyModification.VitalRegeneration ??= new();
+            veterancyModification.VitalRegeneration.Shield = shield;
         }
     }
 
-    private static void ParseVitalRegenFractionArray(StormElementData modificationData, VeterancyModification veterancyModification)
+    private static void ParseVitalRegenFractionArray(StormXmlArray modificationData, VeterancyModification veterancyModification)
     {
-        if (modificationData.TryGetElementDataAt("VitalRegenFractionArray", out StormElementData? vitalRegenFractionArrayData))
+        if (TryGetIndexedDouble(modificationData, "VitalRegenFractionArray", "Life", out double life))
         {
-            if (vitalRegenFractionArrayData.TryGetElementDataAt("Life", out StormElementData? lifeData))
-            {
-                veterancyModification.VitalRegenerationFraction ??= new();
-                veterancyModification.VitalRegenerationFraction.Life = lifeData.Value.GetDouble();
-            }
+            veterancyModification.VitalRegenerationFraction ??= new();
+            veterancyModification.VitalRegenerationFraction.Life = life;
+        }
 
-            if (vitalRegenFractionArrayData.TryGetElementDataAt("Energy", out StormElementData? energyData))
-            {
-                veterancyModification.VitalRegenerationFraction ??= new();
-                veterancyModification.VitalRegenerationFraction.Energy = energyData.Value.GetDouble();
-            }
+        if (TryGetIndexedDouble(modificationData, "VitalRegenFractionArray", "Energy", out double energy))
+        {
+            veterancyModification.VitalRegenerationFraction ??= new();
+            veterancyModification.VitalRegenerationFraction.Energy = energy;
+        }
 
-            if (vitalRegenFractionArrayData.TryGetElementDataAt("Shield", out StormElementData? shieldData))
-            {
-                veterancyModification.VitalRegenerationFraction ??= new();
-                veterancyModification.VitalRegenerationFraction.Shield = shieldData.Value.GetDouble();
-            }
+        if (TryGetIndexedDouble(modificationData, "VitalRegenFractionArray", "Shield", out double shield))
+        {
+            veterancyModification.VitalRegenerationFraction ??= new();
+            veterancyModification.VitalRegenerationFraction.Shield = shield;
         }
     }
 }

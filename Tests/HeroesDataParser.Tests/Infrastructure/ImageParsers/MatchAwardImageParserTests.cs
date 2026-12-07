@@ -1,27 +1,27 @@
-﻿namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
+namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
 
 [TestClass]
 public class MatchAwardImageParserTests : ImageWriterBase
 {
     private readonly ILogger<MatchAwardImageParser> _logger;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public MatchAwardImageParserTests()
     {
         _logger = Substitute.For<ILogger<MatchAwardImageParser>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
     public void GetImages_HasImages_GetImagePaths()
     {
         // arrange
-        MatchAwardImageParser matchAwardImageParser = new(_logger, _heroesXmlLoaderService);
+        MatchAwardImageParser matchAwardImageParser = new(_logger, _heroesStormLoaderService);
 
         SortedDictionary<string, MatchAward> elementsById = [];
 
@@ -123,7 +123,7 @@ public class MatchAwardImageParserTests : ImageWriterBase
 
         elementsById.Add("matchaward1", matchAward1);
 
-        MatchAwardImageParser matchAwardImageParser = new(_logger, _heroesXmlLoaderService);
+        MatchAwardImageParser matchAwardImageParser = new(_logger, _heroesStormLoaderService);
         HashSet<ImageWriterFile> imageWriterFiles = matchAwardImageParser.GetImages(elementsById);
 
         // act

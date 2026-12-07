@@ -1,4 +1,4 @@
-﻿using Serilog;
+using Serilog;
 using System.Net;
 using System.Net.Http.Headers;
 
@@ -72,7 +72,8 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<ISerializedDataStoreService, SerializedDataStoreService>();
             services.AddSingleton<IJsonSerializerOptionService, JsonSerializerOptionService>();
 
-            services.AddSingleton<IHeroesXmlLoaderService, HeroesXmlLoaderService>();
+            services.AddSingleton<ICASCStorageService, CASCStorageService>();
+            services.AddSingleton<IHeroesStormLoaderService, HeroesStormLoaderService>();
             services.AddSingleton<IGameStringTextService, GameStringTextService>();
 
             services.AddDataParsers();

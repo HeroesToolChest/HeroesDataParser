@@ -1,13 +1,13 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers.SubParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers.SubParsers;
 
 public class AbilityParser : AbilityTalentParserBase, IAbilityParser
 {
-    public AbilityParser(ILogger<AbilityParser> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public AbilityParser(ILogger<AbilityParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
     }
 
-    public Ability? GetAbility(StormElementData layoutButtonData)
+    public Ability? GetAbility(StormXmlMember layoutButtonMember)
     {
         string? faceValue = null;
         string? typeValue = null;
@@ -15,28 +15,28 @@ public class AbilityParser : AbilityTalentParserBase, IAbilityParser
         string? requirementsValue = null;
         string slotsValue = string.Empty;
 
-        if (layoutButtonData.TryGetElementDataAt("Face", out StormElementData? faceData))
-            faceValue = faceData.Value.GetString();
+        if (layoutButtonMember.TryGetMemberValue("Face", out StormXmlValue faceData))
+            faceValue = faceData.GetString();
         if (string.IsNullOrEmpty(faceValue))
             return null;
 
-        if (layoutButtonData.TryGetElementDataAt("Slot", out StormElementData? slotsData))
-            slotsValue = slotsData.Value.GetString();
+        if (layoutButtonMember.TryGetMemberValue("Slot", out StormXmlValue slotsData))
+            slotsValue = slotsData.GetString();
         if (IsSlotValueMatch(slotsValue))
             return null;
 
-        if (layoutButtonData.TryGetElementDataAt("Type", out StormElementData? typeData))
-            typeValue = typeData.Value.GetString();
+        if (layoutButtonMember.TryGetMemberValue("Type", out StormXmlValue typeData))
+            typeValue = typeData.GetString();
         if (!string.IsNullOrWhiteSpace(typeValue) && IsTypeValueMatch(typeValue))
             return null;
 
-        if (layoutButtonData.TryGetElementDataAt("Requirements", out StormElementData? requirementsData))
-            requirementsValue = requirementsData.Value.GetString();
+        if (layoutButtonMember.TryGetMemberValue("Requirements", out StormXmlValue requirementsData))
+            requirementsValue = requirementsData.GetString();
         if (!string.IsNullOrWhiteSpace(requirementsValue) && IsRequirementsValueMatch(requirementsValue))
             return null;
 
-        if (layoutButtonData.TryGetElementDataAt("AbilCmd", out StormElementData? abilCmdData))
-            abilCmdValue = abilCmdData.Value.GetString();
+        if (layoutButtonMember.TryGetMemberValue("AbilCmd", out StormXmlValue abilCmdData))
+            abilCmdValue = abilCmdData.GetString();
 
         Ability ability = new()
         {
@@ -65,7 +65,7 @@ public class AbilityParser : AbilityTalentParserBase, IAbilityParser
             ability.IsActive = false;
 
             SetButtonData(ability);
-            SetCustomParentElements(ability, layoutButtonData);
+            SetCustomParentElements(ability, layoutButtonMember);
         }
         else if (!string.IsNullOrEmpty(abilCmdValue))
         {
@@ -87,9 +87,9 @@ public class AbilityParser : AbilityTalentParserBase, IAbilityParser
         return ability;
     }
 
-    public Ability? GetBehaviorAbility(StormElementData buttonData)
+    public Ability? GetBehaviorAbility(StormXmlMember buttonMember)
     {
-        Ability? ability = GetAbility(buttonData);
+        Ability? ability = GetAbility(buttonMember);
         if (ability is null)
             return null;
 
@@ -230,8 +230,7 @@ public class AbilityParser : AbilityTalentParserBase, IAbilityParser
 
     private void SetAbilityData(AbilityTalentBase abilityTalent, string? abilCmdIndex = null)
     {
-        StormElement? abilityElement = HeroesData.GetCompleteStormElement("Abil", abilityTalent.AbilityElementId);
-        if (abilityElement is null)
+        if (!StormCatalog.TryGetElement("Abil", abilityTalent.AbilityElementId, out StormXmlElement? abilityElement))
             return;
 
         SetAbilityData(abilityElement, abilityTalent, abilCmdIndex);

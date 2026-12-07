@@ -1,9 +1,9 @@
-﻿namespace HeroesDataParser.Infrastructure.ImageParsers;
+namespace HeroesDataParser.Infrastructure.ImageParsers;
 
 public class HeroAbilityTalentImageParser : ImageParserBase<Hero>
 {
-    public HeroAbilityTalentImageParser(ILogger<HeroAbilityTalentImageParser> logger, IHeroesXmlLoaderService heroesXmlLoaderService)
-        : base(logger, heroesXmlLoaderService)
+    public HeroAbilityTalentImageParser(ILogger<HeroAbilityTalentImageParser> logger, IHeroesStormLoaderService heroesStormLoaderService)
+        : base(logger, heroesStormLoaderService)
     {
     }
 

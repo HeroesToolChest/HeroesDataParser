@@ -1,22 +1,22 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public class AnnouncerPackParser : LoadoutItemParserBase<AnnouncerPack>
 {
-    public AnnouncerPackParser(ILogger<AnnouncerPackParser> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public AnnouncerPackParser(ILogger<AnnouncerPackParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
     }
 
     public override string DataObjectType => "AnnouncerPack";
 
-    protected override void SetAdditionalProperties(AnnouncerPack collectionObject, StormElement stormElement)
+    protected override void SetAdditionalProperties(AnnouncerPack collectionObject, StormXmlElement stormElement)
     {
-        if (stormElement.DataValues.TryGetElementDataAt("gender", out StormElementData? genderData))
-            collectionObject.Gender = genderData.Value.GetString();
+        if (stormElement.TryGetMemberValue("Gender", out StormXmlValue genderValue))
+            collectionObject.Gender = genderValue.GetString();
 
-        if (stormElement.DataValues.TryGetElementDataAt("heroid", out StormElementData? heroIdData))
-            collectionObject.HeroId = heroIdData.Value.GetString();
-        if (string.IsNullOrEmpty(collectionObject.HeroId) && stormElement.DataValues.TryGetElementDataAt("hero", out StormElementData? heroData))
-            collectionObject.HeroId = heroData.Value.GetString();
+        if (stormElement.TryGetMemberValue("heroid", out StormXmlValue heroIdValue))
+            collectionObject.HeroId = heroIdValue.GetString();
+        if (string.IsNullOrEmpty(collectionObject.HeroId) && stormElement.TryGetMemberValue("Hero", out StormXmlValue heroValue))
+            collectionObject.HeroId = heroValue.GetString();
     }
 }

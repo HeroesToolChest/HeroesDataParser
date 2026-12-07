@@ -1,11 +1,11 @@
-﻿namespace HeroesDataParser.Infrastructure;
+namespace HeroesDataParser.Infrastructure;
 
 public class ConfigurationLoaderService : IConfigurationLoaderService
 {
     private readonly ILogger<ConfigurationLoaderService> _logger;
     private readonly RootOptions _options;
     private readonly IAnsiConsole _console;
-    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly ICASCStorageService _cascStorageService;
     private readonly IParsingConfigurationService _parsingConfigurationService;
     private readonly ICustomConfigurationService _customConfigurationService;
     private readonly Stopwatch _stopwatch = new();
@@ -14,23 +14,23 @@ public class ConfigurationLoaderService : IConfigurationLoaderService
         ILogger<ConfigurationLoaderService> logger,
         IOptions<RootOptions> options,
         IAnsiConsole console,
-        IHttpClientFactory httpClientFactory,
+        ICASCStorageService cascStorageService,
         IParsingConfigurationService parsingConfigurationService,
         ICustomConfigurationService customConfigurationService)
     {
         _logger = logger;
         _options = options.Value;
         _console = console;
-        _httpClientFactory = httpClientFactory;
+        _cascStorageService = cascStorageService;
         _parsingConfigurationService = parsingConfigurationService;
         _customConfigurationService = customConfigurationService;
     }
 
-    public LoadedConfiguration LoadConfiguration()
+    public async Task<LoadedConfiguration> LoadConfiguration()
     {
         LoadedConfiguration loadedConfiguration = new();
 
-        HeroesVersionCheck(loadedConfiguration);
+        await HeroesVersionCheck(loadedConfiguration);
         SelectedLocalizations();
         SelectedDataOptions();
         OutputDirectory();
@@ -49,9 +49,11 @@ public class ConfigurationLoaderService : IConfigurationLoaderService
         return loadedConfiguration;
     }
 
-    public string GetHeroesVersion()
+    public async Task<string> GetHeroesVersion()
     {
-        HeroesDataVersion? heroesDataVersion = GetHeroesDataVersion(new LoadedConfiguration());
+        LoadedConfiguration loadedConfiguration = new();
+
+        HeroesDataVersion? heroesDataVersion = await GetHeroesDataVersion(loadedConfiguration);
 
         if (heroesDataVersion is null)
             return "unknown";
@@ -71,11 +73,11 @@ public class ConfigurationLoaderService : IConfigurationLoaderService
     }
 
     // check the version from the selected storage versus the user set version (if any)
-    private void HeroesVersionCheck(LoadedConfiguration loadedConfiguration)
+    private async Task HeroesVersionCheck(LoadedConfiguration loadedConfiguration)
     {
         _logger.LogInformation("Load storage type {StorageType}", _options.StorageLoad.Type);
 
-        HeroesDataVersion? heroesDataVersion = GetHeroesDataVersion(loadedConfiguration);
+        HeroesDataVersion? heroesDataVersion = await GetHeroesDataVersion(loadedConfiguration);
 
         if (heroesDataVersion is null)
         {
@@ -102,7 +104,7 @@ public class ConfigurationLoaderService : IConfigurationLoaderService
         _console.MarkupLineInterpolated($"[aqua]Version: [bold]{_options.HeroesVersion.GetAsHeroesDataVersion()}[/][/]");
     }
 
-    private HeroesDataVersion? GetHeroesDataVersion(LoadedConfiguration loadedConfiguration)
+    private async Task<HeroesDataVersion?> GetHeroesDataVersion(LoadedConfiguration loadedConfiguration)
     {
         HeroesDataVersion? heroesDataVersion;
         if (_options.StorageLoad.Type == StorageType.Game)
@@ -110,7 +112,7 @@ public class ConfigurationLoaderService : IConfigurationLoaderService
             if (!_options.ShowHeroesVersion)
                 _console.MarkupLine("[aqua]Storage: 'Heroes of the Storm' directory[/]");
 
-            heroesDataVersion = GetGameVersion(loadedConfiguration);
+            heroesDataVersion = await GetCASCVersion(loadedConfiguration);
         }
         else if (_options.StorageLoad.Type == StorageType.Mods)
         {
@@ -124,7 +126,7 @@ public class ConfigurationLoaderService : IConfigurationLoaderService
             if (!_options.ShowHeroesVersion)
                 _console.MarkupLine("[aqua]Storage: Online[/]");
 
-            heroesDataVersion = GetOnlineVersion(loadedConfiguration);
+            heroesDataVersion = await GetCASCVersion(loadedConfiguration);
         }
         else
         {
@@ -132,22 +134,22 @@ public class ConfigurationLoaderService : IConfigurationLoaderService
                 _console.MarkupLine("[aqua]Storage: Unknown, default to Online[/]");
 
             _options.StorageLoad.Type = StorageType.Online;
-            heroesDataVersion = GetOnlineVersion(loadedConfiguration);
+            heroesDataVersion = await GetCASCVersion(loadedConfiguration);
         }
 
         return heroesDataVersion;
     }
 
-    private HeroesDataVersion? GetGameVersion(LoadedConfiguration preloadData)
+    private async Task<HeroesDataVersion?> GetCASCVersion(LoadedConfiguration preloadData)
     {
-        preloadData.CascConfig = HeroesXmlLoader.GetCASCConfig(_options.StorageLoad.Path!, new CASCLoggerOptions());
+        preloadData.CascStorageConfig = _cascStorageService.GetCASCConfig(_options.StorageLoad);
 
-        return preloadData.CascConfig.GetVersionFromCascConfig();
+        return await _cascStorageService.GetVersion(preloadData.CascStorageConfig);
     }
 
     private HeroesDataVersion? GetModsVersion(LoadedConfiguration preloadData)
     {
-        ModsInfoFile? modsInfoFile = HeroesXmlLoader.GetModsInfoFile(_options.StorageLoad.Path!);
+        ModsInfoFile? modsInfoFile = HeroesLoader.GetModsInfoFile(_options.StorageLoad.Path!);
         preloadData.ModsInfoFile = modsInfoFile;
 
         if (modsInfoFile is null || string.IsNullOrWhiteSpace(modsInfoFile.Version))
@@ -164,18 +166,6 @@ public class ConfigurationLoaderService : IConfigurationLoaderService
             return null;
 
         return parsedVersion;
-    }
-
-    private HeroesDataVersion? GetOnlineVersion(LoadedConfiguration preloadData)
-    {
-        CascLibOptions cascLibOptions = new()
-        {
-            CachePath = AppPaths.GetDirectory(Constants.CacsLibCacheDirectory),
-        };
-
-        preloadData.CascConfig = HeroesXmlLoader.GetOnlineCASCConfig(_httpClientFactory.CreateClient(Constants.HttpClientBlizzard), _options.StorageLoad.Ptr, new CASCLoggerOptions(), cascLibOptions);
-
-        return preloadData.CascConfig.GetVersionFromCascConfig();
     }
 
     private void SelectedLocalizations()

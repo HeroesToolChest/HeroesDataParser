@@ -1,24 +1,24 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
 
 [TestClass]
 public class MapParserTests
 {
     private readonly ILogger<MapParser> _logger;
     private readonly IOptions<RootOptions> _options;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
     private readonly IGameStringTextService _gameStringTextService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public MapParserTests()
     {
         _logger = Substitute.For<ILogger<MapParser>>();
         _options = Substitute.For<IOptions<RootOptions>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
         _gameStringTextService = Substitute.For<IGameStringTextService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
@@ -39,7 +39,7 @@ public class MapParserTests
         _gameStringTextService.GetGameStringTextFromId("UI/MapLoadingScreen/AlteracValley/Description2").Returns(new GameStringText("Capture the enemy Prison Camp2..."));
         _gameStringTextService.GetGameStringTextFromId("UI/MapLoadingScreen/AlteracValley/Description3").Returns(new GameStringText("Capture the enemy Prison Camp3..."));
 
-        MapParser mapParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        MapParser mapParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Map? map = mapParser.Parse("Alterac Pass");
@@ -97,7 +97,7 @@ public class MapParserTests
 
         _options.Value.Returns(rootOptions);
 
-        MapParser mapParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        MapParser mapParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Map? map = mapParser.Parse("Battlefield of Eternity");
@@ -127,7 +127,7 @@ public class MapParserTests
 
         _options.Value.Returns(rootOptions);
 
-        MapParser mapParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        MapParser mapParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Map? map = mapParser.Parse("NotFound");
@@ -147,7 +147,7 @@ public class MapParserTests
 
         _options.Value.Returns(rootOptions);
 
-        MapParser mapParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        MapParser mapParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Map? map = mapParser.Parse("Test1");
@@ -169,7 +169,7 @@ public class MapParserTests
 
         _options.Value.Returns(rootOptions);
 
-        MapParser mapParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        MapParser mapParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Map? map = mapParser.Parse("MpqTest1");

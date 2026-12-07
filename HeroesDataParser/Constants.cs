@@ -1,4 +1,4 @@
-﻿namespace HeroesDataParser;
+namespace HeroesDataParser;
 
 public static class Constants
 {
@@ -18,5 +18,5 @@ public static class Constants
     public const string ImagesDirectory = "images";
     public const string ConfigFilesDirectory = "config-files";
     public const string PortraitRewardsDirectory = "portraitrewards";
-    public const string CacsLibCacheDirectory = "casclib-cache";
+    public const string CDNCacheDirectory = "cdn-cache";
 }

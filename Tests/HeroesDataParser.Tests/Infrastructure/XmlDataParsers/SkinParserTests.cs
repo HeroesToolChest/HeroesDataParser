@@ -1,24 +1,24 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
 
 [TestClass]
 public class SkinParserTests
 {
     private readonly ILogger<SkinParser> _logger;
     private readonly IOptions<RootOptions> _options;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
     private readonly IGameStringTextService _gameStringTextService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public SkinParserTests()
     {
         _logger = Substitute.For<ILogger<SkinParser>>();
         _options = Substitute.For<IOptions<RootOptions>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
         _gameStringTextService = Substitute.For<IGameStringTextService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
@@ -28,7 +28,7 @@ public class SkinParserTests
         _gameStringTextService.GetGameStringTextFromId("Skin/Info/MephistoToys19").Returns(new GameStringText("info meph toys"));
         _gameStringTextService.GetGameStringTextFromId("Skin/AdditionalSearchText/MephistoToys19Var4").Returns(new GameStringText("mephtoy1 mephtoy2"));
 
-        SkinParser skinParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        SkinParser skinParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Skin? skin = skinParser.Parse("MephistoToys19Var4");
@@ -63,7 +63,7 @@ public class SkinParserTests
     public void Parse_AbathurMecha_ReturnsSkinData()
     {
         // arrange
-        SkinParser skinParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        SkinParser skinParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Skin? skin = skinParser.Parse("AbathurMecha");
@@ -95,7 +95,7 @@ public class SkinParserTests
     public void Parse_AbathurBoneRequiresHeroReward_ReturnsHeroRewardLicenseId()
     {
         // arrange
-        SkinParser skinParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        SkinParser skinParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Skin? skin = skinParser.Parse("AbathurBone");

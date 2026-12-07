@@ -1,9 +1,9 @@
-﻿namespace HeroesDataParser.Infrastructure.ImageParsers;
+namespace HeroesDataParser.Infrastructure.ImageParsers;
 
 public class MapObjectiveIconImageParser : ImageParserBase<Map>
 {
-    public MapObjectiveIconImageParser(ILogger<MapObjectiveIconImageParser> logger, IHeroesXmlLoaderService heroesXmlLoaderService)
-        : base(logger, heroesXmlLoaderService)
+    public MapObjectiveIconImageParser(ILogger<MapObjectiveIconImageParser> logger, IHeroesStormLoaderService heroesStormLoaderService)
+        : base(logger, heroesStormLoaderService)
     {
     }
 

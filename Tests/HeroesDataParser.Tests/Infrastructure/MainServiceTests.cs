@@ -1,4 +1,4 @@
-﻿using Spectre.Console;
+using Spectre.Console;
 
 namespace HeroesDataParser.Infrastructure.Tests;
 
@@ -11,7 +11,7 @@ public class MainServiceTests
     private readonly IMainLocalePreProcessor _mainLocalePreProcess;
     private readonly IMainLocaleProcessor _mainLocaleProcess;
     private readonly IImageWriterService _imageWriterService;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
 
     private readonly RootOptions _rootOptions;
 
@@ -23,13 +23,13 @@ public class MainServiceTests
         _mainLocalePreProcess = Substitute.For<IMainLocalePreProcessor>();
         _mainLocaleProcess = Substitute.For<IMainLocaleProcessor>();
         _imageWriterService = Substitute.For<IImageWriterService>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
 
         _rootOptions = new RootOptions();
         _options.Value.Returns(_rootOptions);
 
-        HeroesXmlLoader heroesXmlLoader = HeroesXmlLoader.LoadWithEmpty();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(heroesXmlLoader);
+        HeroesLoader heroesStormLoader = HeroesLoader.LoadWithEmpty();
+        _heroesStormLoaderService.HeroesLoader.Returns(heroesStormLoader);
     }
 
     [TestMethod]
@@ -133,5 +133,5 @@ public class MainServiceTests
         _mainLocalePreProcess,
         _mainLocaleProcess,
         _imageWriterService,
-        _heroesXmlLoaderService);
+        _heroesStormLoaderService);
 }

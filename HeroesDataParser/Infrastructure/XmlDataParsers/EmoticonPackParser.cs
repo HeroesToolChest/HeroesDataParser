@@ -1,24 +1,19 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public class EmoticonPackParser : StoreItemParserBase<EmoticonPack>
 {
-    public EmoticonPackParser(ILogger<EmoticonPackParser> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public EmoticonPackParser(ILogger<EmoticonPackParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
     }
 
     public override string DataObjectType => "EmoticonPack";
 
-    protected override void SetAdditionalProperties(EmoticonPack collectionObject, StormElement stormElement)
+    protected override void SetAdditionalProperties(EmoticonPack collectionObject, StormXmlElement stormElement)
     {
-        if (stormElement.DataValues.TryGetElementDataAt("EmoticonArray", out StormElementData? emoticonArrayData))
+        foreach ((_, StormXmlMember item) in stormElement.GetArrayItems("EmoticonArray"))
         {
-            IEnumerable<string> emoticonArrayIndexes = emoticonArrayData.GetElementDataIndexes();
-
-            foreach (string emoticonArrayIndex in emoticonArrayIndexes)
-            {
-                collectionObject.EmoticonIds.Add(emoticonArrayData[emoticonArrayIndex].Value.GetString());
-            }
+            collectionObject.EmoticonIds.Add(item.Value.GetString());
         }
     }
 }

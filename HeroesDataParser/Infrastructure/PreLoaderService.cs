@@ -1,26 +1,26 @@
-﻿namespace HeroesDataParser.Infrastructure;
+namespace HeroesDataParser.Infrastructure;
 
 public class PreLoaderService : IPreLoaderService
 {
     private readonly IConfigurationLoaderService _configurationLoaderService;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
 
     public PreLoaderService(
         IConfigurationLoaderService configurationLoaderService,
-        IHeroesXmlLoaderService heroesXmlLoaderService)
+        IHeroesStormLoaderService heroesStormLoaderService)
     {
         _configurationLoaderService = configurationLoaderService;
-        _heroesXmlLoaderService = heroesXmlLoaderService;
+        _heroesStormLoaderService = heroesStormLoaderService;
     }
 
     public async Task Load()
     {
-        LoadedConfiguration loadedConfiguration = _configurationLoaderService.LoadConfiguration();
+        LoadedConfiguration loadedConfiguration = await _configurationLoaderService.LoadConfiguration();
 
-        await _heroesXmlLoaderService.Load(loadedConfiguration);
+        await _heroesStormLoaderService.Load(loadedConfiguration);
     }
 
-    public string GetHeroesVersion()
+    public Task<string> GetHeroesVersion()
     {
         return _configurationLoaderService.GetHeroesVersion();
     }

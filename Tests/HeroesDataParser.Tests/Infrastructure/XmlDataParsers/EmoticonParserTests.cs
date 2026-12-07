@@ -1,24 +1,24 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
 
 [TestClass]
 public class EmoticonParserTests
 {
     private readonly ILogger<EmoticonParser> _logger;
     private readonly IOptions<RootOptions> _options;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
     private readonly IGameStringTextService _gameStringTextService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public EmoticonParserTests()
     {
         _logger = Substitute.For<ILogger<EmoticonParser>>();
         _options = Substitute.For<IOptions<RootOptions>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
         _gameStringTextService = Substitute.For<IGameStringTextService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
@@ -27,7 +27,7 @@ public class EmoticonParserTests
         // arrange
         _gameStringTextService.GetGameStringTextFromId("Emoticon/Description/greymane_rofl").Returns(new GameStringText("greymane rofl"));
 
-        EmoticonParser emoticonParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        EmoticonParser emoticonParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Emoticon? emoticon = emoticonParser.Parse("greymane_rofl");
@@ -67,7 +67,7 @@ public class EmoticonParserTests
         _gameStringTextService.GetGameStringTextFromId("Emoticon/Description/cat_gleam_anim").Returns(new GameStringText("cat gleam anim"));
         _gameStringTextService.GetGameStringTextFromId("Emoticon/Name/cat_gleam_anim").Returns(new GameStringText(":)"));
 
-        EmoticonParser emoticonParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        EmoticonParser emoticonParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Emoticon? emoticon = emoticonParser.Parse("cat_gleam_anim");
@@ -113,7 +113,7 @@ public class EmoticonParserTests
             },
         });
 
-        EmoticonParser emoticonParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        EmoticonParser emoticonParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Emoticon? emoticon = emoticonParser.Parse("cat_gleam_anim");
@@ -130,7 +130,7 @@ public class EmoticonParserTests
         // arrange
         _gameStringTextService.GetGameStringTextFromId("Emoticon/Description/abathur_mecha_angry").Returns(new GameStringText("abathur mecha angry"));
 
-        EmoticonParser emoticonParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        EmoticonParser emoticonParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Emoticon? emoticon = emoticonParser.Parse("abathur_mecha_angry");
@@ -152,7 +152,7 @@ public class EmoticonParserTests
     public void Parse_abstract_cool_casesensitive_ReturnsEmoticonData()
     {
         // arrange
-        EmoticonParser emoticonParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        EmoticonParser emoticonParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Emoticon? emoticon = emoticonParser.Parse("abstract_cool_casesensitive");

@@ -1,24 +1,19 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public class PortraitPackParser : StoreItemParserBase<PortraitPack>
 {
-    public PortraitPackParser(ILogger<PortraitPackParser> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public PortraitPackParser(ILogger<PortraitPackParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
     }
 
     public override string DataObjectType => "PortraitPack";
 
-    protected override void SetAdditionalProperties(PortraitPack collectionObject, StormElement stormElement)
+    protected override void SetAdditionalProperties(PortraitPack collectionObject, StormXmlElement stormElement)
     {
-        if (stormElement.DataValues.TryGetElementDataAt("PortraitArray", out StormElementData? portraitArrayData))
+        foreach ((_, StormXmlMember item) in stormElement.GetArrayItems("PortraitArray"))
         {
-            IEnumerable<string> portraitArrayIndexes = portraitArrayData.GetElementDataIndexes();
-
-            foreach (string portraitArrayIndex in portraitArrayIndexes)
-            {
-                collectionObject.RewardPortraitIds.Add(portraitArrayData[portraitArrayIndex].Value.GetString());
-            }
+            collectionObject.RewardPortraitIds.Add(item.Value.GetString());
         }
     }
 }

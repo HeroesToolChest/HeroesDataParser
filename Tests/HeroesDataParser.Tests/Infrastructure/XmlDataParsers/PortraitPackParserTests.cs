@@ -1,24 +1,24 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
 
 [TestClass]
 public class PortraitPackParserTests
 {
     private readonly ILogger<PortraitPackParser> _logger;
     private readonly IOptions<RootOptions> _options;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
     private readonly IGameStringTextService _gameStringTextService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public PortraitPackParserTests()
     {
         _logger = Substitute.For<ILogger<PortraitPackParser>>();
         _options = Substitute.For<IOptions<RootOptions>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
         _gameStringTextService = Substitute.For<IGameStringTextService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
@@ -28,7 +28,7 @@ public class PortraitPackParserTests
         _gameStringTextService.GetGameStringTextFromId("Reward/Name/AbathurCarbotsPortrait").Returns(new GameStringText("Carbot Arthas Portrait"));
         _gameStringTextService.GetGameStringTextFromId("Reward/SortName/AbathurCarbotsPortrait").Returns(new GameStringText("abathur carborts sortname"));
 
-        PortraitPackParser portraitPackParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        PortraitPackParser portraitPackParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         PortraitPack? portraitPack = portraitPackParser.Parse("AbathurCarbotsPortrait");
@@ -56,7 +56,7 @@ public class PortraitPackParserTests
         _gameStringTextService.GetGameStringTextFromId("Reward/Name/StukovPortraitPirate").Returns(new GameStringText("Admiral Krakenov Portrait"));
         _gameStringTextService.GetGameStringTextFromId("Reward/SortName/AdmiralKrakenovPortrait").Returns(new GameStringText("Admiral Krakenov Portrait sortname"));
 
-        PortraitPackParser portraitPackParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        PortraitPackParser portraitPackParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         PortraitPack? portraitPack = portraitPackParser.Parse("AdmiralKrakenovPortrait");
@@ -81,7 +81,7 @@ public class PortraitPackParserTests
     public void Parse_ArthasCrimsonCountHallowsEndPortrait_ReturnsPortraitPackData()
     {
         // arrange
-        PortraitPackParser portraitPackParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        PortraitPackParser portraitPackParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         PortraitPack? portraitPack = portraitPackParser.Parse("ArthasCrimsonCountHallowsEndPortrait");

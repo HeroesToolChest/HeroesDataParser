@@ -1,31 +1,31 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
 
 [TestClass]
 public class VeterancyParserTests
 {
     private readonly ILogger<VeterancyParser> _logger;
     private readonly IOptions<RootOptions> _options;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
     private readonly IGameStringTextService _gameStringTextService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public VeterancyParserTests()
     {
         _logger = Substitute.For<ILogger<VeterancyParser>>();
         _options = Substitute.For<IOptions<RootOptions>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
         _gameStringTextService = Substitute.For<IGameStringTextService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
     public void Parse_BaseDefenderTowerScaling_ReturnVeterancyData()
     {
         // arrange
-        VeterancyParser veterancyParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        VeterancyParser veterancyParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Veterancy? veterancy = veterancyParser.Parse("BaseDefenderTowerScaling");
@@ -56,7 +56,7 @@ public class VeterancyParserTests
     public void Parse_SoulEaterMinionScaling_ReturnVeterancyData()
     {
         // arrange
-        VeterancyParser veterancyParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        VeterancyParser veterancyParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Veterancy? veterancy = veterancyParser.Parse("SoulEaterMinionScaling");
@@ -84,7 +84,7 @@ public class VeterancyParserTests
     public void Parse_BioticEmitterScaling_ReturnVeterancyData()
     {
         // arrange
-        VeterancyParser veterancyParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        VeterancyParser veterancyParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Veterancy? veterancy = veterancyParser.Parse("BioticEmitterScaling");
@@ -110,7 +110,7 @@ public class VeterancyParserTests
     public void Parse_ExcellentMana_ReturnVeterancyData()
     {
         // arrange
-        VeterancyParser veterancyParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        VeterancyParser veterancyParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Veterancy? veterancy = veterancyParser.Parse("ExcellentMana");
@@ -135,7 +135,7 @@ public class VeterancyParserTests
     public void Parse_TestAllModifications_ReturnVeterancyData()
     {
         // arrange
-        VeterancyParser veterancyParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        VeterancyParser veterancyParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Veterancy? veterancy = veterancyParser.Parse("TestAllModifications");

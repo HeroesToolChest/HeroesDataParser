@@ -1,4 +1,3 @@
-﻿using CASCLib;
 using Microsoft.Extensions.FileSystemGlobbing;
 
 namespace HeroesDataParser.Infrastructure.Commands.CASCExtractCommands;
@@ -10,7 +9,7 @@ public class CASCExtractService : ICASCExtractService
     private readonly ILogger<CASCExtractService> _logger;
     private readonly CASCExtractOptions _options;
     private readonly IAnsiConsole _console;
-    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly ICASCStorageService _cascStorageService;
     private readonly ResiliencePipeline _pipeline;
 
     private readonly Stopwatch _stopwatch = new();
@@ -24,13 +23,13 @@ public class CASCExtractService : ICASCExtractService
         ILogger<CASCExtractService> logger,
         IOptions<CASCExtractOptions> options,
         IAnsiConsole console,
-        IHttpClientFactory httpClientFactory,
+        ICASCStorageService cascStorageService,
         ResiliencePipelineProvider<string> pipelineProvider)
     {
         _logger = logger;
         _options = options.Value;
         _console = console;
-        _httpClientFactory = httpClientFactory;
+        _cascStorageService = cascStorageService;
         _pipeline = pipelineProvider.GetPipeline(Constants.CASCFileExtractorPipeline);
     }
 
@@ -38,29 +37,24 @@ public class CASCExtractService : ICASCExtractService
     {
         _logger.LogInformation("Load storage type {StorageType}", _options.StorageLoad.Type);
 
-        CASCConfig cascConfig = GetCASCConfig();
+        CASCStorageConfig cascConfig = _cascStorageService.GetCASCConfig(_options.StorageLoad);
 
-        HeroesXmlLoader? heroesXmlLoader = await LoadFromCASC(cascConfig) ?? throw new InvalidOperationException("Failed to load from casc.");
+        DisplayHeroesVersion(await _cascStorageService.GetVersion(cascConfig));
+        DisplayStorageType();
+        DisplayFileFilters();
+        DisplayOutputDirectory();
+
+        _stopwatch.Start();
+
+        using CASCStorage cascStorage = await _cascStorageService.Open(cascConfig);
+
+        _stopwatch.Stop();
 
         _console.MarkupLineInterpolated($"Load time: {_stopwatch.Elapsed.TotalSeconds:0.####} seconds");
 
-        return await ExtractFiles(heroesXmlLoader);
-    }
+        HeroesLoader heroesLoader = HeroesLoader.LoadWithCASC(cascStorage);
 
-    private static IEnumerable<CASCFile> EnumerateDirectory(CASCFolder gameDataFolder)
-    {
-        foreach (KeyValuePair<string, CASCFile> file in gameDataFolder.Files)
-        {
-            yield return file.Value;
-        }
-
-        foreach (KeyValuePair<string, CASCFolder> folder in gameDataFolder.Folders)
-        {
-            foreach (CASCFile file in EnumerateDirectory(folder.Value))
-            {
-                yield return file;
-            }
-        }
+        return await ExtractFiles(cascStorage, heroesLoader);
     }
 
     private static string NormalizePath(ReadOnlySpan<char> filePath)
@@ -121,12 +115,12 @@ public class CASCExtractService : ICASCExtractService
         return outputPathByOriginalFilePath;
     }
 
-    private async Task<bool> ExtractFiles(HeroesXmlLoader heroesXmlLoader)
+    private async Task<bool> ExtractFiles(CASCStorage cascStorage, HeroesLoader heroesLoader)
     {
         _stopwatch.Restart();
 
         // filtered files to extract based on include/exclude filters
-        Dictionary<string, string>? outputPathByOriginalFilePath = GetFilePaths(heroesXmlLoader);
+        Dictionary<string, string>? outputPathByOriginalFilePath = GetFilePaths(cascStorage);
 
         if (outputPathByOriginalFilePath is null)
             return false;
@@ -158,7 +152,7 @@ public class CASCExtractService : ICASCExtractService
                         await _pipeline.ExecuteAsync(
                             async (_) =>
                             {
-                                await CreateFile(heroesXmlLoader, entry.Key, entry.Value, cancellationToken);
+                                await CreateFile(heroesLoader, entry.Key, entry.Value, cancellationToken);
 
                                 progressTask.Increment(1);
                             },
@@ -195,84 +189,8 @@ public class CASCExtractService : ICASCExtractService
         return true;
     }
 
-    private CASCConfig GetCASCConfig()
+    private void DisplayHeroesVersion(HeroesDataVersion? heroesDataVersion)
     {
-        if (_options.StorageLoad.Type == StorageType.Game)
-        {
-            return HeroesXmlLoader.GetCASCConfig(_options.StorageLoad.Path!, new CASCLoggerOptions());
-        }
-        else
-        {
-            CascLibOptions cascLibOptions = new()
-            {
-                CachePath = AppPaths.GetDirectory(Constants.CacsLibCacheDirectory),
-            };
-
-            return HeroesXmlLoader.GetOnlineCASCConfig(_httpClientFactory.CreateClient(Constants.HttpClientBlizzard), _options.StorageLoad.Ptr, new CASCLoggerOptions(), cascLibOptions);
-        }
-    }
-
-    private async Task<HeroesXmlLoader?> LoadFromCASC(CASCConfig cascConfig)
-    {
-        HeroesXmlLoader? heroesXmlLoader = null;
-
-        await _console.Progress()
-            .Columns(
-            [
-                new TaskDescriptionColumn(),
-                new ProgressBarColumn(),
-                new PercentageColumn(),
-            ])
-            .StartAsync(async ctx =>
-            {
-                ProgressTask progressTask = ctx.AddTask(_options.StorageLoad.Type == StorageType.Game ? "Loading Local" : "Loading Online");
-                progressTask.MaxValue = 500;
-
-                Progress<ProgressInfo> progress = new(p =>
-                {
-                    switch (p.Stage)
-                    {
-                        case ProgressStage.CDNIndexes:
-                            progressTask.Value = p.Percentage;
-                            break;
-                        case ProgressStage.LocalIndexes:
-                            progressTask.Value = 100 + p.Percentage;
-                            break;
-                        case ProgressStage.Encoding:
-                            progressTask.Value = 200 + p.Percentage;
-                            break;
-                        case ProgressStage.Root:
-                            progressTask.Value = 300 + p.Percentage;
-                            break;
-                        case ProgressStage.ListFile:
-                            progressTask.Value = 400 + p.Percentage;
-                            break;
-                        default:
-                            break;
-                    }
-                });
-
-                DisplayHeroesVersion(cascConfig);
-                DisplayStorageType();
-                DisplayFileFilters();
-                DisplayOutputDirectory();
-
-                _stopwatch.Start();
-
-                await Task.Run(() =>
-                {
-                    heroesXmlLoader = HeroesXmlLoader.LoadWithCASC(cascConfig, _httpClientFactory.CreateClient(Constants.HttpClientBlizzard), progressReporter: new ProgressReporter(progress));
-                });
-
-                _stopwatch.Stop();
-            });
-
-        return heroesXmlLoader;
-    }
-
-    private void DisplayHeroesVersion(CASCConfig cascConfig)
-    {
-        HeroesDataVersion? heroesDataVersion = cascConfig.GetVersionFromCascConfig();
         if (heroesDataVersion is null)
         {
             _logger.LogWarning("Could not determine Heroes of the Storm data version from the selected storage");
@@ -330,26 +248,14 @@ public class CASCExtractService : ICASCExtractService
         _console.MarkupLineInterpolated($"[aqua]Output Directory: {fullOutputDirectory}[/]");
     }
 
-    private Dictionary<string, string>? GetFilePaths(HeroesXmlLoader heroesXmlLoader)
+    private Dictionary<string, string>? GetFilePaths(CASCStorage cascStorage)
     {
         _console.WriteLine("Gettings files for extraction...");
 
-        CASCFolder folder = null!;
-
-        try
-        {
-            folder = heroesXmlLoader.GetCASCFolder(RootDirectory);
-        }
-        catch (DirectoryNotFoundException)
+        if (!cascStorage.DirectoryExists(RootDirectory))
         {
             _logger.LogError("Root directory not found in storage: {RootDirectory}", RootDirectory);
             _console.MarkupLineInterpolated($"[red]Error: Root directory not found in storage: {RootDirectory}[/]");
-            return [];
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "An error occurred during extraction of root directory: {RootDirectory}", RootDirectory);
-            _console.MarkupLineInterpolated($"[red]An error occurred during extraction of root directory: {RootDirectory}: {ex.Message}[/]");
             return [];
         }
 
@@ -357,8 +263,8 @@ public class CASCExtractService : ICASCExtractService
         matcher.AddIncludePatterns(_options.IncludeFilters);
         matcher.AddExcludePatterns(_options.ExcludeFilters);
 
-        IEnumerable<string> enumeratedFiles = EnumerateDirectory(folder)
-            .Select(x => x.FullName.Replace('\\', '/'))
+        // the paths use '/' as the separator
+        IEnumerable<string> enumeratedFiles = cascStorage.EnumerateFiles(RootDirectory)
             .Where(filePath => matcher.Match(filePath).HasMatches);
 
         Dictionary<string, string> outputPathByOriginalFilePath;
@@ -431,7 +337,7 @@ public class CASCExtractService : ICASCExtractService
 
     // originalFilePath: the path of the file in the CASC storage
     // extractFilePath: the path of the file to be created in the output directory
-    private async Task<bool> CreateFile(HeroesXmlLoader heroesXmlLoader, string originalFilePath, string extractFilePath, CancellationToken cancellationToken = default)
+    private async Task<bool> CreateFile(HeroesLoader heroesLoader, string originalFilePath, string extractFilePath, CancellationToken cancellationToken = default)
     {
         string outputFilePath = Path.Combine(_options.OutputDirectory, extractFilePath);
 
@@ -451,7 +357,7 @@ public class CASCExtractService : ICASCExtractService
 
         _logger.LogTrace("Extracting file: {OriginalFilePath} to {OutputFilePath}", originalFilePath, outputFilePath);
 
-        using Stream heroesFile = heroesXmlLoader.GetFile(originalFilePath);
+        using Stream heroesFile = heroesLoader.GetFile(originalFilePath);
         using FileStream fileStream = File.Create(outputFilePath);
 
         await heroesFile.CopyToAsync(fileStream, cancellationToken);
@@ -472,7 +378,7 @@ public class CASCExtractService : ICASCExtractService
             ExtractedDate = DateTimeOffset.UtcNow,
         };
 
-        await using FileStream fileStream = File.Create(Path.Combine(_options.OutputDirectory, "mods", HeroesXmlLoader.ModsHdpInfoFileName));
+        await using FileStream fileStream = File.Create(Path.Combine(_options.OutputDirectory, "mods", HeroesLoader.ModsHdpInfoFileName));
         await JsonSerializer.SerializeAsync(fileStream, modsInfoFile, _jsonSerializerOptions);
     }
 }

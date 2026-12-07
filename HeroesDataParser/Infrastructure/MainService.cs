@@ -1,4 +1,4 @@
-﻿namespace HeroesDataParser.Infrastructure;
+namespace HeroesDataParser.Infrastructure;
 
 public class MainService : IMainService
 {
@@ -8,7 +8,7 @@ public class MainService : IMainService
     private readonly IMainLocalePreProcessor _mainLocalePreProcess;
     private readonly IMainLocaleProcessor _mainLocaleProcess;
     private readonly IImageWriterService _imageWriterService;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
 
     private readonly Stopwatch _stopwatch = new();
 
@@ -19,7 +19,7 @@ public class MainService : IMainService
         IMainLocalePreProcessor mainLocalePreProcess,
         IMainLocaleProcessor mainLocaleProcess,
         IImageWriterService imageWriterService,
-        IHeroesXmlLoaderService heroesXmlLoaderService)
+        IHeroesStormLoaderService heroesStormLoaderService)
     {
         _logger = logger;
         _options = options.Value;
@@ -27,7 +27,7 @@ public class MainService : IMainService
         _mainLocalePreProcess = mainLocalePreProcess;
         _mainLocaleProcess = mainLocaleProcess;
         _imageWriterService = imageWriterService;
-        _heroesXmlLoaderService = heroesXmlLoaderService;
+        _heroesStormLoaderService = heroesStormLoaderService;
     }
 
     public async Task Start()
@@ -67,10 +67,10 @@ public class MainService : IMainService
         _console.Write("Loading gamestrings...");
 
         _stopwatch.Start();
-        _heroesXmlLoaderService.HeroesXmlLoader.LoadGameStrings(_options.CurrentLocale);
+        _heroesStormLoaderService.HeroesLoader.LoadGameStrings(_options.CurrentLocale);
         _stopwatch.Stop();
 
         _logger.LogDebug("GameStrings {Locale} loaded", _options.CurrentLocale);
-        _console.WriteLine($"{_heroesXmlLoaderService.HeroesXmlLoader.GetCountOfGameStringsFiles()} text files (in {_stopwatch.Elapsed.TotalSeconds:0}s {_stopwatch.Elapsed.Milliseconds:0}ms)");
+        _console.WriteLine($"{_heroesStormLoaderService.HeroesLoader.GetCountOfGameStringsFiles()} text files (in {_stopwatch.Elapsed.TotalSeconds:0}s {_stopwatch.Elapsed.Milliseconds:0}ms)");
     }
 }

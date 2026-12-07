@@ -1,27 +1,27 @@
-﻿namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
+namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
 
 [TestClass]
 public class UnitAbilityImageParserTests : ImageWriterBase
 {
     private readonly ILogger<UnitAbilityImageParser> _logger;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public UnitAbilityImageParserTests()
     {
         _logger = Substitute.For<ILogger<UnitAbilityImageParser>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
     public void GetImages_HasImages_GetImagePaths()
     {
         // arrange
-        UnitAbilityImageParser unitAbilityImageParser = new(_logger, _heroesXmlLoaderService);
+        UnitAbilityImageParser unitAbilityImageParser = new(_logger, _heroesStormLoaderService);
 
         SortedDictionary<string, Unit> elementsById = [];
 
@@ -115,7 +115,7 @@ public class UnitAbilityImageParserTests : ImageWriterBase
 
         elementsById.Add("unit1", unit);
 
-        UnitAbilityImageParser unitAbilityImageParser = new(_logger, _heroesXmlLoaderService);
+        UnitAbilityImageParser unitAbilityImageParser = new(_logger, _heroesStormLoaderService);
         HashSet<ImageWriterFile> imageWriterFiles = unitAbilityImageParser.GetImages(elementsById);
 
         // act

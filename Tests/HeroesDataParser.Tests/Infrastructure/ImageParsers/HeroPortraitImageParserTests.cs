@@ -1,27 +1,27 @@
-﻿namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
+namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
 
 [TestClass]
 public class HeroPortraitImageParserTests : ImageWriterBase
 {
     private readonly ILogger<HeroPortraitImageParser> _logger;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public HeroPortraitImageParserTests()
     {
         _logger = Substitute.For<ILogger<HeroPortraitImageParser>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
     public void GetImages_HasImages_GetImagePaths()
     {
         // arrange
-        HeroPortraitImageParser heroPortraitImageWriter = new(_logger, _heroesXmlLoaderService);
+        HeroPortraitImageParser heroPortraitImageWriter = new(_logger, _heroesStormLoaderService);
 
         SortedDictionary<string, Hero> elementsById = [];
         elementsById.Add("hero1", new Hero("id1")
@@ -124,7 +124,7 @@ public class HeroPortraitImageParserTests : ImageWriterBase
             },
         });
 
-        HeroPortraitImageParser heroPortraitImageWriter = new(_logger, _heroesXmlLoaderService);
+        HeroPortraitImageParser heroPortraitImageWriter = new(_logger, _heroesStormLoaderService);
         HashSet<ImageWriterFile> imageWriterFiles = heroPortraitImageWriter.GetImages(elementsById);
 
         // act

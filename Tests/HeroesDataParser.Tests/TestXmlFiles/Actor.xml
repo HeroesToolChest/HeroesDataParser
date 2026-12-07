@@ -51,7 +51,7 @@
     <SoundArray index="Attack" value="FenixBase_Attack" />
     <SoundArray index="Pissed" value="FenixBase_Pissed" />
     <GroupIcon>
-      <Image value="Assets\Textures\storm_ui_ingame_partyframe_fenix.dds" />
+      <Image index="0" value="Assets\Textures\storm_ui_ingame_partyframe_fenix.dds" />
     </GroupIcon>
   </CActorUnit>
   <CActorUnit id="HeroSamuro" parent="StormHeroStandard" unitName="HeroSamuro">
@@ -59,6 +59,13 @@
     <UnitButton value="SamuroSelectSamuroPrime" />
     <UnitButtonMultiple value="SamuroSelectAll" />
     <GroupIcon>
+      <Image value="Assets\Textures\storm_ui_ingame_partyframe_samuro.dds" />
+    </GroupIcon>
+  </CActorUnit>
+  <CActorUnit id="SamuroMirrorImage" parent="StormHeroStandard" unitName="SamuroMirrorImage">
+    <GroupIcon>
+      <Image value="Assets\Textures\Storm_UI_InGame_TargetInfoPanel_Unit_Samuro_MirrorImage.dds" />
+      <Image value="" />
       <Image value="Assets\Textures\storm_ui_ingame_partyframe_samuro.dds" />
     </GroupIcon>
   </CActorUnit>

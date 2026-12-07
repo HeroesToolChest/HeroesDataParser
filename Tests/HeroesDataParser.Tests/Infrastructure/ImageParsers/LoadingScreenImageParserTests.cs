@@ -1,27 +1,27 @@
-﻿namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
+namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
 
 [TestClass]
 public class LoadingScreenImageParserTests : ImageWriterBase
 {
     private readonly ILogger<LoadingScreenImageParser> _logger;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public LoadingScreenImageParserTests()
     {
         _logger = Substitute.For<ILogger<LoadingScreenImageParser>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
     public void GetImages_HasImages_GetImagePaths()
     {
         // arrange
-        LoadingScreenImageParser loadingScreenImageParser = new(_logger, _heroesXmlLoaderService);
+        LoadingScreenImageParser loadingScreenImageParser = new(_logger, _heroesStormLoaderService);
 
         SortedDictionary<string, Map> elementsById = [];
         elementsById.Add("map1", new Map("id1")
@@ -68,7 +68,7 @@ public class LoadingScreenImageParserTests : ImageWriterBase
             LoadingScreenImagePath = new ImagePath { FilePath = Path.Join(TestImagesDirectory, "storm_ui_homescreenbackground_trialgrounds.dds") },
         });
 
-        LoadingScreenImageParser loadingScreenImageParser = new(_logger, _heroesXmlLoaderService);
+        LoadingScreenImageParser loadingScreenImageParser = new(_logger, _heroesStormLoaderService);
         HashSet<ImageWriterFile> imageWriterFiles = loadingScreenImageParser.GetImages(elementsById);
 
         // act

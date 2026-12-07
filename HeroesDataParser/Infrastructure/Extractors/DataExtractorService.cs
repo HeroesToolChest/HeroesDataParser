@@ -1,4 +1,4 @@
-﻿using Serilog.Context;
+using Serilog.Context;
 
 namespace HeroesDataParser.Infrastructure.Extractors;
 
@@ -7,7 +7,7 @@ public class DataExtractorService : IDataExtractorService
     private readonly ILogger<DataExtractorService> _logger;
     private readonly RootOptions _options;
     private readonly IAnsiConsole _console;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
     private readonly IParsingConfigurationService _parsingConfigurationService;
     private readonly IResultSummaryService _resultSummaryService;
     private readonly Stopwatch _stopwatch = new();
@@ -16,14 +16,14 @@ public class DataExtractorService : IDataExtractorService
         ILogger<DataExtractorService> logger,
         IOptions<RootOptions> options,
         IAnsiConsole console,
-        IHeroesXmlLoaderService heroesXmlLoaderService,
+        IHeroesStormLoaderService heroesStormLoaderService,
         IParsingConfigurationService parsingConfigurationService,
         IResultSummaryService resultSummaryService)
     {
         _logger = logger;
         _options = options.Value;
         _console = console;
-        _heroesXmlLoaderService = heroesXmlLoaderService;
+        _heroesStormLoaderService = heroesStormLoaderService;
         _parsingConfigurationService = parsingConfigurationService;
         _resultSummaryService = resultSummaryService;
     }
@@ -53,7 +53,7 @@ public class DataExtractorService : IDataExtractorService
         _logger.LogDebug("Starting data extractor for data object type {DataObjectType}", parser.DataObjectType);
         _console.Write($"Parsing '{nameOfElement}' data...");
 
-        IEnumerable<string> itemIds = _heroesXmlLoaderService.HeroesXmlLoader.HeroesData.GetStormElementIds(parser.DataObjectType, StormCacheType.All);
+        IEnumerable<string> itemIds = _heroesStormLoaderService.HeroesLoader.StormCatalog.GetElementIds(parser.DataObjectType);
 
         itemIds = _parsingConfigurationService.FilterAllowedItems(nameOfElement, itemIds)
             .OrderBy(x => x);

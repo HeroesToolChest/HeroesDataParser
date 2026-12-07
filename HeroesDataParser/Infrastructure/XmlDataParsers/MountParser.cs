@@ -1,29 +1,24 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public class MountParser : LoadoutItemParserBase<Mount>
 {
-    public MountParser(ILogger<MountParser> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-    : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public MountParser(ILogger<MountParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+    : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
     }
 
     public override string DataObjectType => "Mount";
 
-    protected override void SetAdditionalProperties(Mount collectionObject, StormElement stormElement)
+    protected override void SetAdditionalProperties(Mount collectionObject, StormXmlElement stormElement)
     {
-        if (stormElement.DataValues.TryGetElementDataAt("MountCategory", out StormElementData? mountCategoryData))
+        if (stormElement.TryGetMemberValue("MountCategory", out StormXmlValue mountCategoryValue))
         {
-            collectionObject.MountCategory = mountCategoryData.Value.GetString();
+            collectionObject.MountCategory = mountCategoryValue.GetString();
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("VariationArray", out StormElementData? variationArrayData))
+        foreach ((_, StormXmlMember item) in stormElement.GetArrayItems("VariationArray"))
         {
-            IEnumerable<string> variationArrayIndexes = variationArrayData.GetElementDataIndexes();
-
-            foreach (string variationArrayIndex in variationArrayIndexes)
-            {
-                collectionObject.VariationMountIds.Add(variationArrayData[variationArrayIndex].Value.GetString());
-            }
+            collectionObject.VariationMountIds.Add(item.Value.GetString());
         }
     }
 }

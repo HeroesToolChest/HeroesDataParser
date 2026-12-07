@@ -1,27 +1,27 @@
-﻿namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
+namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
 
 [TestClass]
 public class ReplayPreviewImageParserTests : ImageWriterBase
 {
     private readonly ILogger<ReplayPreviewImageParser> _logger;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public ReplayPreviewImageParserTests()
     {
         _logger = Substitute.For<ILogger<ReplayPreviewImageParser>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
     public void GetImages_HasImages_GetImagePaths()
     {
         // arrange
-        ReplayPreviewImageParser replayPreviewImageParser = new(_logger, _heroesXmlLoaderService);
+        ReplayPreviewImageParser replayPreviewImageParser = new(_logger, _heroesStormLoaderService);
 
         SortedDictionary<string, Map> elementsById = [];
         elementsById.Add("map1", new Map("id1")
@@ -68,7 +68,7 @@ public class ReplayPreviewImageParserTests : ImageWriterBase
             ReplayPreviewImagePath = new ImagePath { FilePath = Path.Join(TestImagesDirectory, "Storm_UI_Gamemode_MapSelect_LostCavern.png") },
         });
 
-        ReplayPreviewImageParser replayPreviewImageParser = new(_logger, _heroesXmlLoaderService);
+        ReplayPreviewImageParser replayPreviewImageParser = new(_logger, _heroesStormLoaderService);
         HashSet<ImageWriterFile> imageWriterFiles = replayPreviewImageParser.GetImages(elementsById);
 
         // act

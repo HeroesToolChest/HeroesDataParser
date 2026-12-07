@@ -1,10 +1,10 @@
-﻿namespace HeroesDataParser.Core;
+namespace HeroesDataParser.Core;
 
 public interface IAbilityParser
 {
-    Ability? GetAbility(StormElementData layoutButtonData);
+    Ability? GetAbility(StormXmlMember layoutButtonMember);
 
-    Ability? GetBehaviorAbility(StormElementData buttonData);
+    Ability? GetBehaviorAbility(StormXmlMember buttonMember);
 
     Ability? GetAbility(string abilityId);
 

@@ -1,8 +1,8 @@
-﻿namespace HeroesDataParser.Core;
+namespace HeroesDataParser.Core;
 
 public interface IConfigurationLoaderService
 {
-    LoadedConfiguration LoadConfiguration();
+    Task<LoadedConfiguration> LoadConfiguration();
 
-    string GetHeroesVersion();
+    Task<string> GetHeroesVersion();
 }

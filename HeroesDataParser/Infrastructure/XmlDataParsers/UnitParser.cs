@@ -1,4 +1,4 @@
-﻿using Serilog.Context;
+using Serilog.Context;
 
 namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
@@ -8,8 +8,8 @@ public class UnitParser : DataParser<Unit>, IUnitParser
 
     private readonly IAbilityParser _abilityParser;
 
-    public UnitParser(ILogger<UnitParser> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IAbilityParser abilityParser, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public UnitParser(ILogger<UnitParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IAbilityParser abilityParser, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
         _abilityParser = abilityParser;
     }
@@ -30,15 +30,13 @@ public class UnitParser : DataParser<Unit>, IUnitParser
 
         Logger.LogTrace("Parsing unit for existing id {Id}", unit.Id);
 
-        StormElement? stormElement = HeroesData.GetCompleteStormElement(DataObjectType, unit.Id);
-
-        if (stormElement is null)
+        if (!StormCatalog.TryGetElement(DataObjectType, unit.Id, out StormXmlElement? stormElement))
         {
             Logger.LogWarning("Could not find data for id {Id}", unit.Id);
             return;
         }
 
-        using (LogContext.PushProperty("XmlPaths", stormElement.OriginalXElements.Select(x => x.StormPath)))
+        using (LogContext.PushProperty("XmlPaths", stormElement.StormFiles.Select(x => x.RelativePath)))
         {
             SetProperties(unit, stormElement);
 
@@ -46,21 +44,25 @@ public class UnitParser : DataParser<Unit>, IUnitParser
         }
     }
 
-    protected override void SetProperties(Unit elementObject, StormElement stormElement)
+    protected override void SetProperties(Unit elementObject, StormXmlElement stormElement)
     {
         SetActorData(elementObject, out List<Ability> unitButtonAbilities);
         SetUnitData(elementObject, stormElement);
         SetArmorData(elementObject, stormElement);
         SetWeaponData(elementObject, stormElement);
-        SetBehaviors(elementObject, stormElement, out List<StormElement> behaviorAbilityStormElements);
+        SetBehaviors(elementObject, stormElement, out List<StormXmlElement> behaviorAbilityStormElements);
 
         SetAbilityData(elementObject, stormElement, unitButtonAbilities, behaviorAbilityStormElements);
 
         SetSummonedUnitIds(elementObject);
     }
 
-    private static void ProcessAbility(Unit elementObject, Ability ability, List<Ability> abilitiesWithParentIds)
+    private static void ProcessAbility(Unit elementObject, Ability ability, List<Ability> abilitiesWithParentIds, HashSet<LinkId> addedLinkIds)
     {
+        // the same ability can be in the data more than once, e.g. Chen's CardLayouts has the HearthstoneBrew button at index 1 and again as an added button
+        if (!addedLinkIds.Add(ability.LinkId))
+            return;
+
         if (ability.ParentAbilityElementIds.Count > 0 || ability.ParentAbilityLinkIds.Count > 0)
             abilitiesWithParentIds.Add(ability);
         else if (ability.ParentTalentElementIds.Count > 0 || ability.ParentTalentLinkIds.Count > 0)
@@ -92,41 +94,56 @@ public class UnitParser : DataParser<Unit>, IUnitParser
             StringComparer.Ordinal);
     }
 
+    // Image is an array in GroupIcon, an image for each team or view (e.g. Heaven then Hell, or a clone's own icon then the hero's portrait),
+    // and a map mod with no index adds its image after the inherited ones (e.g. the base Ravenscourt tower image, then Volskaya's),
+    // so the last image that is set is used
+    private static bool TryGetGroupIconImage(StormXmlArray groupImageData, out StormXmlValue groupImageValue)
+    {
+        // a single value (from a StormData without the GroupIcon array rule, when it is written with no index)
+        if (!groupImageData.IsArray)
+            return groupImageData.TryGetResolvedValue(out groupImageValue);
+
+        IReadOnlyList<string> indexes = groupImageData.GetIndexes();
+
+        for (int i = indexes.Count - 1; i >= 0; i--)
+        {
+            if (groupImageData.TryGetIndexValue(indexes[i], out groupImageValue) && !string.IsNullOrEmpty(groupImageValue.GetString()))
+                return true;
+        }
+
+        groupImageValue = default;
+        return false;
+    }
+
     private void SetActorData(Unit elementObject, out List<Ability> unitButtonAbilities)
     {
         unitButtonAbilities = [];
 
-        string? unitId = HeroesData.GetStormElementIdByUnitName(elementObject.Id, ActorDataObjectType);
+        if (!StormCatalog.TryGetElementIdByUnitName(ActorDataObjectType, elementObject.Id, out string? actorId))
+            actorId = elementObject.Id;
 
-        StormElement? actorElement;
-        if (!string.IsNullOrEmpty(unitId))
-        {
-            actorElement = HeroesData.GetCompleteStormElement(ActorDataObjectType, unitId);
-        }
-        else
-        {
-            actorElement = HeroesData.GetCompleteStormElement(ActorDataObjectType, elementObject.Id);
-        }
-
-        if (actorElement is null)
+        if (!StormCatalog.TryGetElement(ActorDataObjectType, actorId, out StormXmlElement? actorElement))
         {
             Logger.LogTrace("Actor element not found for Unit {Id}", elementObject.Id);
             return;
         }
 
-        if (actorElement.DataValues.TryGetElementDataAt("VitalNames", out StormElementData? vitalNamesData))
+        // <VitalNames index="Life" value="UI/Life" />
+        if (actorElement.TryGetMember("VitalNames", out StormXmlArray? vitalNamesData))
         {
-            if (vitalNamesData.TryGetElementDataAt("Life", out StormElementData? lifeData))
-                elementObject.Life.LifeType = GameStringTextService.GetGameStringTextFromId(lifeData.Value.GetString());
-            if (vitalNamesData.TryGetElementDataAt("Shields", out StormElementData? shieldsData))
-                elementObject.Shield.ShieldType = GameStringTextService.GetGameStringTextFromId(shieldsData.Value.GetString());
-            if (vitalNamesData.TryGetElementDataAt("Energy", out StormElementData? energyData))
-                elementObject.Energy.EnergyType = GameStringTextService.GetGameStringTextFromId(energyData.Value.GetString());
+            if (vitalNamesData.TryGetIndexValue("Life", out StormXmlValue lifeValue))
+                elementObject.Life.LifeType = GameStringTextService.GetGameStringTextFromId(lifeValue.GetString());
+            if (vitalNamesData.TryGetIndexValue("Shields", out StormXmlValue shieldsValue))
+                elementObject.Shield.ShieldType = GameStringTextService.GetGameStringTextFromId(shieldsValue.GetString());
+            if (vitalNamesData.TryGetIndexValue("Energy", out StormXmlValue energyValue))
+                elementObject.Energy.EnergyType = GameStringTextService.GetGameStringTextFromId(energyValue.GetString());
         }
 
-        if (actorElement.DataValues.TryGetElementDataAt("GroupIcon", out StormElementData? groupIconData) && groupIconData.TryGetElementDataAt("Image", out StormElementData? groupImageData))
+        if (actorElement.TryGetMember("GroupIcon", out StormXmlArray? groupIconData) &&
+            groupIconData.TryGetMember("Image", out StormXmlArray? groupImageData) &&
+            TryGetGroupIconImage(groupImageData, out StormXmlValue groupImageValue))
         {
-            ImageFileNamePath? imageFilePath = GetImageFilePath(groupImageData);
+            ImageFileNamePath? imageFilePath = GetImageFilePath(groupImageValue);
             if (imageFilePath is not null)
             {
                 elementObject.UnitPortraits.TargetInfoPanel = imageFilePath.Image;
@@ -134,9 +151,9 @@ public class UnitParser : DataParser<Unit>, IUnitParser
             }
         }
 
-        if (actorElement.DataValues.TryGetElementDataAt("MiniMapIcon", out StormElementData? miniMapIconData))
+        if (actorElement.TryGetMemberValue("MinimapIcon", out StormXmlValue miniMapIconValue))
         {
-            ImageFileNamePath? imageFilePath = GetImageFilePath(miniMapIconData);
+            ImageFileNamePath? imageFilePath = GetImageFilePath(miniMapIconValue);
             if (imageFilePath is not null)
             {
                 elementObject.UnitPortraits.MiniMapIcon = imageFilePath.Image;
@@ -144,72 +161,90 @@ public class UnitParser : DataParser<Unit>, IUnitParser
             }
         }
 
-        if (actorElement.DataValues.TryGetElementDataAt("UnitButton", out StormElementData? unitButtonData))
+        if (actorElement.TryGetMemberValue("UnitButton", out StormXmlValue unitButtonValue))
         {
-            AddUnitButtonAbility(unitButtonAbilities, unitButtonData);
+            AddUnitButtonAbility(unitButtonAbilities, unitButtonValue);
         }
 
-        if (actorElement.DataValues.TryGetElementDataAt("UnitButtonMultiple", out StormElementData? unitButtonMultipleData))
+        if (actorElement.TryGetMemberValue("UnitButtonMultiple", out StormXmlValue unitButtonMultipleValue))
         {
-            AddUnitButtonAbility(unitButtonAbilities, unitButtonMultipleData);
+            AddUnitButtonAbility(unitButtonAbilities, unitButtonMultipleValue);
         }
     }
 
-    private void SetUnitData(Unit elementObject, StormElement stormElement)
+    private void SetUnitData(Unit elementObject, StormXmlElement stormElement)
     {
-        StormElementData elementData = stormElement.DataValues;
-
         SetNameProperty(elementObject, stormElement);
         SetDescriptionProperty(elementObject, stormElement);
 
-        if (elementData.TryGetElementDataAt("LifeMax", out StormElementData? lifeMaxData))
+        if (stormElement.TryGetMemberValue("LifeMax", out StormXmlValue lifeMaxValue))
         {
-            elementObject.Life.LifeMax = lifeMaxData.Value.GetDouble();
-            elementObject.Life.LifeMaxScaling = GetScaleValue(stormElement.ElementType, elementObject.Id, lifeMaxData.Field);
+            elementObject.Life.LifeMax = lifeMaxValue.GetDouble();
+
+            if (TryGetScaling(stormElement, "LifeMax", out StormNumber lifeMaxScaling))
+            {
+                elementObject.Life.LifeMaxScaling = lifeMaxScaling.Value;
+                elementObject.Life.LifeMaxFormula = LevelScalingFormula.GetFormula(elementObject.Life.LifeMax, lifeMaxScaling.FixedValue);
+            }
         }
 
-        if (elementData.TryGetElementDataAt("LifeRegenRate", out StormElementData? lifeRegenRateData))
+        if (stormElement.TryGetMemberValue("LifeRegenRate", out StormXmlValue lifeRegenRateValue))
         {
-            elementObject.Life.LifeRegenerationRate = lifeRegenRateData.Value.GetDouble();
-            elementObject.Life.LifeRegenerationRateScaling = GetScaleValue(stormElement.ElementType, elementObject.Id, lifeRegenRateData.Field);
+            elementObject.Life.LifeRegenerationRate = lifeRegenRateValue.GetDouble();
+
+            if (TryGetScaling(stormElement, "LifeRegenRate", out StormNumber lifeRegenRateScaling))
+            {
+                elementObject.Life.LifeRegenerationRateScaling = lifeRegenRateScaling.Value;
+                elementObject.Life.LifeRegenerationRateFormula = LevelScalingFormula.GetPerGameLoopFormula(elementObject.Life.LifeRegenerationRate, lifeRegenRateScaling.FixedValue);
+            }
         }
 
-        if (elementData.TryGetElementDataAt("ShieldsMax", out StormElementData? shieldsMaxData))
+        if (stormElement.TryGetMemberValue("ShieldsMax", out StormXmlValue shieldsMaxValue))
         {
-            elementObject.Shield.ShieldMax = shieldsMaxData.Value.GetDouble();
-            elementObject.Shield.ShieldMaxScaling = GetScaleValue(stormElement.ElementType, elementObject.Id, shieldsMaxData.Field);
+            elementObject.Shield.ShieldMax = shieldsMaxValue.GetDouble();
+
+            if (TryGetScaling(stormElement, "ShieldsMax", out StormNumber shieldsMaxScaling))
+            {
+                elementObject.Shield.ShieldMaxScaling = shieldsMaxScaling.Value;
+                elementObject.Shield.ShieldMaxFormula = LevelScalingFormula.GetFormula(elementObject.Shield.ShieldMax, shieldsMaxScaling.FixedValue);
+            }
         }
 
-        if (elementData.TryGetElementDataAt("ShieldRegenDelay", out StormElementData? shieldsRegenDelayData))
-            elementObject.Shield.ShieldRegenerationDelay = shieldsRegenDelayData.Value.GetDouble();
+        if (stormElement.TryGetMemberValue("ShieldRegenDelay", out StormXmlValue shieldsRegenDelayValue))
+            elementObject.Shield.ShieldRegenerationDelay = shieldsRegenDelayValue.GetDouble();
 
-        if (elementData.TryGetElementDataAt("ShieldRegenRate", out StormElementData? shieldRegenRateData))
+        if (stormElement.TryGetMemberValue("ShieldRegenRate", out StormXmlValue shieldRegenRateValue))
         {
-            elementObject.Shield.ShieldRegenerationRate = shieldRegenRateData.Value.GetDouble();
-            elementObject.Shield.ShieldRegenerationRateScaling = GetScaleValue(stormElement.ElementType, elementObject.Id, shieldRegenRateData.Field);
+            elementObject.Shield.ShieldRegenerationRate = shieldRegenRateValue.GetDouble();
+
+            if (TryGetScaling(stormElement, "ShieldRegenRate", out StormNumber shieldRegenRateScaling))
+            {
+                elementObject.Shield.ShieldRegenerationRateScaling = shieldRegenRateScaling.Value;
+                elementObject.Shield.ShieldRegenerationRateFormula = LevelScalingFormula.GetPerGameLoopFormula(elementObject.Shield.ShieldRegenerationRate, shieldRegenRateScaling.FixedValue);
+            }
         }
 
-        if (elementData.TryGetElementDataAt("EnergyMax", out StormElementData? energyMaxData))
-            elementObject.Energy.EnergyMax = energyMaxData.Value.GetDouble();
+        if (stormElement.TryGetMemberValue("EnergyMax", out StormXmlValue energyMaxValue))
+            elementObject.Energy.EnergyMax = energyMaxValue.GetDouble();
 
-        if (elementData.TryGetElementDataAt("EnergyRegenRate", out StormElementData? energyRegenRateData))
-            elementObject.Energy.EnergyRegenerationRate = energyRegenRateData.Value.GetDouble();
+        if (stormElement.TryGetMemberValue("EnergyRegenRate", out StormXmlValue energyRegenRateValue))
+            elementObject.Energy.EnergyRegenerationRate = energyRegenRateValue.GetDouble();
 
-        if (elementData.TryGetElementDataAt("InnerRadius", out StormElementData? innerRadiusData))
-            elementObject.InnerRadius = innerRadiusData.Value.GetDouble();
+        if (stormElement.TryGetMemberValue("InnerRadius", out StormXmlValue innerRadiusValue))
+            elementObject.InnerRadius = innerRadiusValue.GetDouble();
 
-        if (elementData.TryGetElementDataAt("Radius", out StormElementData? radiusData))
-            elementObject.Radius = radiusData.Value.GetDouble();
+        if (stormElement.TryGetMemberValue("Radius", out StormXmlValue radiusValue))
+            elementObject.Radius = radiusValue.GetDouble();
 
-        if (elementData.TryGetElementDataAt("Sight", out StormElementData? sightData))
-            elementObject.Sight = sightData.Value.GetDouble();
+        if (stormElement.TryGetMemberValue("Sight", out StormXmlValue sightValue))
+            elementObject.Sight = sightValue.GetDouble();
 
-        if (elementData.TryGetElementDataAt("Speed", out StormElementData? speedData))
-            elementObject.Speed = speedData.Value.GetDouble();
+        if (stormElement.TryGetMemberValue("Speed", out StormXmlValue speedValue))
+            elementObject.Speed = speedValue.GetDouble();
 
-        if (elementData.TryGetElementDataAt("UnitDamageType", out StormElementData? unitDamageTypeData))
+        if (stormElement.TryGetMemberValue("UnitDamageType", out StormXmlValue unitDamageTypeData))
         {
-            string unitDamageTypeValue = unitDamageTypeData.Value.GetString();
+            string unitDamageTypeValue = unitDamageTypeData.GetString();
             if (Enum.TryParse(unitDamageTypeValue, true, out ArmorSet armorSet))
             {
                 elementObject.DamageType = armorSet;
@@ -217,40 +252,40 @@ public class UnitParser : DataParser<Unit>, IUnitParser
             else
             {
                 elementObject.DamageType = ArmorSet.Unknown;
-                Logger.LogWarning("Unknown armor set type {ArmorSet} for damage type", unitDamageTypeData.Value.GetString());
+                Logger.LogWarning("Unknown armor set type {ArmorSet} for damage type", unitDamageTypeValue);
             }
         }
 
-        if (elementData.TryGetElementDataAt("KillXp", out StormElementData? killXpData))
-            elementObject.KillXP = killXpData.Value.GetInt32();
+        if (stormElement.TryGetMemberValue("KillXP", out StormXmlValue killXpValue))
+            elementObject.KillXP = killXpValue.GetInt32();
 
-        if (elementData.TryGetElementDataAt("HeroPlaystyleFlags", out StormElementData? heroPlaystyleFlagsData))
+        // <HeroPlaystyleFlags index="Escaper" value="1" />
+        foreach ((string flag, StormXmlMember flagItem) in stormElement.GetArrayItems("HeroPlaystyleFlags"))
         {
-            foreach (string flag in heroPlaystyleFlagsData.GetElementDataIndexes())
-            {
-                int value = heroPlaystyleFlagsData.GetElementDataAt(flag).Value.GetInt32();
-                if (value == 1)
-                    elementObject.HeroPlayStyles.Add(flag);
-                else if (value == 0)
-                    elementObject.HeroPlayStyles.Remove(flag);
-            }
+            if (!flagItem.Value.TryGetInt32(out int value))
+                continue;
+
+            if (value == 1)
+                elementObject.HeroPlayStyles.Add(flag);
+            else if (value == 0)
+                elementObject.HeroPlayStyles.Remove(flag);
         }
 
-        if (elementData.TryGetElementDataAt("Attributes", out StormElementData? attributesData))
+        // <Attributes index="Heroic" value="1" />
+        foreach ((string attribute, StormXmlMember attributeItem) in stormElement.GetArrayItems("Attributes"))
         {
-            foreach (string attribute in attributesData.GetElementDataIndexes())
-            {
-                int value = attributesData.GetElementDataAt(attribute).Value.GetInt32();
-                if (value == 1)
-                    elementObject.Attributes.Add(attribute);
-                else if (value == 0)
-                    elementObject.Attributes.Remove(attribute);
-            }
+            if (!attributeItem.Value.TryGetInt32(out int value))
+                continue;
+
+            if (value == 1)
+                elementObject.Attributes.Add(attribute);
+            else if (value == 0)
+                elementObject.Attributes.Remove(attribute);
         }
 
-        if (elementData.TryGetElementDataAt("Gender", out StormElementData? genderData))
+        if (stormElement.TryGetMemberValue("Gender", out StormXmlValue genderData))
         {
-            string genderValue = genderData.Value.GetString();
+            string genderValue = genderData.GetString();
 
             if (Enum.TryParse(genderValue, out Gender genderResult))
                 elementObject.Gender = genderResult;
@@ -259,148 +294,137 @@ public class UnitParser : DataParser<Unit>, IUnitParser
         }
     }
 
-    private void SetBehaviors(Unit elementObject, StormElement stormElement, out List<StormElement> behaviorAbilityElements)
+    private void SetBehaviors(Unit elementObject, StormXmlElement stormElement, out List<StormXmlElement> behaviorAbilityElements)
     {
         behaviorAbilityElements = [];
 
-        if (!stormElement.DataValues.TryGetElementDataAt("BehaviorArray", out StormElementData? behaviorArrayData))
-            return;
-
-        foreach (string item in behaviorArrayData.GetElementDataIndexes())
+        // <BehaviorArray Link="..." />
+        foreach ((_, StormXmlMember behaviorItem) in stormElement.GetArrayItems("BehaviorArray"))
         {
-            if (!behaviorArrayData.GetElementDataAt(item).TryGetElementDataAt("link", out StormElementData? linkData))
+            if (!behaviorItem.TryGetMemberValue("Link", out StormXmlValue linkValue))
                 continue;
 
-            string linkId = linkData.Value.GetString();
+            string linkId = linkValue.GetString();
 
-            StormElement? behaviorStormElement = HeroesData.GetCompleteStormElement("Behavior", linkId);
-
-            if (behaviorStormElement is null)
+            if (!StormCatalog.TryGetElement("Behavior", linkId, out StormXmlElement? behaviorStormElement))
                 continue;
 
-            if (behaviorStormElement.ElementType.Equals("CBehaviorVeterancy", StringComparison.OrdinalIgnoreCase))
+            if (behaviorStormElement.IsElement("CBehaviorVeterancy"))
                 elementObject.ScalingLinkIds.Add(linkId);
-            else if (behaviorStormElement.ElementType.Equals("CBehaviorAbility", StringComparison.OrdinalIgnoreCase))
+            else if (behaviorStormElement.IsElement("CBehaviorAbility"))
                 behaviorAbilityElements.Add(behaviorStormElement);
         }
     }
 
-    private void SetArmorData(Unit elementObject, StormElement stormElement)
+    private void SetArmorData(Unit elementObject, StormXmlElement stormElement)
     {
-        if (stormElement.DataValues.TryGetElementDataAt("ArmorLink", out StormElementData? armorLinkData))
+        if (!stormElement.TryGetMemberValue("ArmorLink", out StormXmlValue armorLinkValue))
+            return;
+
+        if (!StormCatalog.TryGetElement("Armor", armorLinkValue.GetString(), out StormXmlElement? armorStormElement))
+            return;
+
+        // <ArmorSet index="Hero">
+        foreach ((string type, StormXmlMember typeData) in armorStormElement.GetArrayItems("ArmorSet"))
         {
-            StormElement? armorStormElement = HeroesData.GetCompleteStormElement("Armor", armorLinkData.Value.GetString());
-
-            if (armorStormElement is null)
-                return;
-
-            // <ArmorSet index="Hero">
-            if (armorStormElement.DataValues.TryGetElementDataAt("ArmorSet", out StormElementData? armorSetData))
+            // <ArmorMitigationTable index="Ability" value="15" />
+            foreach ((string damageType, StormXmlMember damageTypeItem) in typeData.GetArrayItems("ArmorMitigationTable"))
             {
-                foreach (string type in armorSetData.GetElementDataIndexes())
+                if (!damageTypeItem.Value.HasValue)
+                    continue;
+
+                UnitArmor unitArmor = new();
+
+                double armorValue = damageTypeItem.Value.GetDouble();
+
+                if (damageType.Equals("basic", StringComparison.OrdinalIgnoreCase))
+                    unitArmor.BasicArmor = armorValue;
+                else if (damageType.Equals("ability", StringComparison.OrdinalIgnoreCase))
+                    unitArmor.AbilityArmor = armorValue;
+                else if (damageType.Equals("splash", StringComparison.OrdinalIgnoreCase))
+                    unitArmor.SplashArmor = armorValue;
+
+                if (Enum.TryParse(type, true, out ArmorSet armorSet))
                 {
-                    StormElementData typeData = armorSetData.GetElementDataAt(type);
-
-                    // <ArmorMitigationTable index="Ability" value="15" />
-                    if (typeData.TryGetElementDataAt("ArmorMitigationTable", out StormElementData? armorMitigationTableData))
-                    {
-                        foreach (string damageType in armorMitigationTableData.GetElementDataIndexes())
-                        {
-                            UnitArmor unitArmor = new();
-
-                            double armorValue = armorMitigationTableData.GetElementDataAt(damageType).Value.GetDouble();
-
-                            if (damageType.Equals("basic", StringComparison.OrdinalIgnoreCase))
-                                unitArmor.BasicArmor = armorValue;
-                            else if (damageType.Equals("ability", StringComparison.OrdinalIgnoreCase))
-                                unitArmor.AbilityArmor = armorValue;
-                            else if (damageType.Equals("splash", StringComparison.OrdinalIgnoreCase))
-                                unitArmor.SplashArmor = armorValue;
-
-                            if (Enum.TryParse(type, true, out ArmorSet armorSet))
-                            {
-                                elementObject.Armor[armorSet] = unitArmor;
-                            }
-                            else
-                            {
-                                Logger.LogWarning("Unknown armor set type {ArmorSet}", type);
-                                elementObject.Armor[ArmorSet.Unknown] = unitArmor;
-                            }
-                        }
-                    }
+                    elementObject.Armor[armorSet] = unitArmor;
+                }
+                else
+                {
+                    Logger.LogWarning("Unknown armor set type {ArmorSet}", type);
+                    elementObject.Armor[ArmorSet.Unknown] = unitArmor;
                 }
             }
         }
     }
 
-    private void SetWeaponData(Unit elementObject, StormElement stormElement)
+    private void SetWeaponData(Unit elementObject, StormXmlElement stormElement)
     {
-        if (stormElement.DataValues.TryGetElementDataAt("WeaponArray", out StormElementData? weaponArrayData))
+        // <WeaponArray Link="..." />
+        foreach ((_, StormXmlMember weaponItem) in stormElement.GetArrayItems("WeaponArray"))
         {
-            foreach (string item in weaponArrayData.GetElementDataIndexes())
+            if (!weaponItem.TryGetMemberValue("Link", out StormXmlValue linkValue))
+                continue;
+
+            string linkId = linkValue.GetString();
+
+            if (!StormCatalog.TryGetElement("Weapon", linkId, out StormXmlElement? weaponStormElement))
+                continue;
+
+            UnitWeapon unitWeapon = new()
             {
-                if (weaponArrayData.GetElementDataAt(item).TryGetElementDataAt("link", out StormElementData? linkData))
+                NameId = linkId,
+            };
+
+            if (weaponStormElement.TryGetMemberValue("Range", out StormXmlValue rangeValue))
+                unitWeapon.Range = rangeValue.GetDouble();
+
+            if (weaponStormElement.TryGetMemberValue("MinimumRange", out StormXmlValue minimumRangeValue))
+                unitWeapon.MinimumRange = minimumRangeValue.GetDouble();
+
+            if (weaponStormElement.TryGetMemberValue("Period", out StormXmlValue periodValue))
+                unitWeapon.Period = periodValue.GetDouble();
+
+            // <Options index="Disabled" value="1" />
+            if (weaponStormElement.TryGetMember("Options", out StormXmlArray? optionsData))
+            {
+                if (optionsData.TryGetIndexValue("Disabled", out StormXmlValue disabledValue) && disabledValue.GetInt32() == 1)
+                    unitWeapon.IsDisabled = true;
+            }
+
+            if (weaponStormElement.TryGetMemberValue("DisplayEffect", out StormXmlValue displayEffectValue))
+            {
+                string displayEffectId = displayEffectValue.GetString();
+
+                if (StormCatalog.TryGetElement("Effect", displayEffectId, out StormXmlElement? effectStormElement))
                 {
-                    string linkId = linkData.Value.GetString();
-
-                    StormElement? weaponStormElement = HeroesData.GetCompleteStormElement("Weapon", linkId);
-
-                    if (weaponStormElement is null)
-                        continue;
-
-                    UnitWeapon unitWeapon = new()
+                    if (effectStormElement.TryGetMemberValue("Amount", out StormXmlValue amountValue))
                     {
-                        NameId = linkId,
-                    };
+                        unitWeapon.Damage = amountValue.GetDouble();
 
-                    if (weaponStormElement.DataValues.TryGetElementDataAt("Range", out StormElementData? rangeData))
-                        unitWeapon.Range = rangeData.Value.GetDouble();
-
-                    if (weaponStormElement.DataValues.TryGetElementDataAt("MinimumRange", out StormElementData? minimumRangeData))
-                        unitWeapon.MinimumRange = minimumRangeData.Value.GetDouble();
-
-                    if (weaponStormElement.DataValues.TryGetElementDataAt("Period", out StormElementData? periodData))
-                        unitWeapon.Period = periodData.Value.GetDouble();
-
-                    if (weaponStormElement.DataValues.TryGetElementDataAt("Options", out StormElementData? optionsData))
-                    {
-                        if (optionsData.TryGetElementDataAt("Disabled", out StormElementData? disabledData) && disabledData.Value.GetInt32() == 1)
-                            unitWeapon.IsDisabled = true;
-                    }
-
-                    if (weaponStormElement.DataValues.TryGetElementDataAt("DisplayEffect", out StormElementData? displayEffectData))
-                    {
-                        string displayEffectId = displayEffectData.Value.GetString();
-                        StormElement? effectStormElement = HeroesData.GetCompleteStormElement("Effect", displayEffectId);
-
-                        if (effectStormElement is not null)
+                        if (TryGetScaling(effectStormElement, "Amount", out StormNumber damageScaling))
                         {
-                            if (effectStormElement.DataValues.TryGetElementDataAt("Amount", out StormElementData? amountData))
-                            {
-                                unitWeapon.Damage = amountData.Value.GetDouble();
-                                unitWeapon.DamageScaling = GetScaleValue(effectStormElement.ElementType, displayEffectId, amountData.Field);
-                            }
-
-                            if (effectStormElement.DataValues.TryGetElementDataAt("AttributeFactor", out StormElementData? attributeFactorData))
-                            {
-                                foreach (string attribute in attributeFactorData.GetElementDataIndexes())
-                                {
-                                    unitWeapon.AttributeFactors[attribute] = attributeFactorData.GetElementDataAt(attribute).Value.GetDouble();
-                                }
-                            }
+                            unitWeapon.DamageScaling = damageScaling.Value;
+                            unitWeapon.DamageFormula = LevelScalingFormula.GetFormula(unitWeapon.Damage, damageScaling.FixedValue);
                         }
                     }
 
-                    if (weaponStormElement.DataValues.TryGetElementDataAt("Cost", out StormElementData? costData))
-                        SetWeaponCostData(unitWeapon, costData);
-
-                    elementObject.Weapons.Add(unitWeapon);
+                    // <AttributeFactor index="Structure" value="0.5" />
+                    foreach ((string attribute, StormXmlMember attributeFactorItem) in effectStormElement.GetArrayItems("AttributeFactor"))
+                    {
+                        if (attributeFactorItem.Value.HasValue)
+                            unitWeapon.AttributeFactors[attribute] = attributeFactorItem.Value.GetDouble();
+                    }
                 }
             }
+
+            if (weaponStormElement.TryGetMember("Cost", out StormXmlArray? costData))
+                SetWeaponCostData(unitWeapon, costData);
+
+            elementObject.Weapons.Add(unitWeapon);
         }
     }
 
-    private void SetAbilityData(Unit elementObject, StormElement stormElement, IEnumerable<Ability> unitButtonAbilities, IEnumerable<StormElement> behaviorAbilityStormElements)
+    private void SetAbilityData(Unit elementObject, StormXmlElement stormElement, IEnumerable<Ability> unitButtonAbilities, IEnumerable<StormXmlElement> behaviorAbilityStormElements)
     {
         // keep track of abilities that are being added; by their nameId
         // when we add an ability, we remove it from the checklist
@@ -409,77 +433,58 @@ public class UnitParser : DataParser<Unit>, IUnitParser
         // keep track of abilities that have parent ids
         List<Ability> abilitiesWithParentIds = [];
 
-        // loop through the abilArray to get the ability ids
-        if (stormElement.DataValues.TryGetElementDataAt("AbilArray", out StormElementData? abilArrayData))
+        // the link ids of the abilities that have been added, so an ability is only added once
+        HashSet<LinkId> addedLinkIds = [];
+
+        // loop through the abilArray to get the ability ids, <AbilArray Link="..." />
+        foreach ((_, StormXmlMember abilItem) in stormElement.GetArrayItems("AbilArray"))
         {
-            foreach (string abilArrayIndex in abilArrayData.GetElementDataIndexes())
+            if (abilItem.TryGetMemberValue("Link", out StormXmlValue linkValue))
             {
-                if (abilArrayData.GetElementDataAt(abilArrayIndex).TryGetElementDataAt("link", out StormElementData? linkData))
-                {
-                    abilityIdChecklist.Add(linkData.Value.GetString());
-                }
+                abilityIdChecklist.Add(linkValue.GetString());
             }
         }
 
         // loop through the cardlayouts to get the abilities
-        if (stormElement.DataValues.TryGetElementDataAt("CardLayouts", out StormElementData? cardLayoutsData))
+        foreach ((_, StormXmlMember cardLayoutsElement) in stormElement.GetArrayItems("CardLayouts"))
         {
-            IEnumerable<string> cardLayoutIndexes = cardLayoutsData.GetElementDataIndexes();
-
-            foreach (string cardLayoutIndex in cardLayoutIndexes)
+            foreach ((_, StormXmlMember layoutButtonsElement) in cardLayoutsElement.GetArrayItems("LayoutButtons"))
             {
-                StormElementData cardLayoutsElement = cardLayoutsData.GetElementDataAt(cardLayoutIndex);
+                // Face="Move" Type="AbilCmd" AbilCmd="move,Move" Slot="Stop" />
+                Ability? ability = _abilityParser.GetAbility(layoutButtonsElement);
 
-                if (!cardLayoutsElement.TryGetElementDataAt("LayoutButtons", out StormElementData? layoutButtonsData))
+                if (ability is null)
                     continue;
 
-                IEnumerable<string> layoutButtonsIndexes = layoutButtonsData.GetElementDataIndexes();
+                if (ability.AbilityType != AbilityType.Passive)
+                    abilityIdChecklist.Remove(ability.AbilityElementId);
 
-                foreach (string layoutButtonsIndex in layoutButtonsIndexes)
-                {
-                    // Face="Move" Type="AbilCmd" AbilCmd="move,Move" Slot="Stop" />
-                    StormElementData layoutButtonsElement = layoutButtonsData.GetElementDataAt(layoutButtonsIndex);
+                if ((AllowSpecialAbilities is false && ability is { AbilityType: AbilityType.Taunt or AbilityType.Dance or AbilityType.Spray or AbilityType.Voice }) ||
+                    (AllowHiddenAbilities is false && ability is { AbilityType: AbilityType.Hidden }))
+                    continue;
 
-                    Ability? ability = _abilityParser.GetAbility(layoutButtonsElement);
-
-                    if (ability is null)
-                        continue;
-
-                    if (ability.AbilityType != AbilityType.Passive)
-                        abilityIdChecklist.Remove(ability.AbilityElementId);
-
-                    if ((AllowSpecialAbilities is false && ability is { AbilityType: AbilityType.Taunt or AbilityType.Dance or AbilityType.Spray or AbilityType.Voice }) ||
-                        (AllowHiddenAbilities is false && ability is { AbilityType: AbilityType.Hidden }))
-                        continue;
-
-                    ProcessAbility(elementObject, ability, abilitiesWithParentIds);
-                }
+                ProcessAbility(elementObject, ability, abilitiesWithParentIds, addedLinkIds);
             }
         }
 
         // loop through the unit button abilities
         foreach (Ability unitButtonAbility in unitButtonAbilities)
         {
-            ProcessAbility(elementObject, unitButtonAbility, abilitiesWithParentIds);
+            ProcessAbility(elementObject, unitButtonAbility, abilitiesWithParentIds, addedLinkIds);
         }
 
         // loop through the behavior abilities
-        foreach (StormElement behaviorStormElement in behaviorAbilityStormElements)
+        foreach (StormXmlElement behaviorStormElement in behaviorAbilityStormElements)
         {
-            if (behaviorStormElement.DataValues.TryGetElementDataAt("buttons", out StormElementData? buttonsData))
+            foreach ((_, StormXmlMember buttonItem) in behaviorStormElement.GetArrayItems("Buttons"))
             {
-                IEnumerable<string> buttonIndexes = buttonsData.GetElementDataIndexes();
+                Ability? behaviorAbility = _abilityParser.GetBehaviorAbility(buttonItem);
+                if (behaviorAbility is null)
+                    continue;
 
-                foreach (string buttonIndex in buttonIndexes)
-                {
-                    Ability? behaviorAbility = _abilityParser.GetBehaviorAbility(buttonsData.GetElementDataAt(buttonIndex));
-                    if (behaviorAbility is null)
-                        continue;
+                abilityIdChecklist.Remove(behaviorAbility.AbilityElementId);
 
-                    abilityIdChecklist.Remove(behaviorAbility.AbilityElementId);
-
-                    ProcessAbility(elementObject, behaviorAbility, abilitiesWithParentIds);
-                }
+                ProcessAbility(elementObject, behaviorAbility, abilitiesWithParentIds, addedLinkIds);
             }
         }
 
@@ -493,7 +498,7 @@ public class UnitParser : DataParser<Unit>, IUnitParser
                 if (ability is null)
                     continue;
 
-                ProcessAbility(elementObject, ability, abilitiesWithParentIds);
+                ProcessAbility(elementObject, ability, abilitiesWithParentIds, addedLinkIds);
             }
         }
 
@@ -504,34 +509,33 @@ public class UnitParser : DataParser<Unit>, IUnitParser
         }
     }
 
-    private void SetWeaponCostData(UnitWeapon unitWeapon, StormElementData costElementData)
+    // <Cost><Vital index="Energy" value="5" /></Cost>
+    private void SetWeaponCostData(UnitWeapon unitWeapon, StormXmlArray costElementData)
     {
-        if (costElementData.TryGetElementDataAt("Vital", out StormElementData? vitalData))
-        {
-            IEnumerable<string> vitalIndexes = vitalData.GetElementDataIndexes();
+        if (!costElementData.TryGetMember("Vital", out StormXmlArray? vitalData))
+            return;
 
-            foreach (string index in vitalIndexes)
+        foreach ((string index, StormXmlMember vitalCostItem) in vitalData.GetItems())
+        {
+            if (!vitalCostItem.Value.HasValue)
+                continue;
+
+            double vitalCost = vitalCostItem.Value.GetDouble();
+            if (Enum.TryParse(index, true, out VitalType vitalType))
             {
-                if (vitalData.TryGetElementDataAt(index, out StormElementData? vitalCostData))
-                {
-                    double vitalCost = vitalCostData.Value.GetDouble();
-                    if (Enum.TryParse(index, true, out VitalType vitalType))
-                    {
-                        unitWeapon.VitalCost[vitalType] = vitalCost;
-                    }
-                    else
-                    {
-                        Logger.LogWarning("Unknown vital type {VitalType} for weapon {WeaponId}", index, unitWeapon.NameId);
-                        unitWeapon.VitalCost[VitalType.Unknown] = vitalCost;
-                    }
-                }
+                unitWeapon.VitalCost[vitalType] = vitalCost;
+            }
+            else
+            {
+                Logger.LogWarning("Unknown vital type {VitalType} for weapon {WeaponId}", index, unitWeapon.NameId);
+                unitWeapon.VitalCost[VitalType.Unknown] = vitalCost;
             }
         }
     }
 
-    private void AddUnitButtonAbility(List<Ability> unitButtonAbilities, StormElementData unitButtonData)
+    private void AddUnitButtonAbility(List<Ability> unitButtonAbilities, StormXmlValue unitButtonValue)
     {
-        string unitButtonId = unitButtonData.Value.GetString();
+        string unitButtonId = unitButtonValue.GetString();
 
         // these are just buttons and have no abil
         Ability? ability = _abilityParser.GetUnitButtonAbility(unitButtonId);

@@ -1,24 +1,24 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
 
 [TestClass]
 public class AnnouncerParserTests
 {
     private readonly ILogger<AnnouncerPackParser> _logger;
     private readonly IOptions<RootOptions> _options;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
     private readonly IGameStringTextService _gameStringTextService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public AnnouncerParserTests()
     {
         _logger = Substitute.For<ILogger<AnnouncerPackParser>>();
         _options = Substitute.For<IOptions<RootOptions>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
         _gameStringTextService = Substitute.For<IGameStringTextService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
@@ -27,7 +27,7 @@ public class AnnouncerParserTests
         // arrange
         _gameStringTextService.GetGameStringTextFromId("AnnouncerPack/Description/Adjutant").Returns(new GameStringText("adjustant description"));
 
-        AnnouncerPackParser announcerParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AnnouncerPackParser announcerParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         AnnouncerPack? announcer = announcerParser.Parse("Adjutant");
@@ -53,7 +53,7 @@ public class AnnouncerParserTests
     public void Parse_NoAnnouncerPack_ReturnsAnnouncerData()
     {
         // arrange
-        AnnouncerPackParser announcerParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AnnouncerPackParser announcerParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         AnnouncerPack? announcer = announcerParser.Parse("NoAnnouncerPack");

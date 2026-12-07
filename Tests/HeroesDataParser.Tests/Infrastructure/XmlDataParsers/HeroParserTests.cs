@@ -1,4 +1,4 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
 
 [TestClass]
 public class HeroParserTests
@@ -6,25 +6,25 @@ public class HeroParserTests
     private readonly ILogger<HeroParser> _logger;
     private readonly ILogger<GameStringTextService> _tooltipLogger;
     private readonly IOptions<RootOptions> _options;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
     private readonly IUnitParser _unitParser;
     private readonly ITalentParser _talentParser;
     private readonly IGameStringTextService _gameStringTextService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public HeroParserTests()
     {
         _logger = Substitute.For<ILogger<HeroParser>>();
         _tooltipLogger = Substitute.For<ILogger<GameStringTextService>>();
         _options = Substitute.For<IOptions<RootOptions>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
         _unitParser = Substitute.For<IUnitParser>();
         _talentParser = Substitute.For<ITalentParser>();
         _gameStringTextService = Substitute.For<IGameStringTextService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
         _options.Value.Returns(new RootOptions()
         {
             GameStringText = new GameStringTextOptions()
@@ -34,7 +34,7 @@ public class HeroParserTests
         });
 
         // allow the real instance
-        _gameStringTextService = new GameStringTextService(_tooltipLogger, _options, _heroesXmlLoaderService);
+        _gameStringTextService = new GameStringTextService(_tooltipLogger, _options, _heroesStormLoaderService);
     }
 
     [TestMethod]
@@ -44,7 +44,7 @@ public class HeroParserTests
         string heroUnit = "HpTESTHero";
         string unitId = "HeroHpTESTHero";
 
-        HeroParser heroParser = new(_logger, _options, _heroesXmlLoaderService, _unitParser, _talentParser, _gameStringTextService);
+        HeroParser heroParser = new(_logger, _options, _heroesStormLoaderService, _unitParser, _talentParser, _gameStringTextService);
 
         Hero hero = new(heroUnit)
         {
@@ -64,7 +64,7 @@ public class HeroParserTests
         // arrange
         string heroUnit = "HpTESTHero";
 
-        HeroParser heroParser = new(_logger, _options, _heroesXmlLoaderService, _unitParser, _talentParser, _gameStringTextService);
+        HeroParser heroParser = new(_logger, _options, _heroesStormLoaderService, _unitParser, _talentParser, _gameStringTextService);
 
         // act
         Hero? hero = heroParser.Parse(heroUnit);
@@ -91,7 +91,7 @@ public class HeroParserTests
             },
         });
 
-        HeroParser heroParser = new(_logger, _options, _heroesXmlLoaderService, _unitParser, _talentParser, _gameStringTextService);
+        HeroParser heroParser = new(_logger, _options, _heroesStormLoaderService, _unitParser, _talentParser, _gameStringTextService);
 
         Hero hero = new(heroUnit)
         {
@@ -112,7 +112,7 @@ public class HeroParserTests
         // arrange
         string heroUnit = "Abathur";
 
-        HeroParser heroParser = new(_logger, _options, _heroesXmlLoaderService, _unitParser, _talentParser, _gameStringTextService);
+        HeroParser heroParser = new(_logger, _options, _heroesStormLoaderService, _unitParser, _talentParser, _gameStringTextService);
 
         _unitParser.Parse("AbathurSymbiote").Returns(new Unit("AbathurSymbiote"));
 
@@ -192,7 +192,7 @@ public class HeroParserTests
         // arrange
         string heroUnit = "Barbarian";
 
-        HeroParser heroParser = new(_logger, _options, _heroesXmlLoaderService, _unitParser, _talentParser, _gameStringTextService);
+        HeroParser heroParser = new(_logger, _options, _heroesStormLoaderService, _unitParser, _talentParser, _gameStringTextService);
 
         // act
         Hero? hero = heroParser.Parse(heroUnit);
@@ -210,7 +210,7 @@ public class HeroParserTests
         // arrange
         string heroUnit = "Amazon";
 
-        HeroParser heroParser = new(_logger, _options, _heroesXmlLoaderService, _unitParser, _talentParser, _gameStringTextService);
+        HeroParser heroParser = new(_logger, _options, _heroesStormLoaderService, _unitParser, _talentParser, _gameStringTextService);
 
         // act
         Hero? hero = heroParser.Parse(heroUnit);
@@ -227,7 +227,7 @@ public class HeroParserTests
         // arrange
         string heroUnit = "Abathur";
 
-        HeroParser heroParser = new(_logger, _options, _heroesXmlLoaderService, _unitParser, _talentParser, _gameStringTextService);
+        HeroParser heroParser = new(_logger, _options, _heroesStormLoaderService, _unitParser, _talentParser, _gameStringTextService);
 
         // unit part for abathur hero
         _unitParser.When(x => x.Parse(Arg.Any<Unit>()))
@@ -266,7 +266,7 @@ public class HeroParserTests
         // arrange
         string heroUnit = "Abathur";
 
-        HeroParser heroParser = new(_logger, _options, _heroesXmlLoaderService, _unitParser, _talentParser, _gameStringTextService);
+        HeroParser heroParser = new(_logger, _options, _heroesStormLoaderService, _unitParser, _talentParser, _gameStringTextService);
 
         Ability abathurSymbioteAbility = new()
         {
@@ -298,14 +298,14 @@ public class HeroParserTests
                 argUnit.AddAbilityByTooltipTalentElementId("AbathurMasteryEnvenomedNestsToxicNest", envenomedNestAbility);
             });
 
-        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormElementData>(x => x.Field == "TalentTreeArray[0]")).Returns(new Talent()
+        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Hero", heroUnit, "TalentTreeArray[0]"))).Returns(new Talent()
         {
             TalentElementId = "AbathurMasteryPressurizedGlands",
             ButtonElementId = "AbathurSymbiotePressurizedGlandsTalent",
             Tier = TalentTier.Level1,
             AbilityType = AbilityType.W,
         });
-        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormElementData>(x => x.Field == "TalentTreeArray[1]")).Returns(new Talent()
+        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Hero", heroUnit, "TalentTreeArray[1]"))).Returns(new Talent()
         {
             TalentElementId = "AbathurMasteryEnvenomedNestsToxicNest",
             ButtonElementId = "AbathurToxicNestEnvenomedNestTalent",
@@ -352,7 +352,7 @@ public class HeroParserTests
         // arrange
         string heroUnit = "Alarak";
 
-        HeroParser heroParser = new(_logger, _options, _heroesXmlLoaderService, _unitParser, _talentParser, _gameStringTextService);
+        HeroParser heroParser = new(_logger, _options, _heroesStormLoaderService, _unitParser, _talentParser, _gameStringTextService);
 
         // unit part for alarak hero
         _unitParser.When(x => x.Parse(Arg.Any<Unit>()))
@@ -385,7 +385,7 @@ public class HeroParserTests
                 });
             });
 
-        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormElementData>(x => x.Field == "TalentTreeArray[0]")).Returns(new Talent()
+        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Hero", heroUnit, "TalentTreeArray[0]"))).Returns(new Talent()
         {
             TalentElementId = "AlarakDeadlyChargeSecondHeroic",
             ButtonElementId = "AlarakDeadlyCharge",
@@ -411,7 +411,7 @@ public class HeroParserTests
         // arrange
         string heroUnit = "Alarak";
 
-        HeroParser heroParser = new(_logger, _options, _heroesXmlLoaderService, _unitParser, _talentParser, _gameStringTextService);
+        HeroParser heroParser = new(_logger, _options, _heroesStormLoaderService, _unitParser, _talentParser, _gameStringTextService);
 
         Ability sadismAbility = new()
         {
@@ -463,7 +463,7 @@ public class HeroParserTests
                 argUnit.AddAbilityByTooltipTalentElementId("AlarakShowofForce", alarakDeadlyChargeActivate2ndHeroicmAbility);
             });
 
-        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormElementData>(x => x.Field == "TalentTreeArray[5]")).Returns(new Talent()
+        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Hero", heroUnit, "TalentTreeArray[5]"))).Returns(new Talent()
         {
             TalentElementId = "AlarakShowofForce",
             ButtonElementId = "AlarakShowofForce",
@@ -494,7 +494,7 @@ public class HeroParserTests
         // arrange
         string heroUnit = "Deathwing";
 
-        HeroParser heroParser = new(_logger, _options, _heroesXmlLoaderService, _unitParser, _talentParser, _gameStringTextService);
+        HeroParser heroParser = new(_logger, _options, _heroesStormLoaderService, _unitParser, _talentParser, _gameStringTextService);
 
         Ability deathwingIncinerateAbility = new()
         {
@@ -532,7 +532,7 @@ public class HeroParserTests
                 argUnit.AddAbilityByTooltipTalentElementId("DeathwingDragonSoul", deathwingLavaBurstAbility);
             });
 
-        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormElementData>(x => x.Field == "TalentTreeArray[0]")).Returns(new Talent()
+        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Hero", heroUnit, "TalentTreeArray[0]"))).Returns(new Talent()
         {
             TalentElementId = "DeathwingDragonSoul",
             ButtonElementId = "DeathwingDragonSoul",
@@ -559,7 +559,7 @@ public class HeroParserTests
         // arrange
         string heroUnit = "Guldan";
 
-        HeroParser heroParser = new(_logger, _options, _heroesXmlLoaderService, _unitParser, _talentParser, _gameStringTextService);
+        HeroParser heroParser = new(_logger, _options, _heroesStormLoaderService, _unitParser, _talentParser, _gameStringTextService);
 
         Ability guldanLifeTapAbility = new()
         {
@@ -601,14 +601,14 @@ public class HeroParserTests
                 argUnit.AddAbilityByTooltipTalentElementId("GuldanLifeTapDarknessWithin", guldanLifeTapFreeSubAbility);
             });
 
-        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormElementData>(x => x.Field == "TalentTreeArray[4]")).Returns(new Talent()
+        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Hero", heroUnit, "TalentTreeArray[4]"))).Returns(new Talent()
         {
             TalentElementId = "GuldanLifeTapImprovedLifeTap",
             ButtonElementId = "GuldanLifeTapImprovedLifeTap",
             Tier = TalentTier.Level4,
             AbilityType = AbilityType.Trait,
         });
-        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormElementData>(x => x.Field == "TalentTreeArray[17]")).Returns(new Talent()
+        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Hero", heroUnit, "TalentTreeArray[17]"))).Returns(new Talent()
         {
             TalentElementId = "GuldanLifeTapDarknessWithin",
             ButtonElementId = "GuldanLifeTapDarknessWithin",
@@ -634,7 +634,7 @@ public class HeroParserTests
         // arrange
         string heroUnit = "MalGanis";
 
-        HeroParser heroParser = new(_logger, _options, _heroesXmlLoaderService, _unitParser, _talentParser, _gameStringTextService);
+        HeroParser heroParser = new(_logger, _options, _heroesStormLoaderService, _unitParser, _talentParser, _gameStringTextService);
 
         Ability malGanisFelClawsFirstAbility = new()
         {
@@ -689,7 +689,7 @@ public class HeroParserTests
         // arrange
         string heroUnit = "Ragnaros";
 
-        HeroParser heroParser = new(_logger, _options, _heroesXmlLoaderService, _unitParser, _talentParser, _gameStringTextService);
+        HeroParser heroParser = new(_logger, _options, _heroesStormLoaderService, _unitParser, _talentParser, _gameStringTextService);
 
         Ability ragnarosCatchingFireAbility = new()
         {
@@ -715,7 +715,7 @@ public class HeroParserTests
             AbilityType = AbilityType.Active,
         };
 
-        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormElementData>(x => x.Field == "TalentTreeArray[5]")).Returns(ragnarosCatchingFireTalent);
+        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Hero", heroUnit, "TalentTreeArray[5]"))).Returns(ragnarosCatchingFireTalent);
         _talentParser.GetBehaviorAbilitiesFromTalent(ragnarosCatchingFireTalent).Returns([ragnarosCatchingFireAbility]);
 
         // act
@@ -733,7 +733,7 @@ public class HeroParserTests
         // arrange
         string heroUnit = "Garrosh";
 
-        HeroParser heroParser = new(_logger, _options, _heroesXmlLoaderService, _unitParser, _talentParser, _gameStringTextService);
+        HeroParser heroParser = new(_logger, _options, _heroesStormLoaderService, _unitParser, _talentParser, _gameStringTextService);
 
         Ability garroshArmorUpBodyCheckAbility = new()
         {
@@ -771,8 +771,8 @@ public class HeroParserTests
             AbilityType = AbilityType.Active,
         };
 
-        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormElementData>(x => x.Field == "TalentTreeArray[2]")).Returns(garroshArmorUpBodyCheckTalent);
-        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormElementData>(x => x.Field == "TalentTreeArray[20]")).Returns(garroshArmorUpInnerRageTalent);
+        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Hero", heroUnit, "TalentTreeArray[2]"))).Returns(garroshArmorUpBodyCheckTalent);
+        _talentParser.GetTalent(Arg.Any<Hero>(), Arg.Is<StormXmlMember>(x => StormXmlTestHelper.IsMemberAt(x, _heroesStormLoader, "Hero", heroUnit, "TalentTreeArray[20]"))).Returns(garroshArmorUpInnerRageTalent);
         _talentParser.GetBehaviorAbilitiesFromTalent(garroshArmorUpBodyCheckTalent).Returns([garroshArmorUpBodyCheckAbility]);
         _talentParser.GetBehaviorAbilitiesFromTalent(garroshArmorUpInnerRageTalent).Returns([]);
 
@@ -797,7 +797,7 @@ public class HeroParserTests
         // arrange
         string heroUnit = "Varian";
 
-        HeroParser heroParser = new(_logger, _options, _heroesXmlLoaderService, _unitParser, _talentParser, _gameStringTextService);
+        HeroParser heroParser = new(_logger, _options, _heroesStormLoaderService, _unitParser, _talentParser, _gameStringTextService);
 
         // act
         Hero? hero = heroParser.Parse(heroUnit);

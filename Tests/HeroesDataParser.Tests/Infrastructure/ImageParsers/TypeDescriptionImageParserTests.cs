@@ -1,27 +1,27 @@
-﻿namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
+namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
 
 [TestClass]
 public class TypeDescriptionImageParserTests : ImageWriterBase
 {
     private readonly ILogger<TypeDescriptionImageParser> _logger;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public TypeDescriptionImageParserTests()
     {
         _logger = Substitute.For<ILogger<TypeDescriptionImageParser>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
     public void GetImages_HasImages_GetImagePaths()
     {
         // arrange
-        TypeDescriptionImageParser typeDescriptionImageParser = new(_logger, _heroesXmlLoaderService);
+        TypeDescriptionImageParser typeDescriptionImageParser = new(_logger, _heroesStormLoaderService);
 
         SortedDictionary<string, TypeDescription> elementsById = [];
         TypeDescription typeDescription = new("id1")
@@ -94,7 +94,7 @@ public class TypeDescriptionImageParserTests : ImageWriterBase
 
         elementsById.Add("typeDescription1", typeDescription);
 
-        TypeDescriptionImageParser typeDescriptionImageParser = new(_logger, _heroesXmlLoaderService);
+        TypeDescriptionImageParser typeDescriptionImageParser = new(_logger, _heroesStormLoaderService);
         HashSet<ImageWriterFile> imageWriterFiles = typeDescriptionImageParser.GetImages(elementsById);
 
         // act

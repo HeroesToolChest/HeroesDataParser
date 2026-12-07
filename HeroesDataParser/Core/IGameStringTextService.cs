@@ -1,4 +1,4 @@
-﻿namespace HeroesDataParser.Core;
+namespace HeroesDataParser.Core;
 
 public interface IGameStringTextService
 {
@@ -21,14 +21,6 @@ public interface IGameStringTextService
     /// <param name="id">The id.</param>
     /// <returns>A <see cref="GameStringText"/>.</returns>
     GameStringText? GetGameStringTextFromId(string id);
-
-    /// <summary>
-    /// Gets a gamestring text from a <see cref="StormGameString"/>.
-    /// </summary>
-    /// <param name="stormGameString">A <see cref="StormGameString"/>, which is an unparsed gamestring.</param>
-    /// <returns>A <see cref="GameStringText"/>.</returns>
-    /// <remarks>Resides from the gamestring.txt files.</remarks>
-    GameStringText GetGameStringTextFromStormGameString(StormGameString stormGameString);
 
     /// <summary>
     /// Gets a gamestring text from an unparsed gamestring.

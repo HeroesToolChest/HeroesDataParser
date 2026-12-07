@@ -1,9 +1,9 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public class MatchAwardParser : DataParser<MatchAward>
 {
-    public MatchAwardParser(ILogger<MatchAwardParser> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public MatchAwardParser(ILogger<MatchAwardParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
     }
 
@@ -11,24 +11,24 @@ public class MatchAwardParser : DataParser<MatchAward>
 
     protected override string[] AllowedElementTypes => ["CScoreValueCustom"];
 
-    protected override void SetProperties(MatchAward elementObject, StormElement stormElement)
+    protected override void SetProperties(MatchAward elementObject, StormXmlElement stormElement)
     {
         // set gamelink to the original id before modifying it, the new id should be the id found in the replays
         elementObject.GameLink = elementObject.Id;
 
-        if (stormElement.DataValues.TryGetElementDataAt("hdp-Id", out StormElementData? hdpIdData))
-            elementObject.Id = hdpIdData.Value.GetString();
+        if (stormElement.TryGetMemberValue("hdp-Id", out StormXmlValue hdpIdValue))
+            elementObject.Id = hdpIdValue.GetString();
         else
             elementObject.Id = GetId(elementObject.Id);
 
-        if (stormElement.DataValues.TryGetElementDataAt("UniqueTag", out StormElementData? uniqueTagData))
-            elementObject.Tag = uniqueTagData.Value.GetString();
+        if (stormElement.TryGetMemberValue("UniqueTag", out StormXmlValue uniqueTagValue))
+            elementObject.Tag = uniqueTagValue.GetString();
 
-        if (stormElement.DataValues.TryGetElementDataAt("Name", out StormElementData? nameData))
-            elementObject.ScoreScreenName = GameStringTextService.GetGameStringTextFromId(nameData.Value.GetString());
+        if (stormElement.TryGetMemberValue("Name", out StormXmlValue nameValue))
+            elementObject.ScoreScreenName = GameStringTextService.GetGameStringTextFromId(nameValue.GetString());
 
-        if (stormElement.DataValues.TryGetElementDataAt("Tooltip", out StormElementData? tooltipData))
-            elementObject.ScoreScreenDescription = GameStringTextService.GetGameStringTextFromId(tooltipData.Value.GetString());
+        if (stormElement.TryGetMemberValue("Tooltip", out StormXmlValue tooltipValue))
+            elementObject.ScoreScreenDescription = GameStringTextService.GetGameStringTextFromId(tooltipValue.GetString());
 
         SetIcons(stormElement, elementObject);
         SetEndOfMatchProperties(elementObject);
@@ -49,12 +49,12 @@ public class MatchAwardParser : DataParser<MatchAward>
 
     private static string GetMVPScreenImageName(ReadOnlySpan<char> name) => $"storm_ui_mvp_{name}_%color%.png";
 
-    private void SetIcons(StormElement stormElement, MatchAward matchAward)
+    private void SetIcons(StormXmlElement stormElement, MatchAward matchAward)
     {
-        if (!stormElement.DataValues.TryGetElementDataAt("Icon", out StormElementData? iconData))
+        if (!stormElement.TryGetMemberValue("Icon", out StormXmlValue iconData))
             return;
 
-        string iconPath = iconData.Value.GetString();
+        string iconPath = iconData.GetString();
         ImageFileNamePath? imageFileBluePath = GetStaticImageFilePath(iconPath.Replace("%team%", "blue"));
         ImageFileNamePath? imageFileRedPath = GetStaticImageFilePath(iconPath.Replace("%team%", "red"));
 
@@ -62,14 +62,15 @@ public class MatchAwardParser : DataParser<MatchAward>
         matchAward.ScoreScreenImageRedPath = imageFileRedPath?.FilePath;
         matchAward.ScoreScreenImage = GetStaticImageOutputFileName(iconPath);
 
-        if (stormElement.DataValues.TryGetElementDataAt("hdp-MvpIcon", out StormElementData? hdpMvpIconData))
+        // <hdp-MvpIcon><Value value="..." /><Name value="..." /></hdp-MvpIcon>
+        if (stormElement.TryGetMember("hdp-MvpIcon", out StormXmlArray? hdpMvpIconData))
         {
-            string mvpImagePath = hdpMvpIconData.Value.GetString();
+            string mvpImagePath = hdpMvpIconData.TryGetMemberValue("Value", out StormXmlValue mvpImageValue) ? mvpImageValue.GetString() : hdpMvpIconData.Value.GetString();
             ImageFileNamePath? imageFilePath = GetStaticImageFilePath(mvpImagePath);
 
-            if (imageFilePath is not null)
+            if (imageFilePath is not null && hdpMvpIconData.TryGetMemberValue("Name", out StormXmlValue mvpNameValue))
             {
-                matchAward.MVPScreenImage = GetMVPScreenImageName(hdpMvpIconData["Name"].Value.GetString());
+                matchAward.MVPScreenImage = GetMVPScreenImageName(mvpNameValue.GetString());
                 matchAward.MVPScreenImagePath = imageFilePath.FilePath;
             }
         }
@@ -118,18 +119,13 @@ public class MatchAwardParser : DataParser<MatchAward>
 
     private void ProcessEndOfMatchAward(MatchAward elementObject, string elementUserId)
     {
-        StormElement? userStormElement = HeroesData.GetCompleteStormElement("User", elementUserId);
-
-        if (userStormElement is null || !userStormElement.DataValues.TryGetElementDataAt("instances", out StormElementData? instancesData))
+        if (!StormCatalog.TryGetElement("User", elementUserId, out StormXmlElement? userStormElement))
             return;
 
-        IEnumerable<string> instancesIndexes = instancesData.GetElementDataIndexes();
-
-        foreach (string instanceIndex in instancesIndexes)
+        // <Instances Id="..."><GameLink GameLink="..."></GameLink></Instances>
+        foreach ((_, StormXmlMember currentInstanceData) in userStormElement.GetArrayItems("Instances"))
         {
-            StormElementData currentInstanceData = instancesData[instanceIndex];
-
-            if (!currentInstanceData.TryGetElementDataAt("gamelink", out StormElementData? gamelinkData) || !gamelinkData.TryGetElementDataAt("gamelink", out StormElementData? innerGamelinkData))
+            if (!currentInstanceData.TryGetMember("GameLink", out StormXmlArray? gamelinkData) || !gamelinkData.TryGetMemberOfAny("GameLink", out StormXmlArray? innerGamelinkData))
                 continue;
 
             string gamelink = innerGamelinkData.Value.GetString();
@@ -142,41 +138,35 @@ public class MatchAwardParser : DataParser<MatchAward>
         }
     }
 
-    private void SetTextFieldProperties(MatchAward elementObject, StormElementData currentInstanceData)
+    // <Text Text="..."><Field Id="..." /></Text>, Text is an array in a CUser element
+    private void SetTextFieldProperties(MatchAward elementObject, StormXmlMember currentInstanceData)
     {
-        if (!currentInstanceData.TryGetElementDataAt("Text", out StormElementData? textData))
-            return;
-
-        IEnumerable<string> textIndexes = textData.GetElementDataIndexes();
-
-        foreach (string textIndex in textIndexes)
+        foreach ((_, StormXmlMember currentTextData) in currentInstanceData.GetArrayItems("Text"))
         {
-            StormElementData currentTextData = textData[textIndex];
-
-            if (currentTextData.TryGetElementDataAt("Field", out StormElementData? fieldData))
+            if (currentTextData.TryGetMember("Field", out StormXmlArray? fieldData))
             {
-                if (fieldData.TryGetElementDataAt("id", out StormElementData? idData))
+                if (fieldData.TryGetMemberValue("Id", out StormXmlValue idData))
                 {
-                    string idValue = idData.Value.GetString();
+                    string idValue = idData.GetString();
                     if (idValue.Equals("Award Name", StringComparison.Ordinal))
                     {
-                        if (currentTextData.TryGetElementDataAt("text", out StormElementData? innerTextData))
+                        if (currentTextData.TryGetMemberValue("Text", out StormXmlValue innerTextData))
                         {
-                            elementObject.EndOfMatchName = GameStringTextService.GetGameStringTextFromId(innerTextData.Value.GetString());
+                            elementObject.EndOfMatchName = GameStringTextService.GetGameStringTextFromId(innerTextData.GetString());
                         }
                     }
                     else if (idValue.Equals("Description", StringComparison.Ordinal))
                     {
-                        if (currentTextData.TryGetElementDataAt("text", out StormElementData? innerTextData))
+                        if (currentTextData.TryGetMemberValue("Text", out StormXmlValue innerTextData))
                         {
-                            elementObject.EndOfMatchDescription = GameStringTextService.GetGameStringTextFromId(innerTextData.Value.GetString());
+                            elementObject.EndOfMatchDescription = GameStringTextService.GetGameStringTextFromId(innerTextData.GetString());
                         }
                     }
                     else if (idValue.Equals("Tooltip Text", StringComparison.Ordinal))
                     {
-                        if (currentTextData.TryGetElementDataAt("text", out StormElementData? innerTextData))
+                        if (currentTextData.TryGetMemberValue("Text", out StormXmlValue innerTextData))
                         {
-                            elementObject.EndOfMatchTooltipText = GameStringTextService.GetGameStringTextFromId(innerTextData.Value.GetString());
+                            elementObject.EndOfMatchTooltipText = GameStringTextService.GetGameStringTextFromId(innerTextData.GetString());
                         }
                     }
                 }

@@ -1,4 +1,4 @@
-﻿namespace HeroesDataParser.Cli.Commands;
+namespace HeroesDataParser.Cli.Commands;
 
 public class RootCommand : AsyncCommand<RootSettings>
 {
@@ -41,7 +41,7 @@ public class RootCommand : AsyncCommand<RootSettings>
 
         if (_options.ShowHeroesVersion)
         {
-            _console.WriteLine(_preLoaderService.GetHeroesVersion());
+            _console.WriteLine(await _preLoaderService.GetHeroesVersion());
             return 0;
         }
 

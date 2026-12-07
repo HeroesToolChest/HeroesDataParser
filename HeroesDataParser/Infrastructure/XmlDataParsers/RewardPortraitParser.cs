@@ -1,9 +1,9 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public class RewardPortraitParser : StoreItemParserBase<RewardPortrait>
 {
-    public RewardPortraitParser(ILogger<RewardPortraitParser> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public RewardPortraitParser(ILogger<RewardPortraitParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
     }
 
@@ -11,38 +11,38 @@ public class RewardPortraitParser : StoreItemParserBase<RewardPortrait>
 
     protected override string[] AllowedElementTypes => ["CRewardPortrait"];
 
-    protected override void SetAdditionalProperties(RewardPortrait collectionObject, StormElement stormElement)
+    protected override void SetAdditionalProperties(RewardPortrait collectionObject, StormXmlElement stormElement)
     {
-        if (stormElement.DataValues.TryGetElementDataAt("DescriptionUnearned", out StormElementData? descriptionUnearnedData))
-            collectionObject.DescriptionUnearned = GameStringTextService.GetGameStringTextFromId(descriptionUnearnedData.Value.GetString());
+        if (stormElement.TryGetMemberValue("DescriptionUnearned", out StormXmlValue descriptionUnearnedData))
+            collectionObject.DescriptionUnearned = GameStringTextService.GetGameStringTextFromId(descriptionUnearnedData.GetString());
 
-        if (stormElement.DataValues.TryGetElementDataAt("PortraitPack", out StormElementData? portraitPackIdData))
-            collectionObject.PortraitPackId = portraitPackIdData.Value.GetString();
+        if (stormElement.TryGetMemberValue("PortraitPack", out StormXmlValue portraitPackIdData))
+            collectionObject.PortraitPackId = portraitPackIdData.GetString();
 
-        if (stormElement.DataValues.TryGetElementDataAt("Hero", out StormElementData? heroIdData))
-            collectionObject.HeroId = heroIdData.Value.GetString();
+        if (stormElement.TryGetMemberValue("Hero", out StormXmlValue heroIdData))
+            collectionObject.HeroId = heroIdData.GetString();
 
-        if (stormElement.DataValues.TryGetElementDataAt("IconSlot", out StormElementData? iconSlotData))
-            collectionObject.IconSlot = iconSlotData.Value.GetInt32();
+        if (stormElement.TryGetMemberValue("IconSlot", out StormXmlValue iconSlotData))
+            collectionObject.IconSlot = iconSlotData.GetInt32();
 
-        if (stormElement.DataValues.TryGetElementDataAt("IconFile", out StormElementData? iconFileData))
+        if (stormElement.TryGetMemberValue("IconFile", out StormXmlValue iconFileData))
         {
-            string filePath = iconFileData.Value.GetString();
+            string filePath = iconFileData.GetString();
 
             collectionObject.TextureSheet.ImagePath = filePath;
             collectionObject.TextureSheet.Image = Path.ChangeExtension(filePath, StaticImageFileExtension);
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("IconCols", out StormElementData? iconColsData))
-            collectionObject.TextureSheet.Columns = iconColsData.Value.GetInt32();
+        if (stormElement.TryGetMemberValue("IconCols", out StormXmlValue iconColsData))
+            collectionObject.TextureSheet.Columns = iconColsData.GetInt32();
 
-        if (stormElement.DataValues.TryGetElementDataAt("IconRows", out StormElementData? iconRowsData))
-            collectionObject.TextureSheet.Rows = iconRowsData.Value.GetInt32();
+        if (stormElement.TryGetMemberValue("IconRows", out StormXmlValue iconRowsData))
+            collectionObject.TextureSheet.Rows = iconRowsData.GetInt32();
 
         collectionObject.Image = $"storm_portrait_{collectionObject.Id.ToLowerInvariant()}.{StaticImageFileExtension}";
 
         // this is a reward element already so just its id to the property
-        if (stormElement.DataValues.ContainsIndex("License"))
+        if (stormElement.Members.ContainsMember("License"))
             collectionObject.RewardLicenseIds.Add(collectionObject.Id);
     }
 }

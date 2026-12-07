@@ -1,4 +1,4 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers.SubParsers.Tests;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers.SubParsers.Tests;
 
 [TestClass]
 public class AbilityParserTests
@@ -6,20 +6,20 @@ public class AbilityParserTests
     private readonly ILogger<AbilityParser> _logger;
     private readonly ILogger<GameStringTextService> _tooltipLogger;
     private readonly IOptions<RootOptions> _options;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
     private readonly IGameStringTextService _gameStringTextService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public AbilityParserTests()
     {
         _logger = Substitute.For<ILogger<AbilityParser>>();
         _tooltipLogger = Substitute.For<ILogger<GameStringTextService>>();
         _options = Substitute.For<IOptions<RootOptions>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
         _options.Value.Returns(new RootOptions()
         {
             GameStringText = new GameStringTextOptions()
@@ -29,7 +29,7 @@ public class AbilityParserTests
         });
 
         // allow the real instance
-        _gameStringTextService = new GameStringTextService(_tooltipLogger, _options, _heroesXmlLoaderService);
+        _gameStringTextService = new GameStringTextService(_tooltipLogger, _options, _heroesStormLoaderService);
     }
 
     [TestMethod]
@@ -38,10 +38,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAbathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("27");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("27");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -61,10 +61,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAbathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("28");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("28");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -98,10 +98,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAbathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("26");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("26");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -133,10 +133,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAbathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("29");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("29");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -166,10 +166,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAbathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("23");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("23");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -186,10 +186,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAbathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("1");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("1");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -204,10 +204,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAbathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        string abilArrayLinkValue = stormElement.DataValues.GetElementDataAt("AbilArray").GetElementDataAt("18").GetElementDataAt("Link").Value.GetString();
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        string abilArrayLinkValue = stormElement.Members.GetMember("AbilArray").GetByIndex("18").GetMember("Link").Value.GetString();
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(abilArrayLinkValue);
@@ -228,10 +228,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAbathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        string abilArrayLinkValue = stormElement.DataValues.GetElementDataAt("AbilArray").GetElementDataAt("25").GetElementDataAt("Link").Value.GetString();
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        string abilArrayLinkValue = stormElement.Members.GetMember("AbilArray").GetByIndex("25").GetMember("Link").Value.GetString();
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(abilArrayLinkValue);
@@ -250,10 +250,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "AbathurSymbiote";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("0");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("0");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -281,10 +281,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "AbathurSymbiote";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("2");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("2");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -299,10 +299,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAbathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("25");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("25");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -332,10 +332,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAbathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("13");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("13");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -365,10 +365,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAbathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("14");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("14");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -398,10 +398,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAbathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("20");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("20");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -431,10 +431,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAbathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("21");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("21");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -464,10 +464,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAlarak";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("26");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("26");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -497,10 +497,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAlarak";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("35");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("35");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -530,10 +530,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAlarak";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("30");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("30");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -559,10 +559,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAlarak";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("32");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("32");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -583,10 +583,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAlarak";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("34");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("34");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -603,10 +603,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAlarak";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        string abilArrayLinkValue = stormElement.DataValues.GetElementDataAt("AbilArray").GetElementDataAt("27").GetElementDataAt("Link").Value.GetString();
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        string abilArrayLinkValue = stormElement.Members.GetMember("AbilArray").GetByIndex("27").GetMember("Link").Value.GetString();
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(abilArrayLinkValue);
@@ -624,10 +624,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAlexstrasza";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("25");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("25");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -657,10 +657,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAlexstrasza";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("26");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("26");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -690,10 +690,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroGuldan";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("32");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("32");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -723,10 +723,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroBarbarian";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("29");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("29");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -756,10 +756,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAbathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        string abilArrayLinkValue = stormElement.DataValues.GetElementDataAt("AbilArray").GetElementDataAt("4").GetElementDataAt("Link").Value.GetString();
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        string abilArrayLinkValue = stormElement.Members.GetMember("AbilArray").GetByIndex("4").GetMember("Link").Value.GetString();
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(abilArrayLinkValue);
@@ -783,10 +783,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAbathur";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        string abilArrayLinkValue = stormElement.DataValues.GetElementDataAt("AbilArray").GetElementDataAt("10").GetElementDataAt("Link").Value.GetString();
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        string abilArrayLinkValue = stormElement.Members.GetMember("AbilArray").GetByIndex("10").GetMember("Link").Value.GetString();
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(abilArrayLinkValue);
@@ -810,10 +810,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroKelThuzad";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("31");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("31");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -830,10 +830,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroSamuro";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("29");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("29");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -855,10 +855,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroSamuro";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("34");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("34");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -882,10 +882,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAna";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("28");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("28");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -912,10 +912,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAna";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("26");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("26");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -942,10 +942,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroDehaka";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("29");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("29");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -972,10 +972,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroDVaMech";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("29");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("29");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -992,10 +992,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAmazon";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("32");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("32");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -1013,10 +1013,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAmazon";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("27");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("27");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -1035,10 +1035,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroHpTESTHero";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("1");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("1");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -1055,14 +1055,14 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroDeathwing";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        string linkValue = stormElement.DataValues.GetElementDataAt("BehaviorArray").GetElementDataAt("17").GetElementDataAt("Link").Value.GetString();
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        string linkValue = stormElement.Members.GetMember("BehaviorArray").GetByIndex("17").GetMember("Link").Value.GetString();
 
-        StormElement behaviorElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Behavior", linkValue)!;
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        StormXmlElement behaviorElement = _heroesStormLoader.StormCatalog.GetElement("Behavior", linkValue);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
-        Ability? ability = abilityParser.GetBehaviorAbility(behaviorElement.DataValues.GetElementDataAt("buttons")["0"]);
+        Ability? ability = abilityParser.GetBehaviorAbility(behaviorElement.Members.GetMember("Buttons").GetByIndex(0));
 
         // assert
         ability.Should().NotBeNull();
@@ -1077,10 +1077,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroDVaMech";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("24");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("24");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -1097,10 +1097,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroDVaMech";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("23");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("23");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -1120,10 +1120,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroFenix";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("33");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("33");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -1140,10 +1140,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroGall";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("7");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("7");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -1158,10 +1158,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroAnubarak";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("30");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("30");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -1177,10 +1177,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroJaina";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("33");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("33");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -1196,10 +1196,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroLucio";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("26");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("26");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -1211,15 +1211,43 @@ public class AbilityParserTests
     }
 
     [TestMethod]
+    public void GetAbility_CooldownIsZero_HasNoToggleCooldown()
+    {
+        // arrange
+        string heroUnit = "HeroLucio";
+
+        // a mod sets the cooldown to 0, like Punisher Arena does for the Punisher's Leap
+        _heroesStormLoader.LoadCustomMod(new ManualModLoader("zero cooldown")
+            .AddElements(
+            [
+                XElement.Parse("<CAbilBehavior id=\"LucioCrossfade\"><Cost><Cooldown TimeUse=\"0\" /></Cost></CAbilBehavior>"),
+            ]));
+
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("26");
+
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
+
+        // act
+        Ability? ability = abilityParser.GetAbility(layoutButtons);
+
+        // assert
+        ability.Should().NotBeNull();
+        ability.LinkId.ToString().Should().Be("LucioCrossfade|LucioCrossfadeActivateHealingBoost|W");
+        ability.ToggleCooldown.Should().BeNull();
+        ability.CooldownText.Should().BeNull();
+    }
+
+    [TestMethod]
     public void GetAbility_CustomIsActive0_ReturnsAbility()
     {
         // arrange
         string heroUnit = "HeroLucio";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("31");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("31");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -1236,10 +1264,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroLostVikingsController";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("23");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("23");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -1256,10 +1284,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroMaiev";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("32");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("32");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -1276,10 +1304,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroMonk";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("31");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("31");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -1296,10 +1324,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroTassadar";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("25");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("25");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -1316,10 +1344,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroWhitemane";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("29");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("29");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);
@@ -1336,10 +1364,10 @@ public class AbilityParserTests
         // arrange
         string heroUnit = "HeroRagnaros";
 
-        StormElement stormElement = _heroesXmlLoader.HeroesData.GetCompleteStormElement("Unit", heroUnit)!;
-        StormElementData layoutButtons = stormElement.DataValues.GetElementDataAt("CardLayouts").GetElementDataAt("0").GetElementDataAt("LayoutButtons").GetElementDataAt("25");
+        StormXmlElement stormElement = _heroesStormLoader.StormCatalog.GetElement("Unit", heroUnit);
+        StormXmlMember layoutButtons = stormElement.Members.GetMember("CardLayouts").GetByIndex("0").GetMember("LayoutButtons").GetByIndex("25");
 
-        AbilityParser abilityParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        AbilityParser abilityParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         Ability? ability = abilityParser.GetAbility(layoutButtons);

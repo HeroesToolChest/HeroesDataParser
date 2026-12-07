@@ -1,27 +1,27 @@
-﻿namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
+namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
 
 [TestClass]
 public class VoiceLineImageParserTests : ImageWriterBase
 {
     private readonly ILogger<VoiceLineImageParser> _logger;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public VoiceLineImageParserTests()
     {
         _logger = Substitute.For<ILogger<VoiceLineImageParser>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
     public void GetImages_HasImages_GetImagePaths()
     {
         // arrange
-        VoiceLineImageParser voiceLineImageParser = new(_logger, _heroesXmlLoaderService);
+        VoiceLineImageParser voiceLineImageParser = new(_logger, _heroesStormLoaderService);
 
         SortedDictionary<string, VoiceLine> elementsById = [];
         VoiceLine voiceLine = new("id1")
@@ -70,7 +70,7 @@ public class VoiceLineImageParserTests : ImageWriterBase
 
         elementsById.Add("voiceline1", voiceLine);
 
-        VoiceLineImageParser voiceLineImageParser = new(_logger, _heroesXmlLoaderService);
+        VoiceLineImageParser voiceLineImageParser = new(_logger, _heroesStormLoaderService);
         HashSet<ImageWriterFile> imageWriterFiles = voiceLineImageParser.GetImages(elementsById);
 
         // act

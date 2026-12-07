@@ -66,6 +66,15 @@
   <CVoiceLine id="AbathurBase_VoiceLine03" parent="Abathur_VoiceLine03Common" />
   <CVoiceLine id="AbathurBase_VoiceLine04" parent="Abathur_VoiceLine04Common" />
   <CVoiceLine id="AbathurBase_VoiceLine05" parent="Abathur_VoiceLine05Common" />
+  <CVoiceLine default="1" id="Greymane_VoiceLine01Common" parent="StormVoiceLine01Common">
+    <?token id="heroid" type="CHeroLink" value="Greymane"?>
+    <AttributeId value="GRE1" />
+  </CVoiceLine>
+  <CVoiceLine default="1" id="Greymane_W_VoiceLine01Common" parent="Greymane_VoiceLine01Common">
+    <Hero value="GreymaneWorgen" />
+    <AttributeId value="GRW1" />
+  </CVoiceLine>
+  <CVoiceLine id="GreymaneBase_W_VoiceLine01" parent="Greymane_W_VoiceLine01Common" />
   <CRewardVoiceLine id="AbathurBase_VoiceLine01">
     <License value="18735" />
   </CRewardVoiceLine>

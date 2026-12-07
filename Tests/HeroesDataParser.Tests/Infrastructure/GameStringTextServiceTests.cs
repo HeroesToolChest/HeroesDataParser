@@ -1,22 +1,22 @@
-﻿namespace HeroesDataParser.Infrastructure.Tests;
+namespace HeroesDataParser.Infrastructure.Tests;
 
 [TestClass]
 public class GameStringTextServiceTests
 {
     private readonly ILogger<GameStringTextService> _logger;
     private readonly IOptions<RootOptions> _options;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public GameStringTextServiceTests()
     {
         _logger = Substitute.For<ILogger<GameStringTextService>>();
         _options = Substitute.For<IOptions<RootOptions>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
@@ -32,7 +32,7 @@ public class GameStringTextServiceTests
             },
         });
 
-        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesXmlLoaderService);
+        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesStormLoaderService);
 
         // act
         GameStringText result = tooltipDescriptionService.GetGameStringText("Cooldown: <d ref=\"Abil,AnaHealingDart,Cost.Cooldown.TimeUse\"/> seconds");
@@ -54,7 +54,7 @@ public class GameStringTextServiceTests
             },
         });
 
-        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesXmlLoaderService);
+        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesStormLoaderService);
 
         // act
         GameStringText result = tooltipDescriptionService.GetGameStringText("Instantly boost an allied Hero, restoring <c val=\"#TooltipNumbers2\">200</c> Mana <c val=\"#TooltipNumbers2\">250</c>;<s val=\"StandardTooltipDetails2\">Mana: 50</s>;<s val=\"StandardTooltipDetails2\">Mana: 100</s>");
@@ -79,7 +79,7 @@ public class GameStringTextServiceTests
             },
         });
 
-        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesXmlLoaderService);
+        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesStormLoaderService);
 
         // act
         GameStringText result = tooltipDescriptionService.GetGameStringText("Instantly boost an allied Hero, restoring <c val=\"#TooltipNumbers\">200</c> Mana <c val=\"#TooltipAttackDamageNumbers\">250</c>;<s val=\"StandardTooltipDetails\">Mana: 50</s>;<s val=\"StandardTooltipProgressComplete\">Mana: 100</s>");
@@ -104,7 +104,7 @@ public class GameStringTextServiceTests
             },
         });
 
-        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesXmlLoaderService);
+        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesStormLoaderService);
 
         // act
         GameStringText result = tooltipDescriptionService.GetGameStringText("Instantly boost an allied Hero, restoring <c val=\"#TooltipNumbers\">200</c> Mana <c val=\"#TooltipAttackDamageNumbers\">250</c>;<s val=\"StandardTooltipDetails\">Mana: 50</s>;<s val=\"StandardTooltipProgressComplete\">Mana: 100</s>");
@@ -132,7 +132,7 @@ public class GameStringTextServiceTests
             },
         });
 
-        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesXmlLoaderService);
+        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesStormLoaderService);
 
         // act
         GameStringText result = tooltipDescriptionService.GetGameStringText("Instantly boost an allied Hero, restoring <c val=\"#TooltipNumbers\">200</c> Mana <c val=\"#TooltipNumbers\">250</c>;<s val=\"StandardTooltipDetails\">Mana: 50</s>;<s val=\"StandardTooltipDetails\">Mana: 100</s>");
@@ -157,7 +157,7 @@ public class GameStringTextServiceTests
             },
         });
 
-        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesXmlLoaderService);
+        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesStormLoaderService);
 
         // act
         GameStringText result = tooltipDescriptionService.GetGameStringText("Instantly boost an allied Hero, restoring <c val=\"#TooltipNumbers\">200</c> Mana <c val=\"#TooltipNumbersNoVal\">250</c>;<s val=\"StandardTooltipDetails\">Mana: 50</s>;<s val=\"StandardTooltipDetailsNoTextColor\">Mana: 100</s>");
@@ -182,7 +182,7 @@ public class GameStringTextServiceTests
             },
         });
 
-        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesXmlLoaderService);
+        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesStormLoaderService);
 
         // act
         GameStringText result = tooltipDescriptionService.GetGameStringText("Instantly boost an allied Hero, restoring <c val=\"#TooltipNumbers\">200</c> Mana <c val=\"#TooltipNumbersNoVal\">250</c>;<s val=\"StandardTooltipDetails\">Mana: 50</s>;<s val=\"StandardTooltipDetailsNoTextColor\">Mana: 100</s>");
@@ -209,13 +209,13 @@ public class GameStringTextServiceTests
             },
         });
 
-        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesXmlLoaderService);
+        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesStormLoaderService);
 
         // act
         GameStringText result = tooltipDescriptionService.GetGameStringText("Instantly boost an allied Hero, restoring <c val=\"#TooltipNumbers\">200~~0.05~~</c> Mana <c val=\"#TooltipNumbersNoVal\">250</c>;<s val=\"StandardTooltipDetails\">Mana: 50</s>;<s val=\"StandardTooltipDetailsNoTextColor\">Mana: 100</s>");
 
         // assert
-        result.ColoredTextWithScaling.Should().Be("Instantly boost an allied Hero, restoring <c val=\"bfd4fd\">200 (+5% pro Stufe)</c> Mana <c val=\"#TooltipNumbersNoVal\">250</c>;<s val=\"bfd4fd\">Mana: 50</s>;<s val=\"StandardTooltipDetailsNoTextColor\">Mana: 100</s>");
+        result.ColoredTextWithScaling.Should().Be("Instantly boost an allied Hero, restoring <c val=\"bfd4fd\">200 (+5 % pro Stufe)</c> Mana <c val=\"#TooltipNumbersNoVal\">250</c>;<s val=\"bfd4fd\">Mana: 50</s>;<s val=\"StandardTooltipDetailsNoTextColor\">Mana: 100</s>");
     }
 
     [TestMethod]
@@ -231,7 +231,7 @@ public class GameStringTextServiceTests
             },
         });
 
-        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesXmlLoaderService);
+        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesStormLoaderService);
 
         // act
         GameStringText? result = tooltipDescriptionService.GetGameStringTextFromId("No--Id");
@@ -254,7 +254,7 @@ public class GameStringTextServiceTests
             },
         });
 
-        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesXmlLoaderService);
+        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesStormLoaderService);
 
         // act
         GameStringText? result = tooltipDescriptionService.GetGameStringTextFromId("test_for_tooltip_decription_service");
@@ -282,18 +282,18 @@ public class GameStringTextServiceTests
             },
         });
 
-        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesXmlLoaderService);
+        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesStormLoaderService);
 
         // act
         GameStringText? result = tooltipDescriptionService.GetGameStringTextFromId("test_for_tooltip_decription_service");
 
         // assert
         result.Should().NotBeNull();
-        result.ColoredTextWithScaling.Should().Be("Instantly boost an allied Hero, restoring <c val=\"bfd4fd\">200 (+4,5% par niveau)</c> Mana <c val=\"#TooltipNumbersNoVal\">250</c>;<s val=\"bfd4fd\">Mana: 50</s>;<s val=\"StandardTooltipDetailsNoTextColor\">Mana: 100</s>");
+        result.ColoredTextWithScaling.Should().Be("Instantly boost an allied Hero, restoring <c val=\"bfd4fd\">200 (+4,5 % par niveau)</c> Mana <c val=\"#TooltipNumbersNoVal\">250</c>;<s val=\"bfd4fd\">Mana: 50</s>;<s val=\"StandardTooltipDetailsNoTextColor\">Mana: 100</s>");
     }
 
     [TestMethod]
-    public void GetGameStringTextFromStormGameString_ParsesStormGameString_ReturnsTooltipDescription()
+    public void GetGameStringTextFromGameString_ParsesUnparsedGameString_ReturnsTooltipDescription()
     {
         // arrange
         _options.Value.Returns(new RootOptions()
@@ -307,12 +307,12 @@ public class GameStringTextServiceTests
             },
         });
 
-        StormGameString stormGameString = _heroesXmlLoader.HeroesData.GetStormGameString("test_for_tooltip_decription_service")!;
+        string stormGameString = _heroesStormLoader.StormCatalog.GetGameString("test_for_tooltip_decription_service");
 
-        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesXmlLoaderService);
+        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesStormLoaderService);
 
         // act
-        GameStringText? result = tooltipDescriptionService.GetGameStringTextFromStormGameString(stormGameString);
+        GameStringText? result = tooltipDescriptionService.GetGameStringTextFromGameString(stormGameString);
 
         // assert
         result.Should().NotBeNull();
@@ -323,7 +323,7 @@ public class GameStringTextServiceTests
     }
 
     [TestMethod]
-    public void GetGameStringTextFromStormGameString_ParsesStormGameStringWithCurrentLocal_AppliesCurrentLocale()
+    public void GetGameStringTextFromGameString_ParsesUnparsedGameStringWithCurrentLocal_AppliesCurrentLocale()
     {
         // arrange
         _options.Value.Returns(new RootOptions()
@@ -337,16 +337,16 @@ public class GameStringTextServiceTests
             },
         });
 
-        StormGameString stormGameString = _heroesXmlLoader.HeroesData.GetStormGameString("test_for_tooltip_decription_service")!;
+        string stormGameString = _heroesStormLoader.StormCatalog.GetGameString("test_for_tooltip_decription_service");
 
-        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesXmlLoaderService);
+        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesStormLoaderService);
 
         // act
-        GameStringText? result = tooltipDescriptionService.GetGameStringTextFromStormGameString(stormGameString);
+        GameStringText? result = tooltipDescriptionService.GetGameStringTextFromGameString(stormGameString);
 
         // assert
         result.Should().NotBeNull();
-        result.ColoredTextWithScaling.Should().Be("Instantly boost an allied Hero, restoring <c val=\"bfd4fd\">200 (+4,5% par niveau)</c> Mana <c val=\"#TooltipNumbersNoVal\">250</c>;<s val=\"bfd4fd\">Mana: 50</s>;<s val=\"StandardTooltipDetailsNoTextColor\">Mana: 100</s>");
+        result.ColoredTextWithScaling.Should().Be("Instantly boost an allied Hero, restoring <c val=\"bfd4fd\">200 (+4,5 % par niveau)</c> Mana <c val=\"#TooltipNumbersNoVal\">250</c>;<s val=\"bfd4fd\">Mana: 50</s>;<s val=\"StandardTooltipDetailsNoTextColor\">Mana: 100</s>");
     }
 
     [TestMethod]
@@ -364,14 +364,14 @@ public class GameStringTextServiceTests
             },
         });
 
-        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesXmlLoaderService);
+        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesStormLoaderService);
 
         // act
         GameStringText? result = tooltipDescriptionService.GetGameStringTextFromGameString("Instantly boost an allied Hero, restoring <c val=\"#TooltipNumbers\">200~~0.045~~</c> Mana <c val=\"#TooltipNumbersNoVal\">250</c>;<s val=\"StandardTooltipDetails\">Mana: 50</s>;<s val=\"StandardTooltipDetailsNoTextColor\">Mana: 100</s>");
 
         // assert
         result.Should().NotBeNull();
-        result.ColoredTextWithScaling.Should().Be("Instantly boost an allied Hero, restoring <c val=\"bfd4fd\">200 (+4,5% par niveau)</c> Mana <c val=\"#TooltipNumbersNoVal\">250</c>;<s val=\"bfd4fd\">Mana: 50</s>;<s val=\"StandardTooltipDetailsNoTextColor\">Mana: 100</s>");
+        result.ColoredTextWithScaling.Should().Be("Instantly boost an allied Hero, restoring <c val=\"bfd4fd\">200 (+4,5 % par niveau)</c> Mana <c val=\"#TooltipNumbersNoVal\">250</c>;<s val=\"bfd4fd\">Mana: 50</s>;<s val=\"StandardTooltipDetailsNoTextColor\">Mana: 100</s>");
     }
 
     [TestMethod]
@@ -387,7 +387,7 @@ public class GameStringTextServiceTests
             },
         });
 
-        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesXmlLoaderService);
+        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesStormLoaderService);
 
         // act
         string? result = tooltipDescriptionService.GetStormGameString("No--Id");
@@ -409,7 +409,7 @@ public class GameStringTextServiceTests
             },
         });
 
-        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesXmlLoaderService);
+        GameStringTextService tooltipDescriptionService = new(_logger, _options, _heroesStormLoaderService);
 
         // act
         string? result = tooltipDescriptionService.GetStormGameString("test_for_tooltip_decription_service");

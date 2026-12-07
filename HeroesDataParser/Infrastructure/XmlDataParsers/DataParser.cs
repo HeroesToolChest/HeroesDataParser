@@ -1,12 +1,12 @@
-﻿using Serilog.Context;
+using Serilog.Context;
 
 namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public abstract class DataParser<T> : ParserBase, IDataParser<T>
     where T : ElementObject, IElementObject
 {
-    public DataParser(ILogger logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public DataParser(ILogger logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
     }
 
@@ -27,17 +27,15 @@ public abstract class DataParser<T> : ParserBase, IDataParser<T>
 
         Logger.LogTrace("Parsing id {Id}", id);
 
-        StormElement? stormElement = HeroesData.GetCompleteStormElement(DataObjectType, id);
-
-        if (stormElement is null)
+        if (!StormCatalog.TryGetElement(DataObjectType, id, out StormXmlElement? stormElement))
         {
             Logger.LogWarning("Could not find data for id {Id}", id);
             return null;
         }
 
-        if (AllowedElementTypes.Length > 0 && !AllowedElementTypes.Contains(stormElement.ElementType))
+        if (AllowedElementTypes.Length > 0 && !AllowedElementTypes.Contains(stormElement.ElementNameWithDeclaration))
         {
-            Logger.LogTrace("Element type {ElementType} for id {Id} is not allowed", stormElement.ElementType, id);
+            Logger.LogTrace("Element type {ElementType} for id {Id} is not allowed", stormElement.ElementNameWithDeclaration, id);
             return null;
         }
 
@@ -49,7 +47,7 @@ public abstract class DataParser<T> : ParserBase, IDataParser<T>
 
         T? elementObject = (T?)Activator.CreateInstance(typeof(T), id) ?? throw new InvalidOperationException($"Failed to create instance of type {typeof(T)} for id {id}");
 
-        using (LogContext.PushProperty("XmlPaths", stormElement.OriginalXElements.Select(x => x.StormPath)))
+        using (LogContext.PushProperty("XmlPaths", stormElement.StormFiles.Select(x => x.RelativePath)))
         {
             SetProperties(elementObject, stormElement);
 
@@ -64,70 +62,70 @@ public abstract class DataParser<T> : ParserBase, IDataParser<T>
     /// </summary>
     /// <param name="elementObject">The type of the element.</param>
     /// <param name="stormElement">The source of data.</param>
-    protected abstract void SetProperties(T elementObject, StormElement stormElement);
+    protected abstract void SetProperties(T elementObject, StormXmlElement stormElement);
 
-    protected void SetNameProperty(T elementObject, StormElement stormElement)
+    protected void SetNameProperty(T elementObject, StormXmlElement stormElement)
     {
         if (elementObject is not IName nameObject)
             return;
 
-        if (stormElement.DataValues.TryGetElementDataAt("name", out StormElementData? nameData))
-            nameObject.Name = GameStringTextService.GetGameStringTextFromId(nameData.Value.GetString());
+        if (stormElement.TryGetMemberValue("Name", out StormXmlValue nameValue))
+            nameObject.Name = GameStringTextService.GetGameStringTextFromId(nameValue.GetString());
     }
 
-    protected void SetHyperlinkIdProperty(T elementObject, StormElement stormElement)
+    protected void SetHyperlinkIdProperty(T elementObject, StormXmlElement stormElement)
     {
         if (elementObject is not IHyperlinkId hyperlinkIdObject)
             return;
 
-        if (stormElement.DataValues.TryGetElementDataAt("hyperlinkid", out StormElementData? hyperlinkIdData))
-            hyperlinkIdObject.HyperlinkId = hyperlinkIdData.Value.GetString();
+        if (stormElement.TryGetMemberValue("HyperlinkId", out StormXmlValue hyperlinkIdValue))
+            hyperlinkIdObject.HyperlinkId = hyperlinkIdValue.GetString();
     }
 
-    protected void SetRarityProperty(T elementObject, StormElement stormElement)
+    protected void SetRarityProperty(T elementObject, StormXmlElement stormElement)
     {
         if (elementObject is not IRarity rarityObject)
             return;
 
-        if (stormElement.DataValues.TryGetElementDataAt("rarity", out StormElementData? rarityData) && Enum.TryParse(rarityData.Value.GetString(), out Rarity rarity))
+        if (stormElement.TryGetMemberValue("Rarity", out StormXmlValue rarityValue) && Enum.TryParse(rarityValue.GetString(), out Rarity rarity))
             rarityObject.Rarity = rarity;
     }
 
-    protected void SetEventNameProperty(T elementObject, StormElement stormElement)
+    protected void SetEventNameProperty(T elementObject, StormXmlElement stormElement)
     {
         if (elementObject is not IEventName eventNameObject)
             return;
 
-        if (stormElement.DataValues.TryGetElementDataAt("eventname", out StormElementData? eventNameData))
-            eventNameObject.Event = eventNameData.Value.GetString();
+        if (stormElement.TryGetMemberValue("EventName", out StormXmlValue eventNameValue))
+            eventNameObject.Event = eventNameValue.GetString();
     }
 
-    protected void SetDescriptionProperty(T elementObject, StormElement stormElement)
+    protected void SetDescriptionProperty(T elementObject, StormXmlElement stormElement)
     {
         if (elementObject is not IDescription descriptionObject)
             return;
 
-        if (stormElement.DataValues.TryGetElementDataAt("description", out StormElementData? descriptionData))
-            descriptionObject.Description = GameStringTextService.GetGameStringTextFromId(descriptionData.Value.GetString());
+        if (stormElement.TryGetMemberValue("Description", out StormXmlValue descriptionValue))
+            descriptionObject.Description = GameStringTextService.GetGameStringTextFromId(descriptionValue.GetString());
     }
 
-    protected void SetInfoTextProperty(T elementObject, StormElement stormElement)
+    protected void SetInfoTextProperty(T elementObject, StormXmlElement stormElement)
     {
         if (elementObject is not IInfoText infoTextObject)
             return;
 
-        if (stormElement.DataValues.TryGetElementDataAt("infotext", out StormElementData? infoTextData))
-            infoTextObject.InfoText = GameStringTextService.GetGameStringTextFromId(infoTextData.Value.GetString());
+        if (stormElement.TryGetMemberValue("InfoText", out StormXmlValue infoTextValue))
+            infoTextObject.InfoText = GameStringTextService.GetGameStringTextFromId(infoTextValue.GetString());
     }
 
-    protected void SetImageProperty(T elementObject, StormElement stormElement)
+    protected void SetImageProperty(T elementObject, StormXmlElement stormElement)
     {
         if (elementObject is not IImage imageObject)
             return;
 
-        if (stormElement.DataValues.TryGetElementDataAt("tiletexture", out StormElementData? tileTextureData))
+        if (stormElement.TryGetMemberValue("TileTexture", out StormXmlValue tileTextureValue))
         {
-            ImageFileNamePath? imageFilePath = GetImageFilePath(tileTextureData);
+            ImageFileNamePath? imageFilePath = GetImageFilePath(tileTextureValue);
             if (imageFilePath is not null)
             {
                 imageObject.Image = imageFilePath.Image;
@@ -137,7 +135,7 @@ public abstract class DataParser<T> : ParserBase, IDataParser<T>
             else
             {
                 if (Logger.IsEnabled(LogLevel.Warning))
-                    Logger.LogWarning("Could not get storm asset file from {TileTexturePath}", tileTextureData.Value.GetString());
+                    Logger.LogWarning("Could not get storm asset file from {TileTexturePath}", tileTextureValue.GetString());
             }
         }
     }

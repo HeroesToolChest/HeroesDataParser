@@ -1876,4 +1876,8 @@
     <HeroPlaystyleFlags index="WaveClearer" value="1" />
     <TauntDuration index="Dance" value="10" />
   </CUnit>
+  <CUnit id="SamuroMirrorImage" parent="StormHeroMounted">
+    <LifeStart value="1100" />
+    <LifeMax value="1100" />
+  </CUnit>
 </Unit> 

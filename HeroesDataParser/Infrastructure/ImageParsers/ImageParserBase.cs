@@ -1,4 +1,4 @@
-﻿using SixLabors.ImageSharp;
+using SixLabors.ImageSharp;
 
 namespace HeroesDataParser.Infrastructure.ImageParsers;
 
@@ -6,14 +6,14 @@ public abstract class ImageParserBase<TElement> : IImageParser<TElement>
     where TElement : IElementObject
 {
     private readonly ILogger _logger;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
 
     private readonly HashSet<ImageWriterFile> _imageWriterFiles = [];
 
-    public ImageParserBase(ILogger logger, IHeroesXmlLoaderService heroesXmlLoaderService)
+    public ImageParserBase(ILogger logger, IHeroesStormLoaderService heroesStormLoaderService)
     {
         _logger = logger;
-        _heroesXmlLoaderService = heroesXmlLoaderService;
+        _heroesStormLoaderService = heroesStormLoaderService;
     }
 
     public abstract ExtractImageOptions ExtractImageOption { get; }
@@ -22,7 +22,7 @@ public abstract class ImageParserBase<TElement> : IImageParser<TElement>
 
     protected ILogger Logger => _logger;
 
-    protected IHeroesXmlLoaderService HeroesXmlLoaderService => _heroesXmlLoaderService;
+    protected IHeroesStormLoaderService HeroesStormLoaderService => _heroesStormLoaderService;
 
     public HashSet<ImageWriterFile> GetImages(SortedDictionary<string, TElement> elementsById)
     {
@@ -97,7 +97,7 @@ public abstract class ImageParserBase<TElement> : IImageParser<TElement>
 
     private protected void VerifyFileExists(ImagePath imagePath)
     {
-        if (!HeroesXmlLoaderService.HeroesXmlLoader.FileExists(imagePath.FilePath, imagePath.MpqEntryPath))
+        if (!HeroesStormLoaderService.HeroesLoader.FileExists(imagePath.FilePath, imagePath.MpqEntryPath))
         {
             Logger.LogWarning("Unable to to create file because {@ImagePath} does not exist", imagePath);
             throw new FileNotFoundException("Image file not found.", imagePath.FilePath);
@@ -156,7 +156,7 @@ public abstract class ImageParserBase<TElement> : IImageParser<TElement>
 
         string filePath = Path.Combine(directoryPath, imageName);
 
-        using Stream stream = _heroesXmlLoaderService.HeroesXmlLoader.GetFile(imagePath.FilePath, imagePath.MpqEntryPath);
+        using Stream stream = _heroesStormLoaderService.HeroesLoader.GetFile(imagePath.FilePath, imagePath.MpqEntryPath);
 
         _logger.LogTrace("Writing image file {@ImagePath} to {OutputFilePath}", imagePath, filePath);
 

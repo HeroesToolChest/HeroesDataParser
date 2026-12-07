@@ -1,0 +1,90 @@
+namespace HeroesDataParser.Infrastructure;
+
+public class CASCStorageService : ICASCStorageService
+{
+    private const string TACTLibLogFileName = "tactlib.log";
+
+    private readonly ILogger<CASCStorageService> _logger;
+    private readonly IAnsiConsole _console;
+    private readonly IHttpClientFactory _httpClientFactory;
+
+    public CASCStorageService(ILogger<CASCStorageService> logger, IAnsiConsole console, IHttpClientFactory httpClientFactory)
+    {
+        _logger = logger;
+        _console = console;
+        _httpClientFactory = httpClientFactory;
+    }
+
+    public CASCStorageConfig GetCASCConfig(StorageLoadOptions storageLoadOptions)
+    {
+        CASCStorageConfig cascConfig = storageLoadOptions.Type switch
+        {
+            StorageType.Game => HeroesLoader.GetCASCConfig(storageLoadOptions.Path!),
+            StorageType.Online => HeroesLoader.GetOnlineCASCConfig(storageLoadOptions.Ptr),
+            _ => throw new InvalidOperationException($"Storage type {storageLoadOptions.Type} is not a CASC storage."),
+        };
+
+        cascConfig.LogFilePath = Path.Combine(SerilogLogging.LogDirectoryPath, TACTLibLogFileName);
+        cascConfig.CacheDirectory = AppPaths.GetDirectory(Constants.CDNCacheDirectory);
+
+        return cascConfig;
+    }
+
+    public async Task<HeroesDataVersion?> GetVersion(CASCStorageConfig cascConfig, CancellationToken cancellationToken = default)
+    {
+        string? versionName = await HeroesLoader.GetCASCVersionAsync(cascConfig, _httpClientFactory.CreateClient(Constants.HttpClientBlizzard), cancellationToken);
+
+        return cascConfig.GetHeroesDataVersion(versionName);
+    }
+
+    public async Task<CASCStorage> Open(CASCStorageConfig cascConfig, CancellationToken cancellationToken = default)
+    {
+        CASCStorage? cascStorage = null;
+
+        await _console.Progress()
+            .Columns(
+            [
+                new TaskDescriptionColumn(),
+                new ProgressBarColumn(),
+                new PercentageColumn(),
+            ])
+            .StartAsync(async ctx =>
+            {
+                Dictionary<ProgressStage, ProgressTask> progressTasksByStage = [];
+
+                if (!cascConfig.IsOnline)
+                    progressTasksByStage[ProgressStage.LocalIndexes] = ctx.AddTask("Loading Local Indexes");
+                else
+                    progressTasksByStage[ProgressStage.CDNIndexes] = ctx.AddTask("Loading CDN Indexes");
+
+                progressTasksByStage[ProgressStage.Encoding] = ctx.AddTask("Loading Encoding");
+                progressTasksByStage[ProgressStage.Root] = ctx.AddTask("Loading Root");
+                progressTasksByStage[ProgressStage.ListFile] = ctx.AddTask("Loading ListFile");
+
+                foreach (ProgressTask progressTask in progressTasksByStage.Values.Skip(1))
+                    progressTask.IsIndeterminate = true;
+
+                Progress<ProgressInfo> progress = new(p =>
+                {
+                    if (!progressTasksByStage.TryGetValue(p.Stage, out ProgressTask? progressTask))
+                        return;
+
+                    progressTask.IsIndeterminate = false;
+                    progressTask.Value = p.Percentage;
+                });
+
+                cascStorage = await HeroesLoader.OpenCASCStorageAsync(cascConfig, _httpClientFactory.CreateClient(Constants.HttpClientBlizzard), progress, cancellationToken);
+
+                // the last report of a stage may not be at 100%, so complete them all
+                foreach (ProgressTask progressTask in progressTasksByStage.Values)
+                {
+                    progressTask.IsIndeterminate = false;
+                    progressTask.Value = progressTask.MaxValue;
+                }
+            });
+
+        _logger.LogInformation("Opened CASC storage {Product} version {Version} with {FileCount} files", cascStorage!.Product, cascStorage.VersionName, cascStorage.FileCount);
+
+        return cascStorage;
+    }
+}

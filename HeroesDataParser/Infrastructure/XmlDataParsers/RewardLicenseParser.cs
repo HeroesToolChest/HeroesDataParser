@@ -1,9 +1,9 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public class RewardLicenseParser : DataParser<RewardLicense>
 {
-    public RewardLicenseParser(ILogger<RewardLicenseParser> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public RewardLicenseParser(ILogger<RewardLicenseParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
     }
 
@@ -23,9 +23,9 @@ public class RewardLicenseParser : DataParser<RewardLicense>
         return rewardLicense;
     }
 
-    protected override void SetProperties(RewardLicense elementObject, StormElement stormElement)
+    protected override void SetProperties(RewardLicense elementObject, StormXmlElement stormElement)
     {
-        if (stormElement.DataValues.TryGetElementDataAt("License", out StormElementData? licenseIdData) && long.TryParse(licenseIdData.Value.GetString(), out long licenseId))
+        if (stormElement.TryGetMemberValue("License", out StormXmlValue licenseIdValue) && long.TryParse(licenseIdValue.GetString(), out long licenseId))
             elementObject.LicenseId = licenseId;
     }
 }

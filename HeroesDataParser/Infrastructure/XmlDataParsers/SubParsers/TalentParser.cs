@@ -1,34 +1,34 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers.SubParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers.SubParsers;
 
 public class TalentParser : AbilityTalentParserBase, ITalentParser
 {
     private readonly IAbilityParser _abilityParser;
 
-    public TalentParser(ILogger<TalentParser> logger, IOptions<RootOptions> options, IAbilityParser abilityParser, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public TalentParser(ILogger<TalentParser> logger, IOptions<RootOptions> options, IAbilityParser abilityParser, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
         _abilityParser = abilityParser;
     }
 
     // <TalentTreeArray Talent="SamuroWayOfIllusion" Tier="1" Column="1" />
-    public Talent? GetTalent(Hero hero, StormElementData talentTreeData)
+    public Talent? GetTalent(Hero hero, StormXmlMember talentTreeMember)
     {
         string? talentValue = null;
         string? tierValue = null;
         string? columnValue = null;
 
-        if (talentTreeData.TryGetElementDataAt("Talent", out StormElementData? talentData))
-            talentValue = talentData.Value.GetString();
+        if (talentTreeMember.TryGetMemberValue("Talent", out StormXmlValue talentData))
+            talentValue = talentData.GetString();
         if (string.IsNullOrEmpty(talentValue))
             return null;
 
-        if (talentTreeData.TryGetElementDataAt("Tier", out StormElementData? tierData))
-            tierValue = tierData.Value.GetString();
+        if (talentTreeMember.TryGetMemberValue("Tier", out StormXmlValue tierData))
+            tierValue = tierData.GetString();
         if (string.IsNullOrEmpty(tierValue))
             return null;
 
-        if (talentTreeData.TryGetElementDataAt("Column", out StormElementData? columnData))
-            columnValue = columnData.Value.GetString();
+        if (talentTreeMember.TryGetMemberValue("Column", out StormXmlValue columnData))
+            columnValue = columnData.GetString();
         if (string.IsNullOrEmpty(columnValue))
             return null;
 
@@ -42,16 +42,11 @@ public class TalentParser : AbilityTalentParserBase, ITalentParser
         SetTalentTier(talent, tierValue);
         SetTalentData(hero, talent);
 
-        if (talentTreeData.TryGetElementDataAt("PrerequisiteTalentArray", out StormElementData? prerequisiteTalentArrayDataArray))
+        foreach ((_, StormXmlMember prerequisiteTalentArrayData) in talentTreeMember.GetArrayItems("PrerequisiteTalentArray"))
         {
-            foreach (string index in prerequisiteTalentArrayDataArray.GetElementDataIndexes())
-            {
-                StormElementData prerequisiteTalentArrayData = prerequisiteTalentArrayDataArray.GetElementDataAt(index);
-
-                string value = prerequisiteTalentArrayData.Value.GetString();
-                if (!string.IsNullOrEmpty(value) && HeroesData.StormElementExists("Talent", value))
-                    talent.PrerequisiteTalentIds.Add(value);
-            }
+            string value = prerequisiteTalentArrayData.Value.GetString();
+            if (!string.IsNullOrEmpty(value) && StormCatalog.ElementExists("Talent", value))
+                talent.PrerequisiteTalentIds.Add(value);
         }
 
         if (talent.IsValid is false)
@@ -64,12 +59,11 @@ public class TalentParser : AbilityTalentParserBase, ITalentParser
     {
         List<Ability> behaviorAbilities = [];
 
-        StormElement? talentElement = HeroesData.GetCompleteStormElement("Talent", talent.TalentElementId);
-        if (talentElement is null)
+        if (!StormCatalog.TryGetElement("Talent", talent.TalentElementId, out StormXmlElement? talentElement))
             return behaviorAbilities;
 
         // find any behavior abilities (activable abilities granted from talents)
-        AddBehaviorAbilities(talent, talentElement.DataValues, behaviorAbilities);
+        AddBehaviorAbilities(talent, talentElement, behaviorAbilities);
 
         return behaviorAbilities;
     }
@@ -94,14 +88,11 @@ public class TalentParser : AbilityTalentParserBase, ITalentParser
             talent.Tier = TalentTier.Unknown;
     }
 
-    private static void SetAbilityUpgradeFlag(Talent talent, StormElementData abilityModificationData)
+    private static void SetAbilityUpgradeFlag(Talent talent, StormXmlArray abilityModificationData)
     {
-        IEnumerable<string> abilityModificationIndexes = abilityModificationData.GetElementDataIndexes();
-
-        foreach (string abilityModificationIndex in abilityModificationIndexes)
+        foreach ((_, StormXmlMember abilityModificationArray) in abilityModificationData.GetItems())
         {
-            StormElementData abilityModificationArray = abilityModificationData.GetElementDataAt(abilityModificationIndex);
-            if (abilityModificationArray.ContainsIndex("Modifications"))
+            if (abilityModificationArray.ContainsMember("Modifications"))
             {
                 talent.UpgradesAbilityType = true;
                 break;
@@ -111,42 +102,41 @@ public class TalentParser : AbilityTalentParserBase, ITalentParser
 
     private void SetTalentData(Hero hero, Talent talent)
     {
-        StormElement? talentElement = HeroesData.GetCompleteStormElement("Talent", talent.TalentElementId);
-        if (talentElement is null)
+        if (!StormCatalog.TryGetElement("Talent", talent.TalentElementId, out StormXmlElement? talentElement))
             return;
 
-        StormElementData talentDataValues = talentElement.DataValues;
+        StormXmlMember talentDataValues = talentElement.Members;
 
         bool isTraitElement = false;
 
-        if (talentDataValues.TryGetElementDataAt("Trait", out StormElementData? traitData) && traitData.Value.GetString() == "1")
+        if (talentDataValues.TryGetMemberValue("Trait", out StormXmlValue traitData) && traitData.GetString() == "1")
         {
             isTraitElement = true;
             talent.UpgradesAbilityType = true;
         }
 
-        if (talentDataValues.TryGetElementDataAt("QuestData", out StormElementData? questData) &&
-            questData.TryGetElementDataAt("StackBehavior", out StormElementData? stackBehaviorData) &&
-            !string.IsNullOrEmpty(stackBehaviorData.Value.GetString()))
+        if (talentDataValues.TryGetMember("QuestData", out StormXmlArray? questData) &&
+            questData.TryGetMemberValue("StackBehavior", out StormXmlValue stackBehaviorData) &&
+            !string.IsNullOrEmpty(stackBehaviorData.GetString()))
         {
             talent.IsQuest = true;
         }
 
         // set the IsActive, we do not know if it's an active abilityType yet
-        if (talentDataValues.TryGetElementDataAt("Active", out StormElementData? activeData) && activeData.Value.GetString() == "1")
+        if (talentDataValues.TryGetMemberValue("Active", out StormXmlValue activeData) && activeData.GetString() == "1")
             talent.IsActive = true;
 
-        if (talentDataValues.TryGetElementDataAt("Abil", out StormElementData? abilityData))
+        if (talentDataValues.TryGetMemberValue("Abil", out StormXmlValue abilityData))
             SetAbilElementData(hero, talent, abilityData);
         else
             talent.HasHotkey = false;
 
         // if NOT IsActive and UpgradesAbilityId then check for AbilityModificationArray
-        if (!talent.IsActive && !talent.UpgradesAbilityType && talentDataValues.TryGetElementDataAt("AbilityModificationArray", out StormElementData? abilityModificationData))
+        if (!talent.IsActive && !talent.UpgradesAbilityType && talentDataValues.TryGetMember("AbilityModificationArray", out StormXmlArray? abilityModificationData))
             SetAbilityUpgradeFlag(talent, abilityModificationData);
 
         // only set if IsActive is false
-        if (!talent.IsActive && talentDataValues.TryGetElementDataAt("RankArray", out StormElementData? rankArrayData))
+        if (!talent.IsActive && talentDataValues.TryGetMember("RankArray", out StormXmlArray? rankArrayData))
             SetHeroicAbilityTypeFromRankArray(talent, rankArrayData);
 
         // the trait check should come after the ability data is set
@@ -159,9 +149,9 @@ public class TalentParser : AbilityTalentParserBase, ITalentParser
         }
 
         // button data should come after ability data
-        if (talentDataValues.TryGetElementDataAt("Face", out StormElementData? faceData))
+        if (talentDataValues.TryGetMemberValue("Face", out StormXmlValue faceData))
         {
-            talent.ButtonElementId = faceData.Value.GetString();
+            talent.ButtonElementId = faceData.GetString();
 
             SetButtonData(talent);
         }
@@ -193,11 +183,11 @@ public class TalentParser : AbilityTalentParserBase, ITalentParser
             talent.HasHotkey = false;
     }
 
-    private void SetAbilElementData(Hero hero, Talent talent, StormElementData abilityData)
+    private void SetAbilElementData(Hero hero, Talent talent, StormXmlValue abilityData)
     {
-        talent.AbilityElementId = abilityData.Value.GetString();
+        talent.AbilityElementId = abilityData.GetString();
 
-        if (!HeroesData.StormElementExists("Abil", talent.AbilityElementId))
+        if (!StormCatalog.ElementExists("Abil", talent.AbilityElementId))
             return;
 
         // find the (first) matching ability we have for the hero
@@ -228,8 +218,7 @@ public class TalentParser : AbilityTalentParserBase, ITalentParser
 
     private void SetAbilityData(string abilityId, AbilityTalentBase abilityTalent)
     {
-        StormElement? abilityElement = HeroesData.GetCompleteStormElement("Abil", abilityId);
-        if (abilityElement is null)
+        if (!StormCatalog.TryGetElement("Abil", abilityId, out StormXmlElement? abilityElement))
             return;
 
         SetAbilityData(abilityElement, abilityTalent, abilCmdIndex: null);
@@ -238,35 +227,30 @@ public class TalentParser : AbilityTalentParserBase, ITalentParser
         abilityTalent.Charges = null;
     }
 
-    private void AddBehaviorAbilities(Talent talent, StormElementData talentDataValues, List<Ability> behaviorAbilities)
+    private void AddBehaviorAbilities(Talent talent, StormXmlElement talentElement, List<Ability> behaviorAbilities)
     {
-        if (talentDataValues.TryGetElementDataAt("RankArray", out StormElementData? rankArrayData) &&
-            rankArrayData.TryGetElementDataAt("0", out StormElementData? rankArray0Data) &&
-            rankArray0Data.TryGetElementDataAt("BehaviorArray", out StormElementData? behaviorArrayData))
+        // <RankArray><BehaviorArray value="..." /></RankArray>, the first rank
+        if (talentElement.TryGetMember("RankArray", out StormXmlArray? rankArrayData) &&
+            rankArrayData.TryGetByIndex(0, out StormXmlMember? rankArray0Data))
         {
-            IEnumerable<string> behaviorArrayIndexes = behaviorArrayData.GetElementDataIndexes();
-
-            foreach (string behaviorArrayIndex in behaviorArrayIndexes)
+            foreach ((_, StormXmlMember behaviorItem) in rankArray0Data.GetArrayItems("BehaviorArray"))
             {
-                string behaviorArrayValue = behaviorArrayData.GetElementDataAt(behaviorArrayIndex).Value.GetString();
+                string behaviorArrayValue = behaviorItem.Value.GetString();
 
-                StormElement? behaviorElement = HeroesData.GetCompleteStormElement("Behavior", behaviorArrayValue);
-                if (behaviorElement is null || !behaviorElement.ElementType.Equals("CBehaviorAbility", StringComparison.OrdinalIgnoreCase))
+                if (!StormCatalog.TryGetElement("Behavior", behaviorArrayValue, out StormXmlElement? behaviorElement) || !behaviorElement.IsElement("CBehaviorAbility"))
                     continue;
 
-                if (behaviorElement.DataValues.TryGetElementDataAt("buttons", out StormElementData? buttonsData))
+                if (behaviorElement.TryGetMember("Buttons", out StormXmlArray? buttonsData))
                     AddBehaviorAbilitiesFromButtons(talent, buttonsData, behaviorAbilities);
             }
         }
     }
 
-    private void AddBehaviorAbilitiesFromButtons(Talent talent, StormElementData buttonsData, List<Ability> behaviorAbilities)
+    private void AddBehaviorAbilitiesFromButtons(Talent talent, StormXmlArray buttonsData, List<Ability> behaviorAbilities)
     {
-        IEnumerable<string> buttonIndexes = buttonsData.GetElementDataIndexes();
-
-        foreach (string buttonIndex in buttonIndexes)
+        foreach ((_, StormXmlMember buttonItem) in buttonsData.GetItems())
         {
-            Ability? ability = _abilityParser.GetBehaviorAbility(buttonsData.GetElementDataAt(buttonIndex));
+            Ability? ability = _abilityParser.GetBehaviorAbility(buttonItem);
 
             if (ability is null)
                 continue;
@@ -280,25 +264,18 @@ public class TalentParser : AbilityTalentParserBase, ITalentParser
         }
     }
 
-    private void SetHeroicAbilityTypeFromRankArray(Talent talent, StormElementData rankArrayData)
+    private void SetHeroicAbilityTypeFromRankArray(Talent talent, StormXmlArray rankArrayData)
     {
-        IEnumerable<string> rankArrayIndexes = rankArrayData.GetElementDataIndexes();
-
-        foreach (string rankArrayIndex in rankArrayIndexes)
+        foreach ((_, StormXmlMember rankArray) in rankArrayData.GetItems())
         {
-            StormElementData rankArray = rankArrayData.GetElementDataAt(rankArrayIndex);
-            if (rankArray.TryGetElementDataAt("BehaviorArray", out StormElementData? behaviorArrayData))
+            foreach ((_, StormXmlMember behaviorItem) in rankArray.GetArrayItems("BehaviorArray"))
             {
-                IEnumerable<string> behaviorArrayIndexes = behaviorArrayData.GetElementDataIndexes();
-                foreach (string behaviorArrayIndex in behaviorArrayIndexes)
-                {
-                    string value = behaviorArrayData.GetElementDataAt(behaviorArrayIndex).Value.GetString();
+                string value = behaviorItem.Value.GetString();
 
-                    if ((value == "Ultimate1Unlocked" || value == "Ultimate2Unlocked" || value == "Ultimate3Unlocked") && HeroesData.StormElementExists("Behavior", value))
-                    {
-                        talent.AbilityType = AbilityType.Heroic;
-                        break;
-                    }
+                if ((value == "Ultimate1Unlocked" || value == "Ultimate2Unlocked" || value == "Ultimate3Unlocked") && StormCatalog.ElementExists("Behavior", value))
+                {
+                    talent.AbilityType = AbilityType.Heroic;
+                    break;
                 }
             }
         }

@@ -1,27 +1,27 @@
-﻿namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
+namespace HeroesDataParser.Infrastructure.ImageParsers.Tests;
 
 [TestClass]
 public class SprayImageParserTests : ImageWriterBase
 {
     private readonly ILogger<SprayImageParser> _logger;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public SprayImageParserTests()
     {
         _logger = Substitute.For<ILogger<SprayImageParser>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
     public void GetImages_HasImages_GetImagePaths()
     {
         // arrange
-        SprayImageParser sprayImageParser = new(_logger, _heroesXmlLoaderService);
+        SprayImageParser sprayImageParser = new(_logger, _heroesStormLoaderService);
 
         SortedDictionary<string, Spray> elementsById = [];
         Spray spray = new("id1")
@@ -70,7 +70,7 @@ public class SprayImageParserTests : ImageWriterBase
 
         elementsById.Add("spray1", spray);
 
-        SprayImageParser sprayImageParser = new(_logger, _heroesXmlLoaderService);
+        SprayImageParser sprayImageParser = new(_logger, _heroesStormLoaderService);
         HashSet<ImageWriterFile> imageWriterFiles = sprayImageParser.GetImages(elementsById);
 
         // act
@@ -122,7 +122,7 @@ public class SprayImageParserTests : ImageWriterBase
         elementsById.Add("spray1", sprayAPNG);
         elementsById.Add("spray2", sprayGIF);
 
-        SprayImageParser sprayImageParser = new(_logger, _heroesXmlLoaderService);
+        SprayImageParser sprayImageParser = new(_logger, _heroesStormLoaderService);
         HashSet<ImageWriterFile> imageWriterFiles = sprayImageParser.GetImages(elementsById);
 
         // act

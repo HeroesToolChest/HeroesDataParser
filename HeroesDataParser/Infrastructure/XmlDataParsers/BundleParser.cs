@@ -1,67 +1,64 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public class BundleParser : StoreItemParserBase<Bundle>
 {
-    public BundleParser(ILogger<BundleParser> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public BundleParser(ILogger<BundleParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
     }
 
     public override string DataObjectType => "Bundle";
 
-    protected override void SetAdditionalProperties(Bundle collectionObject, StormElement stormElement)
+    protected override void SetAdditionalProperties(Bundle collectionObject, StormXmlElement stormElement)
     {
-        if (stormElement.DataValues.TryGetElementDataAt("flags", out StormElementData? flagsData))
+        if (stormElement.TryGetMember("Flags", out StormXmlArray? flagsData))
         {
-            if (flagsData.TryGetElementDataAt("ShowDynamicProductContent", out StormElementData? dynamicProductContent))
+            if (flagsData.TryGetIndexValue("ShowDynamicProductContent", out StormXmlValue dynamicProductContent))
             {
-                if (dynamicProductContent.Value.GetInt32() == 1)
+                if (dynamicProductContent.GetInt32() == 1)
                     collectionObject.IsDynamicContent = true;
             }
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("heroarray", out StormElementData? heroArrayData))
+        if (stormElement.TryGetMember("HeroArray", out StormXmlArray? heroArrayData))
         {
-            collectionObject.HeroIds.UnionWith(heroArrayData.GetElementData().Select(x => x.Value.Value.GetString()).ToHashSet());
+            collectionObject.HeroIds.UnionWith(heroArrayData.GetItemValues().Select(x => x.GetString()).ToHashSet());
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("mountarray", out StormElementData? mountArrayData))
+        if (stormElement.TryGetMember("MountArray", out StormXmlArray? mountArrayData))
         {
-            collectionObject.MountIds.UnionWith(mountArrayData.GetElementData().Select(x => x.Value.Value.GetString()).ToHashSet());
+            collectionObject.MountIds.UnionWith(mountArrayData.GetItemValues().Select(x => x.GetString()).ToHashSet());
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("skinarray", out StormElementData? skinArrayData))
+        foreach ((_, StormXmlMember skinArrayElement) in stormElement.GetArrayItems("SkinArray"))
         {
-            foreach (var skinArrayElement in skinArrayData.GetElementData())
+            if (skinArrayElement.TryGetMemberValue("Hero", out StormXmlValue heroValue) && skinArrayElement.TryGetMemberValue("Skin", out StormXmlValue skinValue))
             {
-                if (skinArrayElement.Value.TryGetElementDataAt("hero", out StormElementData? heroData) && skinArrayElement.Value.TryGetElementDataAt("skin", out StormElementData? skinData))
-                {
-                    if (collectionObject.HeroSkinIdsByHeroId.TryGetValue(heroData.Value.GetString(), out ISet<string>? currentSkinIds))
-                        currentSkinIds.Add(skinData.Value.GetString());
-                    else
-                        collectionObject.HeroSkinIdsByHeroId[heroData.Value.GetString()] = new HashSet<string>(StringComparer.Ordinal) { skinData.Value.GetString() };
-                }
+                if (collectionObject.HeroSkinIdsByHeroId.TryGetValue(heroValue.GetString(), out ISet<string>? currentSkinIds))
+                    currentSkinIds.Add(skinValue.GetString());
+                else
+                    collectionObject.HeroSkinIdsByHeroId[heroValue.GetString()] = new HashSet<string>(StringComparer.Ordinal) { skinValue.GetString() };
             }
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("boostbonus", out StormElementData? boostData))
+        if (stormElement.TryGetMemberValue("BoostBonus", out StormXmlValue boostValue))
         {
-            collectionObject.BoostBonusId = boostData.Value.GetString();
+            collectionObject.BoostBonusId = boostValue.GetString();
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("goldbonus", out StormElementData? goldData))
+        if (stormElement.TryGetMemberValue("GoldBonus", out StormXmlValue goldValue))
         {
-            collectionObject.GoldBonus = goldData.Value.GetInt32();
+            collectionObject.GoldBonus = goldValue.GetInt32();
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("gemsbonus", out StormElementData? gemsData))
+        if (stormElement.TryGetMemberValue("GemsBonus", out StormXmlValue gemsValue))
         {
-            collectionObject.GemsBonus = gemsData.Value.GetInt32();
+            collectionObject.GemsBonus = gemsValue.GetInt32();
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("lootchestbonus", out StormElementData? lootChestData))
+        if (stormElement.TryGetMemberValue("LootChestBonus", out StormXmlValue lootChestValue))
         {
-            collectionObject.LootChestBonus = lootChestData.Value.GetString();
+            collectionObject.LootChestBonus = lootChestValue.GetString();
         }
     }
 }

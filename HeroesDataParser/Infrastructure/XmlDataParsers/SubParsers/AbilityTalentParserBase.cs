@@ -1,4 +1,4 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers.SubParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers.SubParsers;
 
 public class AbilityTalentParserBase : ParserBase
 {
@@ -32,75 +32,57 @@ public class AbilityTalentParserBase : ParserBase
     /// </summary>
     public const string HdpParentTalentLinkName = "hdp-ParentTalentLinkArray";
 
-    public AbilityTalentParserBase(ILogger<AbilityTalentParserBase> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public AbilityTalentParserBase(ILogger<AbilityTalentParserBase> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
     }
 
-    protected static void SetCustomParentElements(AbilityTalentBase abilityTalent, StormElementData elementData)
+    protected static void SetCustomParentElements(AbilityTalentBase abilityTalent, StormXmlMember elementData)
     {
-        if (elementData.TryGetElementDataAt(HdpParentAbilName, out StormElementData? hdpParentAbilNameData))
+        foreach ((_, StormXmlMember item) in elementData.GetArrayItems(HdpParentAbilName))
         {
-            IEnumerable<string> indexes = hdpParentAbilNameData.GetElementDataIndexes();
-            foreach (string item in indexes)
-            {
-                string value = hdpParentAbilNameData.GetElementDataAt(item).Value.GetString();
-                if (!string.IsNullOrEmpty(value))
-                    abilityTalent.ParentAbilityElementIds.Add(value);
-            }
+            string value = item.Value.GetString();
+            if (!string.IsNullOrEmpty(value))
+                abilityTalent.ParentAbilityElementIds.Add(value);
         }
 
-        if (elementData.TryGetElementDataAt(HdpParentTalentName, out StormElementData? hdpParentTalentNameData))
+        foreach ((_, StormXmlMember item) in elementData.GetArrayItems(HdpParentTalentName))
         {
-            IEnumerable<string> indexes = hdpParentTalentNameData.GetElementDataIndexes();
-            foreach (string item in indexes)
-            {
-                string value = hdpParentTalentNameData.GetElementDataAt(item).Value.GetString();
-                if (!string.IsNullOrEmpty(value))
-                    abilityTalent.ParentTalentElementIds.Add(value);
-            }
+            string value = item.Value.GetString();
+            if (!string.IsNullOrEmpty(value))
+                abilityTalent.ParentTalentElementIds.Add(value);
         }
 
-        if (elementData.TryGetElementDataAt(HdpParentAbilLinkName, out StormElementData? hdpParentAbilLinkNameIndexData))
+        foreach ((_, StormXmlMember item) in elementData.GetArrayItems(HdpParentAbilLinkName))
         {
-            IEnumerable<string> indexes = hdpParentAbilLinkNameIndexData.GetElementDataIndexes();
-            foreach (string item in indexes)
-            {
-                SetHdpParentAbilLink(abilityTalent, hdpParentAbilLinkNameIndexData.GetElementDataAt(item));
-            }
+            SetHdpParentAbilLink(abilityTalent, item);
         }
 
-        if (elementData.TryGetElementDataAt(HdpParentTalentLinkName, out StormElementData? hdpParentTalentLinkNameIndexData))
+        foreach ((_, StormXmlMember item) in elementData.GetArrayItems(HdpParentTalentLinkName))
         {
-            IEnumerable<string> indexes = hdpParentTalentLinkNameIndexData.GetElementDataIndexes();
-            foreach (string item in indexes)
-            {
-                SetHdpParentTalentLink(abilityTalent, hdpParentTalentLinkNameIndexData.GetElementDataAt(item));
-            }
+            SetHdpParentTalentLink(abilityTalent, item);
         }
     }
 
     protected void SetButtonData(AbilityTalentBase abilityTalent)
     {
-        StormElement? buttonElement = HeroesData.GetCompleteStormElement("Button", abilityTalent.ButtonElementId);
-
-        if (buttonElement is null)
+        if (!StormCatalog.TryGetElement("Button", abilityTalent.ButtonElementId, out StormXmlElement? buttonElement))
             return;
 
-        StormElementData buttonDataValues = buttonElement.DataValues;
+        StormXmlMember buttonDataValues = buttonElement.Members;
 
-        if (buttonDataValues.TryGetElementDataAt("Name", out StormElementData? nameData))
-            abilityTalent.Name = GameStringTextService.GetGameStringTextFromId(nameData.Value.GetString());
+        if (buttonDataValues.TryGetMemberValue("Name", out StormXmlValue nameValue))
+            abilityTalent.Name = GameStringTextService.GetGameStringTextFromId(nameValue.GetString());
 
-        if (buttonDataValues.TryGetElementDataAt("SimpleDisplayText", out StormElementData? simpleDisplayTextData))
-            abilityTalent.ShortText = GameStringTextService.GetGameStringTextFromId(simpleDisplayTextData.Value.GetString());
+        if (buttonDataValues.TryGetMemberValue("SimpleDisplayText", out StormXmlValue simpleDisplayTextValue))
+            abilityTalent.ShortText = GameStringTextService.GetGameStringTextFromId(simpleDisplayTextValue.GetString());
 
-        if (buttonDataValues.TryGetElementDataAt("Tooltip", out StormElementData? tooltipData))
-            abilityTalent.FullText = GameStringTextService.GetGameStringTextFromId(tooltipData.Value.GetString());
+        if (buttonDataValues.TryGetMemberValue("Tooltip", out StormXmlValue tooltipValue))
+            abilityTalent.FullText = GameStringTextService.GetGameStringTextFromId(tooltipValue.GetString());
 
-        if (buttonDataValues.TryGetElementDataAt("Icon", out StormElementData? iconData))
+        if (buttonDataValues.TryGetMemberValue("Icon", out StormXmlValue iconValue))
         {
-            ImageFileNamePath? imageFilePath = GetImageFilePath(iconData);
+            ImageFileNamePath? imageFilePath = GetImageFilePath(iconValue);
             if (imageFilePath is not null)
             {
                 abilityTalent.Icon = imageFilePath.Image;
@@ -109,29 +91,31 @@ public class AbilityTalentParserBase : ParserBase
         }
 
         // must be done before the TooltipVital overrides
-        if (buttonDataValues.TryGetElementDataAt("TooltipVitalName", out StormElementData? tooltipVitalNonOverrideData))
+        // <TooltipVitalName index="Energy" value="UI/Tooltip/Abil/Mana" />
+        if (buttonDataValues.TryGetMember("TooltipVitalName", out StormXmlArray? tooltipVitalNonOverrideData) && tooltipVitalNonOverrideData.TryGetResolvedValue(out StormXmlValue tooltipVitalNonOverrideValue))
         {
-            string? value = GameStringTextService.GetStormGameString(tooltipVitalNonOverrideData.Value.GetString());
+            string? value = GameStringTextService.GetStormGameString(tooltipVitalNonOverrideValue.GetString());
 
             if (!string.IsNullOrEmpty(value))
             {
-                if (tooltipVitalNonOverrideData.TryGetElementDataAt("Energy", out _) && abilityTalent.EnergyCost is not null)
+                if (tooltipVitalNonOverrideData.ContainsIndex("Energy") && abilityTalent.EnergyCost is not null)
                     abilityTalent.EnergyText = GameStringTextService.GetGameStringTextFromGameString(value.Replace(GameStringConstants.ReplacementCharacter, abilityTalent.EnergyCost));
-                else if (tooltipVitalNonOverrideData.TryGetElementDataAt("Life", out _) && abilityTalent.LifeCost is not null)
+                else if (tooltipVitalNonOverrideData.ContainsIndex("Life") && abilityTalent.LifeCost is not null)
                     abilityTalent.LifeText = GameStringTextService.GetGameStringTextFromGameString(value.Replace(GameStringConstants.ReplacementCharacter, abilityTalent.LifeCost));
             }
         }
 
-        if (buttonDataValues.TryGetElementDataAt("TooltipVitalOverrideText", out StormElementData? tooltipVitalOverrideTextData))
+        // <TooltipVitalOverrideText index="Energy" value="..." />
+        if (buttonDataValues.TryGetMember("TooltipVitalOverrideText", out StormXmlArray? tooltipVitalOverrideTextData))
         {
-            if (tooltipVitalOverrideTextData.TryGetElementDataAt("Energy", out StormElementData? energyData))
+            if (tooltipVitalOverrideTextData.TryGetIndexValue("Energy", out StormXmlValue energyValue))
             {
-                string? energyText = GameStringTextService.GetStormGameString(energyData.Value.GetString());
+                string? energyText = GameStringTextService.GetStormGameString(energyValue.GetString());
                 if (!string.IsNullOrEmpty(energyText))
                 {
-                    if (buttonDataValues.TryGetElementDataAt("TooltipVitalName", out StormElementData? tooltipVitalNameData) && tooltipVitalNameData.TryGetElementDataAt("Energy", out StormElementData? vitalNameEnergyData))
+                    if (buttonDataValues.TryGetMember("TooltipVitalName", out StormXmlArray? tooltipVitalNameData) && tooltipVitalNameData.TryGetIndexValue("Energy", out StormXmlValue vitalNameEnergyValue))
                     {
-                        string? defaultEnergyText = GameStringTextService.GetStormGameString(vitalNameEnergyData.Value.GetString());
+                        string? defaultEnergyText = GameStringTextService.GetStormGameString(vitalNameEnergyValue.GetString());
 
                         if (!string.IsNullOrEmpty(defaultEnergyText))
                             abilityTalent.EnergyText = GameStringTextService.GetGameStringTextFromGameString(defaultEnergyText.Replace(GameStringConstants.ReplacementCharacter, energyText, StringComparison.OrdinalIgnoreCase));
@@ -139,14 +123,14 @@ public class AbilityTalentParserBase : ParserBase
                 }
             }
 
-            if (tooltipVitalOverrideTextData.TryGetElementDataAt("Life", out StormElementData? lifeData))
+            if (tooltipVitalOverrideTextData.TryGetIndexValue("Life", out StormXmlValue lifeValue))
             {
-                string? lifeText = GameStringTextService.GetStormGameString(lifeData.Value.GetString());
+                string? lifeText = GameStringTextService.GetStormGameString(lifeValue.GetString());
                 if (!string.IsNullOrEmpty(lifeText))
                 {
-                    if (buttonDataValues.TryGetElementDataAt("TooltipVitalName", out StormElementData? tooltipVitalNameData) && tooltipVitalNameData.TryGetElementDataAt("Life", out StormElementData? vitalNameLifeData))
+                    if (buttonDataValues.TryGetMember("TooltipVitalName", out StormXmlArray? tooltipVitalNameData) && tooltipVitalNameData.TryGetIndexValue("Life", out StormXmlValue vitalNameLifeValue))
                     {
-                        string? defaultLifeText = GameStringTextService.GetStormGameString(vitalNameLifeData.Value.GetString());
+                        string? defaultLifeText = GameStringTextService.GetStormGameString(vitalNameLifeValue.GetString());
 
                         if (!string.IsNullOrEmpty(defaultLifeText))
                             abilityTalent.LifeText = GameStringTextService.GetGameStringTextFromGameString(defaultLifeText.Replace(GameStringConstants.ReplacementCharacter, lifeText, StringComparison.OrdinalIgnoreCase));
@@ -155,170 +139,141 @@ public class AbilityTalentParserBase : ParserBase
             }
         }
 
-        if (buttonDataValues.TryGetElementDataAt("TooltipCooldownOverrideText", out StormElementData? tooltipCooldownOverrideTextData))
-            SetTooltipCooldownOverrideText(abilityTalent, tooltipCooldownOverrideTextData);
+        if (buttonDataValues.TryGetMemberValue("TooltipCooldownOverrideText", out StormXmlValue tooltipCooldownOverrideTextValue))
+            SetTooltipCooldownOverrideText(abilityTalent, tooltipCooldownOverrideTextValue);
 
-        if (buttonDataValues.TryGetElementDataAt("TooltipFlags", out StormElementData? tooltipFlagsData))
+        // <TooltipFlags index="ShowName" value="0" />
+        if (buttonDataValues.TryGetMember("TooltipFlags", out StormXmlArray? tooltipFlagsData))
         {
-            if (tooltipFlagsData.TryGetElementDataAt("ShowName", out StormElementData? showNameData) && showNameData.Value.GetInt32() == 0)
+            if (IsFlagValue(tooltipFlagsData, "ShowName", 0))
             {
                 abilityTalent.Name = null;
             }
 
-            if (tooltipFlagsData.TryGetElementDataAt("ShowHotkey", out StormElementData? showHotkeyData) && showHotkeyData.Value.GetInt32() == 0)
-            {
-            }
-
-            if (tooltipFlagsData.TryGetElementDataAt("ShowUsage", out StormElementData? showUsageData) && showUsageData.Value.GetInt32() == 0)
+            if (IsFlagValue(tooltipFlagsData, "ShowUsage", 0))
             {
                 abilityTalent.EnergyText = null;
                 abilityTalent.LifeText = null;
             }
 
-            if (tooltipFlagsData.TryGetElementDataAt("ShowTime", out StormElementData? showTimeData) && showTimeData.Value.GetInt32() == 0)
-            {
-            }
-
-            if (tooltipFlagsData.TryGetElementDataAt("ShowCooldown", out StormElementData? showCooldownData) && showCooldownData.Value.GetInt32() == 0)
+            if (IsFlagValue(tooltipFlagsData, "ShowCooldown", 0))
             {
                 abilityTalent.CooldownText = null;
             }
-
-            if (tooltipFlagsData.TryGetElementDataAt("ShowRequirements", out StormElementData? showRequirementsData) && showRequirementsData.Value.GetInt32() == 0)
-            {
-            }
-
-            if (tooltipFlagsData.TryGetElementDataAt("ShowAutocast", out StormElementData? showAutocastData) && showAutocastData.Value.GetInt32() == 0)
-            {
-            }
         }
 
-        if (buttonDataValues.TryGetElementDataAt("UseHotkeyLabel", out StormElementData? useHotkeyLabelData))
+        if (buttonDataValues.TryGetMemberValue("UseHotkeyLabel", out StormXmlValue useHotkeyLabelValue))
         {
-            if (useHotkeyLabelData.Value.GetInt32() == 0)
+            if (useHotkeyLabelValue.GetInt32() == 0)
                 abilityTalent.IsActive = false; // ability has no hotkey, not activable
         }
 
-        if (buttonDataValues.TryGetElementDataAt("TooltipAppender", out StormElementData? tooltipAppenderArray))
+        // <TooltipAppender Validator="..." />
+        foreach ((_, StormXmlMember tooltipAppenderData) in buttonDataValues.GetArrayItems("TooltipAppender"))
         {
-            IEnumerable<string> tooltipAppenders = tooltipAppenderArray.GetElementDataIndexes();
-
-            foreach (string index in tooltipAppenders)
+            if (tooltipAppenderData.TryGetMemberValue("Validator", out StormXmlValue validatorValue))
             {
-                StormElementData tooltipAppenderData = tooltipAppenderArray.GetElementDataAt(index);
-
-                if (tooltipAppenderData.TryGetElementDataAt("Validator", out StormElementData? validatorData))
-                {
-                    string validatorValue = validatorData.Value.GetString();
-
-                    ProcessValidatorData(abilityTalent, validatorValue);
-                }
+                ProcessValidatorData(abilityTalent, validatorValue.GetString());
             }
         }
 
-        if (buttonDataValues.TryGetElementDataAt("hdp-IsActive", out StormElementData? hdpIsActiveData))
+        if (buttonDataValues.TryGetMemberValue("hdp-IsActive", out StormXmlValue hdpIsActiveValue))
         {
-            if (hdpIsActiveData.Value.GetInt32() == 1)
+            if (hdpIsActiveValue.GetInt32() == 1)
                 abilityTalent.IsActive = true;
-            else if (hdpIsActiveData.Value.GetInt32() == 0)
+            else if (hdpIsActiveValue.GetInt32() == 0)
                 abilityTalent.IsActive = false;
         }
 
         SetCustomParentElements(abilityTalent, buttonDataValues);
     }
 
-    protected void SetAbilityData(StormElement abilityElement, AbilityTalentBase abilityTalent, string? abilCmdIndex)
+    protected void SetAbilityData(StormXmlElement abilityElement, AbilityTalentBase abilityTalent, string? abilCmdIndex)
     {
-        StormElementData abilityDataValues = abilityElement.DataValues;
+        StormXmlMember abilityDataValues = abilityElement.Members;
 
         // it's important to have the cost data set first (before the button data) because the tooltips need the cost data
         // only when there is no abilCmdIndex set, or if it's On
-        if ((string.IsNullOrEmpty(abilCmdIndex) || !abilCmdIndex.Equals("Off", StringComparison.OrdinalIgnoreCase)) && abilityDataValues.TryGetElementDataAt("Cost", out StormElementData? costData))
+        if ((string.IsNullOrEmpty(abilCmdIndex) || !abilCmdIndex.Equals("Off", StringComparison.OrdinalIgnoreCase)) && abilityDataValues.TryGetMember("Cost", out StormXmlArray? costData))
             SetCostData(abilityTalent, costData);
 
         // OffCost is the when is ability is manually cancelled
-        if (!string.IsNullOrWhiteSpace(abilCmdIndex) && abilCmdIndex.Equals("Off", StringComparison.OrdinalIgnoreCase) && abilityDataValues.TryGetElementDataAt("OffCost", out StormElementData? offCostData))
+        if (!string.IsNullOrWhiteSpace(abilCmdIndex) && abilCmdIndex.Equals("Off", StringComparison.OrdinalIgnoreCase) && abilityDataValues.TryGetMember("OffCost", out StormXmlArray? offCostData))
             SetCostData(abilityTalent, offCostData);
 
-        if (abilityDataValues.TryGetElementDataAt("Effect", out StormElementData? effectData))
-            SetEffectData(abilityTalent, effectData);
+        if (abilityDataValues.TryGetMember("Effect", out StormXmlArray? effectData) && effectData.TryGetResolvedValue(out StormXmlValue effectValue))
+            SetEffectData(abilityTalent, effectValue.GetString());
 
-        if (abilityDataValues.TryGetElementDataAt("Name", out StormElementData? nameData))
-            abilityTalent.Name = GameStringTextService.GetGameStringTextFromId(nameData.Value.GetString());
+        if (abilityDataValues.TryGetMemberValue("Name", out StormXmlValue nameValue))
+            abilityTalent.Name = GameStringTextService.GetGameStringTextFromId(nameValue.GetString());
 
-        if (abilityDataValues.TryGetElementDataAt("ProducedUnitArray", out StormElementData? producedUnitArrayData))
+        foreach ((_, StormXmlMember producedUnitItem) in abilityDataValues.GetArrayItems("ProducedUnitArray"))
         {
-            IEnumerable<string> producedUnits = producedUnitArrayData.GetElementDataIndexes();
-
-            foreach (string item in producedUnits)
-            {
-                string value = producedUnitArrayData.GetElementDataAt(item).Value.GetString();
-
-                AddSummonedUnit(abilityTalent, value);
-            }
+            AddSummonedUnit(abilityTalent, producedUnitItem.Value.GetString());
         }
 
-        if (abilityDataValues.TryGetElementDataAt("ParentAbil", out StormElementData? parentAbilData))
+        if (abilityDataValues.TryGetMemberValue("ParentAbil", out StormXmlValue parentAbilValue))
         {
-            string value = parentAbilData.Value.GetString();
+            string value = parentAbilValue.GetString();
             if (!string.IsNullOrEmpty(value))
             {
-                abilityTalent.ParentAbilityElementIds.Add(parentAbilData.Value.GetString());
+                abilityTalent.ParentAbilityElementIds.Add(value);
             }
         }
 
         SetCustomParentElements(abilityTalent, abilityDataValues);
 
-        if (abilityDataValues.TryGetElementDataAt("Flags", out StormElementData? flagsData))
-        {
-        }
-
         // must be done last
-        if (abilityDataValues.TryGetElementDataAt("CmdButtonArray", out StormElementData? cmdButtonArrayData))
+        // <CmdButtonArray index="Execute" DefaultButtonFace="..." />
+        if (abilityDataValues.TryGetMember("CmdButtonArray", out StormXmlArray? cmdButtonArrayData))
         {
-            if (abilCmdIndex is not null && cmdButtonArrayData.TryGetElementDataAt(abilCmdIndex, out StormElementData? abilCmdData))
+            if (abilCmdIndex is not null && cmdButtonArrayData.TryGetByIndex(abilCmdIndex, out StormXmlMember? abilCmdData))
             {
                 SetCmdButtonArrayData(abilityTalent, abilCmdData);
             }
-            else if (cmdButtonArrayData.TryGetElementDataAt("Execute", out StormElementData? executeData))
+            else if (cmdButtonArrayData.TryGetByIndex("Execute", out StormXmlMember? executeData))
             {
                 SetCmdButtonArrayData(abilityTalent, executeData);
             }
         }
     }
 
-    private static void SetHdpParentAbilLink(AbilityTalentBase abilityTalent, StormElementData hdpParentAbilLinkNameData)
+    private static bool IsFlagValue(StormXmlArray flagsData, string flag, int value) =>
+        flagsData.TryGetIndexValue(flag, out StormXmlValue flagValue) && flagValue.TryGetInt32(out int flagIntValue) && flagIntValue == value;
+
+    private static void SetHdpParentAbilLink(AbilityTalentBase abilityTalent, StormXmlMember hdpParentAbilLinkNameData)
     {
-        if (hdpParentAbilLinkNameData.TryGetElementDataAt("abilityId", out StormElementData? abilityIdData) &&
-            hdpParentAbilLinkNameData.TryGetElementDataAt("buttonId", out StormElementData? buttonIdData) &&
-            hdpParentAbilLinkNameData.TryGetElementDataAt("abilityType", out StormElementData? abilityTypeData) && Enum.TryParse(abilityTypeData.Value.GetString(), true, out AbilityType abilityType))
+        if (hdpParentAbilLinkNameData.TryGetMemberValue("abilityId", out StormXmlValue abilityIdValue) &&
+            hdpParentAbilLinkNameData.TryGetMemberValue("buttonId", out StormXmlValue buttonIdValue) &&
+            hdpParentAbilLinkNameData.TryGetMemberValue("abilityType", out StormXmlValue abilityTypeValue) && Enum.TryParse(abilityTypeValue.GetString(), true, out AbilityType abilityType))
         {
-            abilityTalent.ParentAbilityLinkIds.Add(new AbilityLinkId(abilityIdData.Value.GetString(), buttonIdData.Value.GetString(), abilityType));
+            abilityTalent.ParentAbilityLinkIds.Add(new AbilityLinkId(abilityIdValue.GetString(), buttonIdValue.GetString(), abilityType));
         }
     }
 
-    private static void SetHdpParentTalentLink(AbilityTalentBase abilityTalent, StormElementData hdpParentTalentLinkNameData)
+    private static void SetHdpParentTalentLink(AbilityTalentBase abilityTalent, StormXmlMember hdpParentTalentLinkNameData)
     {
-        if (hdpParentTalentLinkNameData.TryGetElementDataAt("talentId", out StormElementData? talentIdData) &&
-            hdpParentTalentLinkNameData.TryGetElementDataAt("buttonId", out StormElementData? buttonIdData) &&
-            hdpParentTalentLinkNameData.TryGetElementDataAt("abilityType", out StormElementData? abilityTypeData) && Enum.TryParse(abilityTypeData.Value.GetString(), true, out AbilityType abilityType) &&
-            hdpParentTalentLinkNameData.TryGetElementDataAt("talentTier", out StormElementData? talentTierData) && Enum.TryParse(talentTierData.Value.GetString(), true, out TalentTier talentTier))
+        if (hdpParentTalentLinkNameData.TryGetMemberValue("talentId", out StormXmlValue talentIdValue) &&
+            hdpParentTalentLinkNameData.TryGetMemberValue("buttonId", out StormXmlValue buttonIdValue) &&
+            hdpParentTalentLinkNameData.TryGetMemberValue("abilityType", out StormXmlValue abilityTypeValue) && Enum.TryParse(abilityTypeValue.GetString(), true, out AbilityType abilityType) &&
+            hdpParentTalentLinkNameData.TryGetMemberValue("talentTier", out StormXmlValue talentTierValue) && Enum.TryParse(talentTierValue.GetString(), true, out TalentTier talentTier))
         {
-            abilityTalent.ParentTalentLinkIds.Add(new TalentLinkId(talentIdData.Value.GetString(), buttonIdData.Value.GetString(), abilityType, talentTier));
+            abilityTalent.ParentTalentLinkIds.Add(new TalentLinkId(talentIdValue.GetString(), buttonIdValue.GetString(), abilityType, talentTier));
         }
     }
 
-    private void SetCostData(AbilityTalentBase abilityTalent, StormElementData costElementData)
+    // <Cost><Charge .../><Cooldown TimeUse="..." /><Vital index="Energy" value="..." /></Cost>
+    private void SetCostData(AbilityTalentBase abilityTalent, StormXmlArray costElementData)
     {
-        if (costElementData.TryGetElementDataAt("Charge", out StormElementData? chargeData))
+        if (costElementData.TryGetMember("Charge", out StormXmlArray? chargeData))
             SetCostChargeData(abilityTalent, chargeData);
 
-        if (costElementData.TryGetElementDataAt("Cooldown", out StormElementData? cooldownData))
+        if (costElementData.TryGetMember("Cooldown", out StormXmlArray? cooldownData))
         {
-            if (cooldownData.TryGetElementDataAt("TimeUse", out StormElementData? timeUseData) && timeUseData.HasValue)
+            if (cooldownData.TryGetMemberValue("TimeUse", out StormXmlValue timeUseValue))
             {
-                string cooldownString = timeUseData.Value.GetString();
-                double cooldown = timeUseData.Value.GetDouble();
+                string cooldownString = timeUseValue.GetString();
+                double cooldown = timeUseValue.GetDouble();
 
                 if (abilityTalent.Charges is not null && abilityTalent.Charges.CountUse > 0)
                 {
@@ -329,56 +284,60 @@ public class AbilityTalentParserBase : ParserBase
                 {
                     if (cooldown == 1)
                     {
-                        StormGameString? abilTooltipCooldown = HeroesData.GetStormGameString(GameStringConstants.AbilTooltipCooldownText);
+                        string? abilTooltipCooldown = GameStringTextService.GetStormGameString(GameStringConstants.AbilTooltipCooldownText);
                         if (abilTooltipCooldown is not null)
-                            abilityTalent.CooldownText = GameStringTextService.GetGameStringTextFromGameString(abilTooltipCooldown.Value.Replace(GameStringConstants.ReplacementCharacter, cooldownString, StringComparison.OrdinalIgnoreCase));
+                            abilityTalent.CooldownText = GameStringTextService.GetGameStringTextFromGameString(abilTooltipCooldown.Replace(GameStringConstants.ReplacementCharacter, cooldownString, StringComparison.OrdinalIgnoreCase));
                     }
                     else if (cooldown > 1)
                     {
-                        StormGameString? abilTooltipCooldownPlural = HeroesData.GetStormGameString(GameStringConstants.AbilTooltipCooldownPluralText);
+                        string? abilTooltipCooldownPlural = GameStringTextService.GetStormGameString(GameStringConstants.AbilTooltipCooldownPluralText);
                         if (abilTooltipCooldownPlural is not null)
-                            abilityTalent.CooldownText = GameStringTextService.GetGameStringTextFromGameString(abilTooltipCooldownPlural.Value.Replace(GameStringConstants.ReplacementCharacter, cooldownString, StringComparison.OrdinalIgnoreCase));
+                            abilityTalent.CooldownText = GameStringTextService.GetGameStringTextFromGameString(abilTooltipCooldownPlural.Replace(GameStringConstants.ReplacementCharacter, cooldownString, StringComparison.OrdinalIgnoreCase));
                     }
-                    else if (abilityTalent.Charges is null || (abilityTalent.Charges is not null && !abilityTalent.Charges.HasCharges))
+                    else if (cooldown > 0 && (abilityTalent.Charges is null || !abilityTalent.Charges.HasCharges))
                     {
+                        // a cooldown of 0 (e.g. Punisher Arena's Leap, TimeUse 0) is no cooldown, not a toggle cooldown
                         abilityTalent.ToggleCooldown = cooldown;
                     }
                 }
             }
         }
 
-        if (costElementData.TryGetElementDataAt("Vital", out StormElementData? vitalData))
+        if (costElementData.TryGetMember("Vital", out StormXmlArray? vitalData))
         {
-            if (vitalData.TryGetElementDataAt("Energy", out StormElementData? energyData))
+            if (vitalData.TryGetIndexValue("Energy", out StormXmlValue energyValue))
             {
-                abilityTalent.EnergyCost = energyData.Value.GetString();
+                abilityTalent.EnergyCost = energyValue.GetString();
             }
         }
     }
 
-    private void SetCostChargeData(AbilityTalentBase abilityTalent, StormElementData chargeData)
+    private void SetCostChargeData(AbilityTalentBase abilityTalent, StormXmlArray chargeData)
     {
         abilityTalent.Charges ??= new TooltipCharges();
 
         // this needs to be done first
-        if (chargeData.TryGetElementDataAt("Link", out StormElementData? linkData))
-            SetChargeLinkData(abilityTalent, linkData);
+        if (chargeData.TryGetMemberValue("Link", out StormXmlValue linkValue))
+            SetChargeLinkData(abilityTalent, linkValue.GetString());
 
-        if (chargeData.TryGetElementDataAt("CountMax", out StormElementData? countMaxData))
-            abilityTalent.Charges.CountMax = countMaxData.Value.GetInt32();
+        // the linked charge data clears the charges if the link has none (e.g. only the default Location from the base class)
+        abilityTalent.Charges ??= new TooltipCharges();
 
-        if (chargeData.TryGetElementDataAt("CountStart", out StormElementData? countStartData))
-            abilityTalent.Charges.CountStart = countStartData.Value.GetInt32();
+        if (chargeData.TryGetMemberValue("CountMax", out StormXmlValue countMaxValue))
+            abilityTalent.Charges.CountMax = countMaxValue.GetInt32();
 
-        if (chargeData.TryGetElementDataAt("CountUse", out StormElementData? countUseData))
-            abilityTalent.Charges.CountUse = countUseData.Value.GetInt32();
+        if (chargeData.TryGetMemberValue("CountStart", out StormXmlValue countStartValue))
+            abilityTalent.Charges.CountStart = countStartValue.GetInt32();
 
-        if (chargeData.TryGetElementDataAt("HideCount", out StormElementData? hideCountData))
-            abilityTalent.Charges.IsCountHidden = hideCountData.Value.GetInt32() == 1;
+        if (chargeData.TryGetMemberValue("CountUse", out StormXmlValue countUseValue))
+            abilityTalent.Charges.CountUse = countUseValue.GetInt32();
 
-        if (chargeData.TryGetElementDataAt("TimeUse", out StormElementData? timeUseData))
+        if (chargeData.TryGetMemberValue("HideCount", out StormXmlValue hideCountValue))
+            abilityTalent.Charges.IsCountHidden = hideCountValue.GetInt32() == 1;
+
+        if (chargeData.TryGetMemberValue("TimeUse", out StormXmlValue timeUseData))
         {
-            string? timeUseValue = timeUseData.Value.GetString();
+            string? timeUseValue = timeUseData.GetString();
 
             string? replaceText;
             if (abilityTalent.Charges.CountMax.HasValue && abilityTalent.Charges.CountMax.Value > 1)
@@ -412,10 +371,9 @@ public class AbilityTalentParserBase : ParserBase
             abilityTalent.Charges = null;
     }
 
-    private void SetChargeLinkData(AbilityTalentBase abilityTalent, StormElementData linkData)
+    // the link is the catalog and the id, e.g. Abil/AlarakTelekinesis
+    private void SetChargeLinkData(AbilityTalentBase abilityTalent, string linkValue)
     {
-        string linkValue = linkData.Value.GetString();
-
         if (!string.IsNullOrEmpty(linkValue))
         {
             Span<Range> linkSplitSpan = stackalloc Range[2];
@@ -424,11 +382,9 @@ public class AbilityTalentParserBase : ParserBase
             // we need to check to see if the link is not pointing to the current (same) abilityTalent.
             if (linkValue[linkSplitSpan[1]].Equals(abilityTalent.AbilityElementId) is false)
             {
-                StormElement? linkAbilElement = HeroesData.GetCompleteStormElement(linkValue[linkSplitSpan[0]], linkValue[linkSplitSpan[1]]);
-
-                if (linkAbilElement is not null &&
-                    linkAbilElement.DataValues.TryGetElementDataAt("Cost", out StormElementData? costData) &&
-                    costData.TryGetElementDataAt("Charge", out StormElementData? linkChargeData))
+                if (StormCatalog.TryGetElement(linkValue[linkSplitSpan[0]], linkValue[linkSplitSpan[1]], out StormXmlElement? linkAbilElement) &&
+                    linkAbilElement.TryGetMember("Cost", out StormXmlArray? costData) &&
+                    costData.TryGetMember("Charge", out StormXmlArray? linkChargeData))
                 {
                     SetCostChargeData(abilityTalent, linkChargeData);
                 }
@@ -436,34 +392,27 @@ public class AbilityTalentParserBase : ParserBase
         }
     }
 
-    private void SetEffectData(AbilityTalentBase abilityTalent, StormElementData effectElementData)
+    private void SetEffectData(AbilityTalentBase abilityTalent, string effectId)
     {
-        StormElement? stormElement = HeroesData.GetCompleteStormElement("Effect", effectElementData.Value.GetString());
-
-        if (stormElement is null)
+        if (!StormCatalog.TryGetElement("Effect", effectId, out StormXmlElement? stormElement))
             return;
 
-        if (stormElement.DataValues.TryGetElementDataAt("EffectArray", out StormElementData? effectArrayData))
+        foreach ((_, StormXmlMember effectItem) in stormElement.GetArrayItems("EffectArray"))
         {
-            IEnumerable<string> effectArray = effectArrayData.GetElementDataIndexes();
-
-            foreach (string effectIndex in effectArray)
-            {
-                ProcessEffectForSpawnUnit(abilityTalent, effectArrayData.GetElementDataAt(effectIndex).Value.GetString());
-            }
+            ProcessEffectForSpawnUnit(abilityTalent, effectItem.Value.GetString());
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("CaseDefault", out StormElementData? caseDefaultData))
-            ProcessEffectForSpawnUnit(abilityTalent, caseDefaultData.Value.GetString());
-        if (stormElement.DataValues.TryGetElementDataAt("ProducedUnitArray", out StormElementData? producedUnitArrayData))
-            ProcessEffectForSpawnUnit(abilityTalent, producedUnitArrayData.Value.GetString());
+        if (stormElement.TryGetMemberValue("CaseDefault", out StormXmlValue caseDefaultValue))
+            ProcessEffectForSpawnUnit(abilityTalent, caseDefaultValue.GetString());
+        if (stormElement.TryGetMember("ProducedUnitArray", out StormXmlArray? producedUnitArrayData) && producedUnitArrayData.TryGetResolvedValue(out StormXmlValue producedUnitValue))
+            ProcessEffectForSpawnUnit(abilityTalent, producedUnitValue.GetString());
     }
 
-    private void SetCmdButtonArrayData(AbilityTalentBase abilityTalent, StormElementData cmdButtonArrayElementData)
+    private void SetCmdButtonArrayData(AbilityTalentBase abilityTalent, StormXmlMember cmdButtonArrayElementData)
     {
-        if (cmdButtonArrayElementData.TryGetElementDataAt("DefaultButtonFace", out StormElementData? defaultButtonFaceData))
+        if (cmdButtonArrayElementData.TryGetMemberValue("DefaultButtonFace", out StormXmlValue defaultButtonFaceData))
         {
-            string defaultButtonFaceValue = defaultButtonFaceData.Value.GetString();
+            string defaultButtonFaceValue = defaultButtonFaceData.GetString();
 
             if (string.IsNullOrEmpty(abilityTalent.ButtonElementId))
                 abilityTalent.ButtonElementId = defaultButtonFaceValue;
@@ -472,27 +421,16 @@ public class AbilityTalentParserBase : ParserBase
         SetCustomParentElements(abilityTalent, cmdButtonArrayElementData);
         SetButtonData(abilityTalent);
 
-        if (cmdButtonArrayElementData.TryGetElementDataAt("Requirements", out StormElementData? requirementsData))
+        if (cmdButtonArrayElementData.TryGetMemberValue("Requirements", out StormXmlValue requirementsValue) &&
+            StormCatalog.TryGetElement("Requirement", requirementsValue.GetString(), out StormXmlElement? requirementElement))
         {
-            StormElement? requirementElement = HeroesData.GetCompleteStormElement("Requirement", requirementsData.Value.GetString());
-
-            if (requirementElement is not null)
+            // <NodeArray index="Use" Link="0" />
+            foreach ((string index, StormXmlMember nodeArray) in requirementElement.GetArrayItems("NodeArray"))
             {
-                if (requirementElement.DataValues.TryGetElementDataAt("NodeArray", out StormElementData? nodeArrayData))
+                if (index.Equals("use", StringComparison.OrdinalIgnoreCase) &&
+                    nodeArray.TryGetMemberValue("Link", out StormXmlValue linkValue) && linkValue.GetString() == "0")
                 {
-                    IEnumerable<string> nodeArrayDataIndexes = nodeArrayData.GetElementDataIndexes();
-
-                    foreach (string index in nodeArrayDataIndexes)
-                    {
-                        if (index.Equals("use", StringComparison.OrdinalIgnoreCase))
-                        {
-                            StormElementData nodeArray = nodeArrayData.GetElementDataAt(index);
-                            if (nodeArray.TryGetElementDataAt("link", out StormElementData? linkData) && linkData.Value.GetString() == "0")
-                            {
-                                abilityTalent.IsValid = false;
-                            }
-                        }
-                    }
+                    abilityTalent.IsValid = false;
                 }
             }
         }
@@ -500,71 +438,56 @@ public class AbilityTalentParserBase : ParserBase
 
     private void ProcessEffectForSpawnUnit(AbilityTalentBase abilityTalent, string id)
     {
-        StormElement? stormElement = HeroesData.GetCompleteStormElement("Effect", id);
-        if (stormElement is null)
+        if (!StormCatalog.TryGetElement("Effect", id, out StormXmlElement? stormElement))
             return;
 
-        if (stormElement.DataValues.TryGetElementDataAt("SpawnUnit", out StormElementData? spawnUnitData))
+        if (stormElement.TryGetMemberValue("SpawnUnit", out StormXmlValue spawnUnitValue))
         {
-            string unitId = spawnUnitData.Value.GetString();
-
-            AddSummonedUnit(abilityTalent, unitId);
+            AddSummonedUnit(abilityTalent, spawnUnitValue.GetString());
         }
     }
 
     private void AddSummonedUnit(AbilityTalentBase abilityTalent, string unitId)
     {
-        StormElement? unitStormElement = HeroesData.GetCompleteStormElement("Unit", unitId);
-        if (unitStormElement is null)
+        if (!StormCatalog.TryGetElement("Unit", unitId, out StormXmlElement? unitStormElement))
             return;
 
-        if (unitStormElement.DataValues.TryGetElementDataAt("Attributes", out StormElementData? attributesData))
-        {
-            if (attributesData.TryGetElementDataAt("Summoned", out StormElementData? summonedData))
-            {
-                if (summonedData.Value.GetInt32() == 1)
-                    abilityTalent.SummonedUnitIds.Add(unitId);
-            }
-        }
+        // <Attributes index="Summoned" value="1" />
+        if (unitStormElement.TryGetMember("Attributes", out StormXmlArray? attributesData) && IsFlagValue(attributesData, "Summoned", 1))
+            abilityTalent.SummonedUnitIds.Add(unitId);
     }
 
     private void ProcessValidatorData(AbilityTalentBase abilityTalent, string validatorId)
     {
         // find the validator
-        StormElement? validatorElement = HeroesData.GetCompleteStormElement("Validator", validatorId);
-
-        if (validatorElement is null)
+        if (!StormCatalog.TryGetElement("Validator", validatorId, out StormXmlElement? validatorElement))
             return;
 
-        if (validatorElement.DataValues.TryGetElementDataAt("Value", out StormElementData? valueData))
+        if (validatorElement.TryGetMemberValue("Value", out StormXmlValue valueData))
         {
             // this is the CTalent id
-            string valueValue = valueData.Value.GetString();
+            string valueValue = valueData.GetString();
 
             // check if it exists
-            if (HeroesData.StormElementExists("Talent", valueValue))
+            if (StormCatalog.ElementExists("Talent", valueValue))
                 abilityTalent.TooltipAppendersTalentElementIds.Add(valueValue);
         }
-        else if (validatorElement.DataValues.TryGetElementDataAt("CombineArray", out StormElementData? combineArrayData))
+        else
         {
-            IEnumerable<string> combineArray = combineArrayData.GetElementDataIndexes();
-
-            foreach (string combineIndex in combineArray)
+            foreach ((_, StormXmlMember combineItem) in validatorElement.GetArrayItems("CombineArray"))
             {
                 // another validator id
-                string valueValue = combineArrayData.GetElementDataAt(combineIndex).Value.GetString();
-
-                ProcessValidatorData(abilityTalent, valueValue);
+                ProcessValidatorData(abilityTalent, combineItem.Value.GetString());
             }
         }
     }
 
-    private void SetTooltipCooldownOverrideText(AbilityTalentBase abilityTalent, StormElementData tooltipCooldownOverrideTextData)
+    private void SetTooltipCooldownOverrideText(AbilityTalentBase abilityTalent, StormXmlValue tooltipCooldownOverrideTextValue)
     {
         if (abilityTalent is Talent && (string.IsNullOrEmpty(abilityTalent.AbilityElementId) || abilityTalent.AbilityElementId == PassiveAbilityElementId))
             return; // if a talent has no ability element id or is passive, then we don't set the cooldown text
 
-        string? cooldownText = GameStringTextService.GetStormGameString(tooltipCooldownOverrideTextData.Value.GetString());
+        string? cooldownText = GameStringTextService.GetStormGameString(tooltipCooldownOverrideTextValue.GetString());
         if (string.IsNullOrEmpty(cooldownText))
             return;
 

@@ -1,10 +1,10 @@
-﻿namespace HeroesDataParser.Tests.TestHelpers;
+namespace HeroesDataParser.Tests.TestHelpers;
 
-public static class TestHeroesXmlLoader
+public static class TestHeroesStormLoader
 {
     private const string XmlTestDirectory = "TestXmlFiles";
 
-    public static HeroesXmlLoader GetArrangedHeroesXmlLoader()
+    public static HeroesLoader GetArrangedHeroesStormLoader()
     {
         XDocument unitDocument = GetXDocument("Unit.xml");
         XDocument heroDocument = GetXDocument("Hero.xml");
@@ -37,40 +37,13 @@ public static class TestHeroesXmlLoader
         XDocument rewardPortraitDocument = GetXDocument("RewardPortrait.xml");
         XDocument typeDescriptionDocument = GetXDocument("TypeDescription.xml");
 
-        return HeroesXmlLoader.LoadWithEmpty()
-            .LoadCustomMod(new ManualModLoader(string.Empty)
-                .AddBaseElementTypes(
+        HeroesLoader heroesLoader = HeroesLoader.LoadWithEmpty();
+
+        heroesLoader.LoadCustomMod(new ManualModLoader("test")
+                .AddElements(
                 [
-                    ("Abil", "CAbilEffectTarget"),
-                    ("Abil", "CAbilEffectInstant"),
-                    ("Unit", "CUnit"),
-                    ("Hero", "CHero"),
-                    ("Button", "CButton"),
-                    ("Actor", "CActorUnit"),
-                    ("Weapon", "CWeaponLegacy"),
-                    ("Effect", "CEffectDamage"),
-                    ("Skin", "CSkin"),
-                    ("VoiceLine", "CVoiceLine"),
-                    ("Talent", "CTalent"),
-                    ("Validator", "CValidatorPlayerTalent"),
-                    ("Requirement", "CRequirement"),
-                    ("AnnouncerPack", "CAnnouncerPack"),
-                    ("Bundle", "CBundle"),
-                    ("Banner", "CBanner"),
-                    ("Boost", "CBoost"),
-                    ("LootChest", "CLootChest"),
-                    ("Map", "CMap"),
-                    ("Behavior", "CBehaviorVeterancy"),
-                    ("Mount", "CMount"),
-                    ("User", "CUser"),
-                    ("ScoreValue", "CScoreValue"),
-                    ("Spray", "CSpray"),
-                    ("Emoticon", "CEmoticon"),
-                    ("TextureSheet", "CTextureSheet"),
-                    ("EmoticonPack", "CEmoticonPack"),
-                    ("PortraitPack", "CPortraitPack"),
-                    ("Reward", "CReward"),
-                    ("TypeDescription", "CTypeDescription"),
+                    XElement.Parse("<const id=\"$HeroPortraits33\" value=\"ui_heroes_portraits_sheet33.dds\" />"),
+                    XElement.Parse("<const id=\"$HeroPortraits3\" value=\"ui_heroes_portraits_sheet3.dds\" />"),
                 ])
                 .AddElements(unitDocument.Root!.Elements())
                 .AddElements(heroDocument.Root!.Elements())
@@ -244,6 +217,9 @@ public static class TestHeroesXmlLoader
                     Path.Join("Assets", "Textures", "storm_ui_icon_sonya_seismicslam.dds"),
                     Path.Join("Assets", "Textures", "storm_ui_minimapicon_heros_infestor.dds"),
                     Path.Join("Assets", "Textures", "storm_ui_ingame_partyframe_abathur.dds"),
+                    Path.Join("Assets", "Textures", "storm_ui_ingame_partyframe_fenix.dds"),
+                    Path.Join("Assets", "Textures", "storm_ui_ingame_partyframe_samuro.dds"),
+                    Path.Join("Assets", "Textures", "Storm_UI_InGame_TargetInfoPanel_Unit_Samuro_MirrorImage.dds"),
                     Path.Join("Assets", "Textures", "hud_btn_bg_ability_cancel.dds"),
                     Path.Join("Assets", "Textures", "storm_ui_icon_talent_autoattack_base.dds"),
                     Path.Join("Assets", "Textures", "storm_temp_war3_btnloaddwarf.dds"),
@@ -292,7 +268,6 @@ public static class TestHeroesXmlLoader
                     Path.Join("Assets", "Textures", "storm_ui_heroes_rewardicons_sheet.dds"),
                     Path.Join("Textures", "test-default.dds"),
                 ])
-                .AddLevelScalingArrayElements(heroDocument.Root.Descendants("LevelScalingArray"))
                 .AddStormStyleElements(stormStyleDocument.Root!.Elements())
                 .AddStormMaps(
                 [
@@ -379,13 +354,11 @@ public static class TestHeroesXmlLoader
                     "UI/LoadingScreen_WCAV_Icon2_Alliance=Assets\\Textures\\ui_ingame_mapmechanic_loadscreen_WCAV_icon2_alliance.dds",
                     "UI/LoadingScreen_WCAV_Icon3_Alliance=Assets\\Textures\\ui_ingame_mapmechanic_loadscreen_WCAV_icon3_alliance.dds",
                     "UI/Storm_UI_ProfileDialog_ProgressionReward_Icon_EpicSummerLootChest=Assets\\Textures\\storm_ui_profile_hero_progression_icon_epicsummerlootchest.dds",
-                ])
-                .AddConstantXElements(
-                [
-                    XElement.Parse("<const id=\"$HeroPortraits33\" value=\"ui_heroes_portraits_sheet33.dds\" />"),
-                    XElement.Parse("<const id=\"$HeroPortraits3\" value=\"ui_heroes_portraits_sheet3.dds\" />"),
-                ]))
-            .LoadGameStrings();
+                ]));
+
+        heroesLoader.LoadGameStrings();
+
+        return heroesLoader;
     }
 
     private static XDocument GetXDocument(string file)

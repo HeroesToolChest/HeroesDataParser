@@ -1,24 +1,25 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public class TypeDescriptionParser : DataParser<TypeDescription>
 {
-    public TypeDescriptionParser(ILogger<TypeDescriptionParser> logger, IOptions<RootOptions> options, IHeroesXmlLoaderService heroesXmlLoaderService, IGameStringTextService gameStringTextService)
-        : base(logger, options, heroesXmlLoaderService, gameStringTextService)
+    public TypeDescriptionParser(ILogger<TypeDescriptionParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
+        : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
     }
 
     public override string DataObjectType => "TypeDescription";
 
-    protected override void SetProperties(TypeDescription elementObject, StormElement stormElement)
+    protected override void SetProperties(TypeDescription elementObject, StormXmlElement stormElement)
     {
         SetNameProperty(elementObject, stormElement);
 
-        if (stormElement.DataValues.TryGetElementDataAt("RewardIcon", out StormElementData? rewardIconData))
+        // the RewardIcon element can have an Index attribute, which makes it an array
+        if (stormElement.TryGetMember("RewardIcon", out StormXmlArray? rewardIconData))
         {
-            if (rewardIconData.TryGetElementDataAt("Index", out StormElementData? indexAttribute))
+            if (rewardIconData.TryGetMemberOfAny("Index", out StormXmlArray? indexAttribute))
                 elementObject.IconSlot = indexAttribute.Value.GetInt32();
 
-            if (rewardIconData.TryGetElementDataAt("TextureSheet", out StormElementData? textureSheetData))
+            if (rewardIconData.TryGetMemberOfAny("TextureSheet", out StormXmlArray? textureSheetData))
             {
                 string texture = textureSheetData.Value.GetString();
 
@@ -27,9 +28,9 @@ public class TypeDescriptionParser : DataParser<TypeDescription>
             }
         }
 
-        if (stormElement.DataValues.TryGetElementDataAt("LargeIcon", out StormElementData? largeIconData))
+        if (stormElement.TryGetMemberValue("LargeIcon", out StormXmlValue largeIconData))
         {
-            string texture = largeIconData.Value.GetString();
+            string texture = largeIconData.GetString();
             ImageFileNamePath? imageFilePath = GetStaticImageFilePath(texture);
 
             if (imageFilePath is not null)
@@ -63,18 +64,16 @@ public class TypeDescriptionParser : DataParser<TypeDescription>
 
     private void SetTextureSheetProperties(TypeDescription elementObject, string textureSheetId)
     {
-        StormElement? textureSheetElement = HeroesData.GetCompleteStormElement("TextureSheet", textureSheetId);
-
-        if (textureSheetElement is null)
+        if (!StormCatalog.TryGetElement("TextureSheet", textureSheetId, out StormXmlElement? textureSheetElement))
             return;
 
-        if (textureSheetElement.DataValues.TryGetElementDataAt("Image", out StormElementData? imageData))
-            elementObject.TextureSheet.ImagePath = imageData.Value.GetString();
+        if (textureSheetElement.TryGetMemberValue("Image", out StormXmlValue imageValue))
+            elementObject.TextureSheet.ImagePath = imageValue.GetString();
 
-        if (textureSheetElement.DataValues.TryGetElementDataAt("Rows", out StormElementData? rowsData))
-            elementObject.TextureSheet.Rows = rowsData.Value.GetInt32();
+        if (textureSheetElement.TryGetMemberValue("Rows", out StormXmlValue rowsValue))
+            elementObject.TextureSheet.Rows = rowsValue.GetInt32();
 
-        if (textureSheetElement.DataValues.TryGetElementDataAt("Columns", out StormElementData? columnsData))
-            elementObject.TextureSheet.Columns = columnsData.Value.GetInt32();
+        if (textureSheetElement.TryGetMemberValue("Columns", out StormXmlValue columnsValue))
+            elementObject.TextureSheet.Columns = columnsValue.GetInt32();
     }
 }

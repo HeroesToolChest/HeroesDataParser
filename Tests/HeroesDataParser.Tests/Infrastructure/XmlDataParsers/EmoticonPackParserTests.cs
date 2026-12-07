@@ -1,24 +1,24 @@
-﻿namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
+namespace HeroesDataParser.Infrastructure.XmlDataParsers.Tests;
 
 [TestClass]
 public class EmoticonPackParserTests
 {
     private readonly ILogger<EmoticonPackParser> _logger;
     private readonly IOptions<RootOptions> _options;
-    private readonly IHeroesXmlLoaderService _heroesXmlLoaderService;
+    private readonly IHeroesStormLoaderService _heroesStormLoaderService;
     private readonly IGameStringTextService _gameStringTextService;
 
-    private readonly HeroesXmlLoader _heroesXmlLoader;
+    private readonly HeroesLoader _heroesStormLoader;
 
     public EmoticonPackParserTests()
     {
         _logger = Substitute.For<ILogger<EmoticonPackParser>>();
         _options = Substitute.For<IOptions<RootOptions>>();
-        _heroesXmlLoaderService = Substitute.For<IHeroesXmlLoaderService>();
+        _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
         _gameStringTextService = Substitute.For<IGameStringTextService>();
 
-        _heroesXmlLoader = TestHeroesXmlLoader.GetArrangedHeroesXmlLoader();
-        _heroesXmlLoaderService.HeroesXmlLoader.Returns(_heroesXmlLoader);
+        _heroesStormLoader = TestHeroesStormLoader.GetArrangedHeroesStormLoader();
+        _heroesStormLoaderService.HeroesLoader.Returns(_heroesStormLoader);
     }
 
     [TestMethod]
@@ -29,7 +29,7 @@ public class EmoticonPackParserTests
         _gameStringTextService.GetGameStringTextFromId("EmoticonPack/SortName/AbathurEmoticonPack").Returns(new GameStringText("abathur sortname"));
         _gameStringTextService.GetGameStringTextFromId("EmoticonPack/Description/AbathurEmoticonPack").Returns(new GameStringText("abathur desc"));
 
-        EmoticonPackParser emoticonPackParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        EmoticonPackParser emoticonPackParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         EmoticonPack? emoticonPack = emoticonPackParser.Parse("AbathurEmoticonPack");
@@ -55,7 +55,7 @@ public class EmoticonPackParserTests
     public void Parse_SkeletalHandSymbolPack1_ReturnsEmoticonPackData()
     {
         // arrange
-        EmoticonPackParser emoticonPackParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        EmoticonPackParser emoticonPackParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         EmoticonPack? emoticonPack = emoticonPackParser.Parse("SkeletalHandSymbolPack1");
@@ -78,7 +78,7 @@ public class EmoticonPackParserTests
     public void Parse_SapperPackBonusHasMultipleRequiredRewards_ReturnsAllRewardLicenseIds()
     {
         // arrange
-        EmoticonPackParser emoticonPackParser = new(_logger, _options, _heroesXmlLoaderService, _gameStringTextService);
+        EmoticonPackParser emoticonPackParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
 
         // act
         EmoticonPack? emoticonPack = emoticonPackParser.Parse("SapperPackBonus");
