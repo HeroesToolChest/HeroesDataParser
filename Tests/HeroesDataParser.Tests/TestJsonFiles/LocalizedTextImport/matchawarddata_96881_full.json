@@ -60,6 +60,14 @@
       "mvpScreenIcon": "storm_ui_mvp_dominator_%color%.png",
       "scoreScreenIcon": "storm_ui_scorescreen_mvp_skull_%team%.png"
     },
+    "MVP": {
+      "gameLink": "EndOfMatchAwardMVPBoolean",
+      "tag": "AwMV",
+      "scoreScreenName": "<lang rule=\"gender\" word=\"%gender%\">MVP,MVP</lang>",
+      "scoreScreenDescription": "Most Valuable Player",
+      "mvpScreenIcon": "storm_ui_mvp_mvp_%color%.png",
+      "scoreScreenIcon": "storm_ui_scorescreen_mvp_mvp_%team%.png"
+    },
     "MostAltarDamage": {
       "gameLink": "EndOfMatchAwardMostAltarDamageDone",
       "tag": "AwAD",
@@ -380,14 +388,6 @@
       "endOfMatchTooltipText": "~TooltipAmount~ XP Contributed",
       "mvpScreenIcon": "storm_ui_mvp_experienced_%color%.png",
       "scoreScreenIcon": "storm_ui_scorescreen_mvp_experienced_%team%.png"
-    },
-    "MVP": {
-      "gameLink": "EndOfMatchAwardMVPBoolean",
-      "tag": "AwMV",
-      "scoreScreenName": "<lang rule=\"gender\" word=\"%gender%\">MVP,MVP</lang>",
-      "scoreScreenDescription": "Most Valuable Player",
-      "mvpScreenIcon": "storm_ui_mvp_mvp_%color%.png",
-      "scoreScreenIcon": "storm_ui_scorescreen_mvp_mvp_%team%.png"
     },
     "ZeroDeaths": {
       "gameLink": "EndOfMatchAward0DeathsBoolean",

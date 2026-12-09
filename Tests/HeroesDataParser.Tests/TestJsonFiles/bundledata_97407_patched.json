@@ -792,6 +792,18 @@
       "isDynamicContent": true,
       "image": "storm_ui_bundles_h38_cursedwitchwhitemaneskinpack.png"
     },
+    "CyberOniButcherSkinPack": {
+      "hyperlinkId": "CyberOniButcherSkinPack",
+      "franchise": "Nexus",
+      "releaseDate": "2019-03-26",
+      "isDynamicContent": true
+    },
+    "CyberOniWarboarBundle": {
+      "hyperlinkId": "CyberOniWarboarBundle",
+      "franchise": "Nexus",
+      "releaseDate": "2019-03-26",
+      "isDynamicContent": true
+    },
     "CyberdemonZaryaSkinPack": {
       "hyperlinkId": "CyberdemonZaryaSkinPack",
       "franchise": "Overwatch",
@@ -814,17 +826,19 @@
       },
       "image": "storm_ui_bundles_h21_cyberhawkkaelthas.png"
     },
-    "CyberOniButcherSkinPack": {
-      "hyperlinkId": "CyberOniButcherSkinPack",
-      "franchise": "Nexus",
-      "releaseDate": "2019-03-26",
-      "isDynamicContent": true
+    "DVaHeroicBundle": {
+      "hyperlinkId": "DVaHeroicBundle",
+      "franchise": "Overwatch",
+      "releaseDate": "2017-05-16",
+      "isDynamicContent": true,
+      "image": "storm_ui_bundles_h25mid_dvaheroic.png"
     },
-    "CyberOniWarboarBundle": {
-      "hyperlinkId": "CyberOniWarboarBundle",
+    "DVatheDestroyerBundle": {
+      "hyperlinkId": "DVatheDestroyerBundle",
       "franchise": "Nexus",
-      "releaseDate": "2019-03-26",
-      "isDynamicContent": true
+      "releaseDate": "2017-10-03",
+      "isDynamicContent": true,
+      "image": "storm_ui_bundles_h28_destroyerdva.png"
     },
     "DarkNexus2020LootChest1Pack": {
       "hyperlinkId": "DarkNexus2020LootChest1Pack",
@@ -1090,20 +1104,6 @@
         ]
       },
       "image": "storm_ui_bundles_h22_druidoftheflamemalfurion.png"
-    },
-    "DVaHeroicBundle": {
-      "hyperlinkId": "DVaHeroicBundle",
-      "franchise": "Overwatch",
-      "releaseDate": "2017-05-16",
-      "isDynamicContent": true,
-      "image": "storm_ui_bundles_h25mid_dvaheroic.png"
-    },
-    "DVatheDestroyerBundle": {
-      "hyperlinkId": "DVatheDestroyerBundle",
-      "franchise": "Nexus",
-      "releaseDate": "2017-10-03",
-      "isDynamicContent": true,
-      "image": "storm_ui_bundles_h28_destroyerdva.png"
     },
     "EagleEyeTyrandeBundle": {
       "hyperlinkId": "EagleEyeTyrandeBundle",
@@ -1387,19 +1387,19 @@
       "isDynamicContent": true,
       "image": "storm_ui_bundles_h26_gravewardenmalthael.png"
     },
-    "GreedandValorBundle": {
-      "hyperlinkId": "GreedandValorBundle",
-      "franchise": "Starcraft",
-      "releaseDate": "2020-07-14",
-      "isDynamicContent": true,
-      "image": "storm_ui_bundles_h51_2020altered.png"
-    },
     "GreedChogallSkinPack": {
       "hyperlinkId": "GreedChogallSkinPack",
       "franchise": "Starcraft",
       "releaseDate": "2020-07-14",
       "isDynamicContent": true,
       "image": "storm_ui_bundles_h51_chogall.png"
+    },
+    "GreedandValorBundle": {
+      "hyperlinkId": "GreedandValorBundle",
+      "franchise": "Starcraft",
+      "releaseDate": "2020-07-14",
+      "isDynamicContent": true,
+      "image": "storm_ui_bundles_h51_2020altered.png"
     },
     "GreenArmyBundle": {
       "hyperlinkId": "GreenArmyBundle",
@@ -1698,19 +1698,19 @@
       "isDynamicContent": true,
       "image": "storm_ui_bundles_h29_heroesofluxoria.png"
     },
-    "HeroesoftheDorm2018Bundle": {
-      "hyperlinkId": "HeroesoftheDorm2018Bundle",
-      "franchise": "Nexus",
-      "releaseDate": "2018-07-10",
-      "isDynamicContent": true,
-      "image": "storm_ui_bundles_h35_heroesofthedorm2018bundle.png"
-    },
     "HeroesofWarcraftBundle": {
       "hyperlinkId": "HeroesofWarcraftBundle",
       "franchise": "Nexus",
       "releaseDate": "2018-06-12",
       "isDynamicContent": true,
       "image": "storm_ui_bundles_h34_heroesofwarcraftbundle.png"
+    },
+    "HeroesoftheDorm2018Bundle": {
+      "hyperlinkId": "HeroesoftheDorm2018Bundle",
+      "franchise": "Nexus",
+      "releaseDate": "2018-07-10",
+      "isDynamicContent": true,
+      "image": "storm_ui_bundles_h35_heroesofthedorm2018bundle.png"
     },
     "HeroicReinforcementBundle": {
       "hyperlinkId": "HeroicReinforcementBundle",
@@ -2017,6 +2017,13 @@
       },
       "image": "storm_ui_bundles_h16_lovedoctormorales.png"
     },
+    "LoveIsintheAirClassicBundle": {
+      "hyperlinkId": "LoveIsintheAirClassicBundle",
+      "franchise": "Nexus",
+      "releaseDate": "2018-02-13",
+      "isDynamicContent": true,
+      "image": "storm_ui_bundles_h30_loveisintheairclassicbundle.png"
+    },
     "LoveisintheAir2015Bundle": {
       "hyperlinkId": "LoveisintheAir2015Bundle",
       "franchise": "Warcraft",
@@ -2031,13 +2038,6 @@
         ]
       },
       "image": "storm_ui_bundles_h16_loveisintheair2015.png"
-    },
-    "LoveIsintheAirClassicBundle": {
-      "hyperlinkId": "LoveIsintheAirClassicBundle",
-      "franchise": "Nexus",
-      "releaseDate": "2018-02-13",
-      "isDynamicContent": true,
-      "image": "storm_ui_bundles_h30_loveisintheairclassicbundle.png"
     },
     "LtMoralesApothecaryBundle": {
       "hyperlinkId": "ApothecaryMoralesBundle",
@@ -2191,13 +2191,6 @@
         "MagicCarpet"
       ]
     },
-    "LuxorianNightsBundle": {
-      "hyperlinkId": "LuxorianNightsBundle",
-      "franchise": "Nexus",
-      "releaseDate": "2017-01-10",
-      "isDynamicContent": true,
-      "image": "storm_ui_bundles_h22jan_luxoriannights.png"
-    },
     "LuxoriaSkinBundle": {
       "hyperlinkId": "LuxoriaSkinBundle",
       "franchise": "Nexus",
@@ -2217,6 +2210,13 @@
       "mountIds": [
         "MagicCarpet"
       ]
+    },
+    "LuxorianNightsBundle": {
+      "hyperlinkId": "LuxorianNightsBundle",
+      "franchise": "Nexus",
+      "releaseDate": "2017-01-10",
+      "isDynamicContent": true,
+      "image": "storm_ui_bundles_h22jan_luxoriannights.png"
     },
     "MachinesofWarBundle": {
       "hyperlinkId": "MachinesofWarBundle",
@@ -3340,6 +3340,13 @@
       "isDynamicContent": true,
       "image": "storm_ui_bundles_h16_starprincessli-ming.png"
     },
+    "StarWraithMephistoSkinPack": {
+      "hyperlinkId": "StarWraithMephistoSkinPack",
+      "franchise": "Nexus",
+      "releaseDate": "2018-09-18",
+      "isDynamicContent": true,
+      "image": "storm_ui_bundles_h37_starwraithmephistoskinpack.png"
+    },
     "StarterBundle": {
       "hyperlinkId": "StarterBundle",
       "franchise": "Nexus",
@@ -3398,13 +3405,6 @@
         "ArmoredHorse"
       ],
       "image": "storm_ui_glues_store_bundle_starter.png"
-    },
-    "StarWraithMephistoSkinPack": {
-      "hyperlinkId": "StarWraithMephistoSkinPack",
-      "franchise": "Nexus",
-      "releaseDate": "2018-09-18",
-      "isDynamicContent": true,
-      "image": "storm_ui_bundles_h37_starwraithmephistoskinpack.png"
     },
     "StormBundle": {
       "hyperlinkId": "StormBundle",

@@ -67,7 +67,7 @@ public class JsonApplyService : IJsonApplyService
     {
         MetaDataProperties metaDataProperties = jsonDocument.RootElement.GetProperty(ElementConstants.RootMetaPropertyName).Deserialize<MetaDataProperties>(_dataOnlyJsonSerializerOptions)!;
 
-        SortedDictionary<string, object> itemObjects = new(StringComparer.OrdinalIgnoreCase);
+        SortedDictionary<string, object> itemObjects = new(StringComparer.Ordinal);
         Type elementType = DataDocument.Load(jsonDocument).ElementType;
 
         foreach (JsonProperty property in jsonDocument.RootElement.GetProperty(ElementConstants.ItemsPropertyName).EnumerateObject())

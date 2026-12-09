@@ -3619,116 +3619,6 @@
       "heroId": "Chen",
       "image": "storm_emoji_chen_sheet_9.png"
     },
-    "chomp_growl_anim": {
-      "expression": "Unknown",
-      "description": "Chomp Growl :chompgrowl:",
-      "universalAliases": [
-        ":chompgrowl:"
-      ],
-      "localizedAliases": [
-        ":chompgrowl:"
-      ],
-      "searchText": "Animated gif",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_chomp_growl_anim_sheet.apng",
-      "animation": {
-        "width": 35,
-        "rows": 1,
-        "columns": 4,
-        "texture": "storm_emoji_chomp_growl_anim_sheet.png",
-        "frames": 2,
-        "duration": 100
-      }
-    },
-    "chomp_minion_anim": {
-      "expression": "Unknown",
-      "description": "Chomp Minion :chompminion:",
-      "universalAliases": [
-        ":chompminion:"
-      ],
-      "localizedAliases": [
-        ":chompminion:"
-      ],
-      "searchText": "Animated gif",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_chomp_minion_anim_sheet.apng",
-      "animation": {
-        "width": 39,
-        "rows": 1,
-        "columns": 4,
-        "texture": "storm_emoji_chomp_minion_anim_sheet.png",
-        "frames": 4,
-        "duration": 100
-      }
-    },
-    "chomp_paku_anim": {
-      "expression": "Unknown",
-      "description": "Chomp Paku :chomppaku:",
-      "universalAliases": [
-        ":chomppaku:"
-      ],
-      "localizedAliases": [
-        ":chomppaku:"
-      ],
-      "searchText": "Animated gif",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_chomp_paku_anim_sheet.apng",
-      "animation": {
-        "width": 40,
-        "rows": 1,
-        "columns": 4,
-        "texture": "storm_emoji_chomp_paku_anim_sheet.png",
-        "frames": 4,
-        "duration": 100
-      }
-    },
-    "chomp_pet_anim": {
-      "expression": "Unknown",
-      "description": "Chomp Pet :chomppet:",
-      "universalAliases": [
-        ":chomppet:"
-      ],
-      "localizedAliases": [
-        ":chomppet:"
-      ],
-      "searchText": "Animated gif",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_chomp_pet_anim_sheet.apng",
-      "animation": {
-        "width": 37,
-        "rows": 1,
-        "columns": 4,
-        "texture": "storm_emoji_chomp_pet_anim_sheet.png",
-        "frames": 2,
-        "duration": 500
-      }
-    },
-    "chomp_wave_anim": {
-      "expression": "Unknown",
-      "description": "Chomp Wave :chompwave:",
-      "universalAliases": [
-        ":chompwave:"
-      ],
-      "localizedAliases": [
-        ":chompwave:"
-      ],
-      "searchText": "Animated gif",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_chomp_wave_anim_sheet.apng",
-      "animation": {
-        "width": 38,
-        "rows": 2,
-        "columns": 4,
-        "texture": "storm_emoji_chomp_wave_anim_sheet.png",
-        "frames": 6,
-        "duration": 100
-      }
-    },
     "cho_angry": {
       "expression": "Angry",
       "description": "Cho Angry :choangry:",
@@ -3873,6 +3763,116 @@
       "isHidden": false,
       "heroId": "Cho",
       "image": "storm_emoji_cho_sheet_9.png"
+    },
+    "chomp_growl_anim": {
+      "expression": "Unknown",
+      "description": "Chomp Growl :chompgrowl:",
+      "universalAliases": [
+        ":chompgrowl:"
+      ],
+      "localizedAliases": [
+        ":chompgrowl:"
+      ],
+      "searchText": "Animated gif",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_chomp_growl_anim_sheet.apng",
+      "animation": {
+        "width": 35,
+        "rows": 1,
+        "columns": 4,
+        "texture": "storm_emoji_chomp_growl_anim_sheet.png",
+        "frames": 2,
+        "duration": 100
+      }
+    },
+    "chomp_minion_anim": {
+      "expression": "Unknown",
+      "description": "Chomp Minion :chompminion:",
+      "universalAliases": [
+        ":chompminion:"
+      ],
+      "localizedAliases": [
+        ":chompminion:"
+      ],
+      "searchText": "Animated gif",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_chomp_minion_anim_sheet.apng",
+      "animation": {
+        "width": 39,
+        "rows": 1,
+        "columns": 4,
+        "texture": "storm_emoji_chomp_minion_anim_sheet.png",
+        "frames": 4,
+        "duration": 100
+      }
+    },
+    "chomp_paku_anim": {
+      "expression": "Unknown",
+      "description": "Chomp Paku :chomppaku:",
+      "universalAliases": [
+        ":chomppaku:"
+      ],
+      "localizedAliases": [
+        ":chomppaku:"
+      ],
+      "searchText": "Animated gif",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_chomp_paku_anim_sheet.apng",
+      "animation": {
+        "width": 40,
+        "rows": 1,
+        "columns": 4,
+        "texture": "storm_emoji_chomp_paku_anim_sheet.png",
+        "frames": 4,
+        "duration": 100
+      }
+    },
+    "chomp_pet_anim": {
+      "expression": "Unknown",
+      "description": "Chomp Pet :chomppet:",
+      "universalAliases": [
+        ":chomppet:"
+      ],
+      "localizedAliases": [
+        ":chomppet:"
+      ],
+      "searchText": "Animated gif",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_chomp_pet_anim_sheet.apng",
+      "animation": {
+        "width": 37,
+        "rows": 1,
+        "columns": 4,
+        "texture": "storm_emoji_chomp_pet_anim_sheet.png",
+        "frames": 2,
+        "duration": 500
+      }
+    },
+    "chomp_wave_anim": {
+      "expression": "Unknown",
+      "description": "Chomp Wave :chompwave:",
+      "universalAliases": [
+        ":chompwave:"
+      ],
+      "localizedAliases": [
+        ":chompwave:"
+      ],
+      "searchText": "Animated gif",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_chomp_wave_anim_sheet.apng",
+      "animation": {
+        "width": 38,
+        "rows": 2,
+        "columns": 4,
+        "texture": "storm_emoji_chomp_wave_anim_sheet.png",
+        "frames": 6,
+        "duration": 100
+      }
     },
     "chromie_angry": {
       "expression": "Angry",
@@ -4274,6 +4274,71 @@
       "isHidden": false,
       "image": "storm_emoji_darknexus_sheet_6.png"
     },
+    "death_bones": {
+      "expression": "Unknown",
+      "description": "Skull and Crossbones :bones:",
+      "universalAliases": [
+        ":bones:"
+      ],
+      "localizedAliases": [
+        ":bones:"
+      ],
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_death_1_sheet_0.png"
+    },
+    "death_coffin": {
+      "expression": "Unknown",
+      "description": "Coffin :coffin:",
+      "universalAliases": [
+        ":coffin:"
+      ],
+      "localizedAliases": [
+        ":coffin:"
+      ],
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_death_1_sheet_1.png"
+    },
+    "death_ghost": {
+      "expression": "Unknown",
+      "description": "Ghost :ghost:",
+      "universalAliases": [
+        ":ghost:"
+      ],
+      "localizedAliases": [
+        ":ghost:"
+      ],
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_death_1_sheet_2.png"
+    },
+    "death_grave": {
+      "expression": "Unknown",
+      "description": "Gravestone :grave:",
+      "universalAliases": [
+        ":grave:"
+      ],
+      "localizedAliases": [
+        ":grave:"
+      ],
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_death_1_sheet_3.png"
+    },
+    "death_tombstone": {
+      "expression": "Unknown",
+      "description": "RIP, friend :rip:",
+      "universalAliases": [
+        ":rip:"
+      ],
+      "localizedAliases": [
+        ":rip:"
+      ],
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_death_1_sheet_4.png"
+    },
     "deathwing_angry": {
       "expression": "Angry",
       "description": "Deathwing Angry :deatangry:",
@@ -4433,71 +4498,6 @@
       "isHidden": false,
       "heroId": "Deathwing",
       "image": "storm_emoji_deathwing_sheet_9.png"
-    },
-    "death_bones": {
-      "expression": "Unknown",
-      "description": "Skull and Crossbones :bones:",
-      "universalAliases": [
-        ":bones:"
-      ],
-      "localizedAliases": [
-        ":bones:"
-      ],
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_death_1_sheet_0.png"
-    },
-    "death_coffin": {
-      "expression": "Unknown",
-      "description": "Coffin :coffin:",
-      "universalAliases": [
-        ":coffin:"
-      ],
-      "localizedAliases": [
-        ":coffin:"
-      ],
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_death_1_sheet_1.png"
-    },
-    "death_ghost": {
-      "expression": "Unknown",
-      "description": "Ghost :ghost:",
-      "universalAliases": [
-        ":ghost:"
-      ],
-      "localizedAliases": [
-        ":ghost:"
-      ],
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_death_1_sheet_2.png"
-    },
-    "death_grave": {
-      "expression": "Unknown",
-      "description": "Gravestone :grave:",
-      "universalAliases": [
-        ":grave:"
-      ],
-      "localizedAliases": [
-        ":grave:"
-      ],
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_death_1_sheet_3.png"
-    },
-    "death_tombstone": {
-      "expression": "Unknown",
-      "description": "RIP, friend :rip:",
-      "universalAliases": [
-        ":rip:"
-      ],
-      "localizedAliases": [
-        ":rip:"
-      ],
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_death_1_sheet_4.png"
     },
     "deckard_angry": {
       "expression": "Angry",
@@ -6256,156 +6256,6 @@
       "heroId": "Fenix",
       "image": "storm_emoji_fenix_sheet_9.png"
     },
-    "foodog_angry": {
-      "expression": "Angry",
-      "description": "Lunar Guardian Angry :lgangry:",
-      "universalAliases": [
-        ":lunarguardianangry:",
-        ":lgangry:"
-      ],
-      "localizedAliases": [
-        ":lgangry:"
-      ],
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_foodog_sheet_0.png"
-    },
-    "foodog_cool": {
-      "expression": "Cool",
-      "description": "Lunar Guardian Cool :lgcool:",
-      "universalAliases": [
-        ":lunarguardiancool:",
-        ":lgcool:"
-      ],
-      "localizedAliases": [
-        ":lgcool:"
-      ],
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_foodog_sheet_1.png"
-    },
-    "foodog_embarrassed": {
-      "expression": "Embarrassed",
-      "description": "Lunar Guardian Embarrassed :lgoops:",
-      "universalAliases": [
-        ":lunarguardianoops:",
-        ":lunarguardianembarrassed:",
-        ":lgoops:",
-        ":lgembarrassed:"
-      ],
-      "localizedAliases": [
-        ":lgoops:"
-      ],
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_foodog_sheet_2.png"
-    },
-    "foodog_happy": {
-      "expression": "Happy",
-      "description": "Lunar Guardian Happy :lghappy:",
-      "universalAliases": [
-        ":lunarguardianhappy:",
-        ":lghappy:"
-      ],
-      "localizedAliases": [
-        ":lghappy:"
-      ],
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_foodog_sheet_3.png"
-    },
-    "foodog_inlove": {
-      "expression": "InLove",
-      "description": "Lunar Guardian in Love :lglove:",
-      "universalAliases": [
-        ":lunarguardianlove:",
-        ":lunarguardianinlove:",
-        ":lglove:",
-        ":lginlove:"
-      ],
-      "localizedAliases": [
-        ":lglove:"
-      ],
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_foodog_sheet_4.png"
-    },
-    "foodog_rofl": {
-      "expression": "Rofl",
-      "description": "Lunar Guardian ROFL :lglol:",
-      "universalAliases": [
-        ":lunarguardianlol:",
-        ":lunarguardianrofl:",
-        ":lglol:",
-        ":lgrofl:"
-      ],
-      "localizedAliases": [
-        ":lglol:"
-      ],
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_foodog_sheet_5.png"
-    },
-    "foodog_sad": {
-      "expression": "Sad",
-      "description": "Lunar Guardian Sad :lgsad:",
-      "universalAliases": [
-        ":lunarguardiansad:",
-        ":lgsad:"
-      ],
-      "localizedAliases": [
-        ":lgsad:"
-      ],
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_foodog_sheet_6.png"
-    },
-    "foodog_silly": {
-      "expression": "Silly",
-      "description": "Lunar Guardian Silly :lgsilly:",
-      "universalAliases": [
-        ":lunarguardiansilly:",
-        ":lgsilly:"
-      ],
-      "localizedAliases": [
-        ":lgsilly:"
-      ],
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_foodog_sheet_7.png"
-    },
-    "foodog_speechless": {
-      "expression": "Speechless",
-      "description": "Lunar Guardian Speechless :lgmeh:",
-      "universalAliases": [
-        ":lunarguardianmeh:",
-        ":lunarguardianspeechless:",
-        ":lgmeh:",
-        ":lgspeechless:"
-      ],
-      "localizedAliases": [
-        ":lgmeh:"
-      ],
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_foodog_sheet_8.png"
-    },
-    "foodog_surprised": {
-      "expression": "Surprised",
-      "description": "Lunar Guardian Surprised :lgwow:",
-      "universalAliases": [
-        ":lunarguardianwow:",
-        ":lunarguardiansurprised:",
-        ":lgwow:",
-        ":lgsurprised:"
-      ],
-      "localizedAliases": [
-        ":lgwow:"
-      ],
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_foodog_sheet_9.png"
-    },
     "food_bbq": {
       "expression": "Unknown",
       "description": "Fresh Meat! :bbq:",
@@ -6620,6 +6470,156 @@
       "isCaseSensitive": false,
       "isHidden": false,
       "image": "storm_emoji_food_1_sheet_4.png"
+    },
+    "foodog_angry": {
+      "expression": "Angry",
+      "description": "Lunar Guardian Angry :lgangry:",
+      "universalAliases": [
+        ":lunarguardianangry:",
+        ":lgangry:"
+      ],
+      "localizedAliases": [
+        ":lgangry:"
+      ],
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_foodog_sheet_0.png"
+    },
+    "foodog_cool": {
+      "expression": "Cool",
+      "description": "Lunar Guardian Cool :lgcool:",
+      "universalAliases": [
+        ":lunarguardiancool:",
+        ":lgcool:"
+      ],
+      "localizedAliases": [
+        ":lgcool:"
+      ],
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_foodog_sheet_1.png"
+    },
+    "foodog_embarrassed": {
+      "expression": "Embarrassed",
+      "description": "Lunar Guardian Embarrassed :lgoops:",
+      "universalAliases": [
+        ":lunarguardianoops:",
+        ":lunarguardianembarrassed:",
+        ":lgoops:",
+        ":lgembarrassed:"
+      ],
+      "localizedAliases": [
+        ":lgoops:"
+      ],
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_foodog_sheet_2.png"
+    },
+    "foodog_happy": {
+      "expression": "Happy",
+      "description": "Lunar Guardian Happy :lghappy:",
+      "universalAliases": [
+        ":lunarguardianhappy:",
+        ":lghappy:"
+      ],
+      "localizedAliases": [
+        ":lghappy:"
+      ],
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_foodog_sheet_3.png"
+    },
+    "foodog_inlove": {
+      "expression": "InLove",
+      "description": "Lunar Guardian in Love :lglove:",
+      "universalAliases": [
+        ":lunarguardianlove:",
+        ":lunarguardianinlove:",
+        ":lglove:",
+        ":lginlove:"
+      ],
+      "localizedAliases": [
+        ":lglove:"
+      ],
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_foodog_sheet_4.png"
+    },
+    "foodog_rofl": {
+      "expression": "Rofl",
+      "description": "Lunar Guardian ROFL :lglol:",
+      "universalAliases": [
+        ":lunarguardianlol:",
+        ":lunarguardianrofl:",
+        ":lglol:",
+        ":lgrofl:"
+      ],
+      "localizedAliases": [
+        ":lglol:"
+      ],
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_foodog_sheet_5.png"
+    },
+    "foodog_sad": {
+      "expression": "Sad",
+      "description": "Lunar Guardian Sad :lgsad:",
+      "universalAliases": [
+        ":lunarguardiansad:",
+        ":lgsad:"
+      ],
+      "localizedAliases": [
+        ":lgsad:"
+      ],
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_foodog_sheet_6.png"
+    },
+    "foodog_silly": {
+      "expression": "Silly",
+      "description": "Lunar Guardian Silly :lgsilly:",
+      "universalAliases": [
+        ":lunarguardiansilly:",
+        ":lgsilly:"
+      ],
+      "localizedAliases": [
+        ":lgsilly:"
+      ],
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_foodog_sheet_7.png"
+    },
+    "foodog_speechless": {
+      "expression": "Speechless",
+      "description": "Lunar Guardian Speechless :lgmeh:",
+      "universalAliases": [
+        ":lunarguardianmeh:",
+        ":lunarguardianspeechless:",
+        ":lgmeh:",
+        ":lgspeechless:"
+      ],
+      "localizedAliases": [
+        ":lgmeh:"
+      ],
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_foodog_sheet_8.png"
+    },
+    "foodog_surprised": {
+      "expression": "Surprised",
+      "description": "Lunar Guardian Surprised :lgwow:",
+      "universalAliases": [
+        ":lunarguardianwow:",
+        ":lunarguardiansurprised:",
+        ":lgwow:",
+        ":lgsurprised:"
+      ],
+      "localizedAliases": [
+        ":lgwow:"
+      ],
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_foodog_sheet_9.png"
     },
     "gall_angry": {
       "expression": "Angry",
@@ -8886,6 +8886,48 @@
       "isHidden": false,
       "image": "storm_emoji_hands_generic_2_sheet_1.png"
     },
+    "hand_rock_gauntlet": {
+      "expression": "Unknown",
+      "description": "Rock :grock:",
+      "universalAliases": [
+        ":grock:"
+      ],
+      "localizedAliases": [
+        ":grock:"
+      ],
+      "searchText": "hands",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_hands_gauntlet_2_sheet_1.png"
+    },
+    "hand_rock_orc": {
+      "expression": "Unknown",
+      "description": "Rock :orock:",
+      "universalAliases": [
+        ":orock:"
+      ],
+      "localizedAliases": [
+        ":orock:"
+      ],
+      "searchText": "hands",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_hands_orc_2_sheet_1.png"
+    },
+    "hand_rock_skeletal": {
+      "expression": "Unknown",
+      "description": "Rock :srock:",
+      "universalAliases": [
+        ":srock:"
+      ],
+      "localizedAliases": [
+        ":srock:"
+      ],
+      "searchText": "hands",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_hands_bone_2_sheet_1.png"
+    },
     "hand_rockon": {
       "expression": "Unknown",
       "description": "Keep Rockin' :rockon:",
@@ -8941,48 +8983,6 @@
       "isCaseSensitive": false,
       "isHidden": false,
       "image": "storm_emoji_hands_bone_1_sheet_2.png"
-    },
-    "hand_rock_gauntlet": {
-      "expression": "Unknown",
-      "description": "Rock :grock:",
-      "universalAliases": [
-        ":grock:"
-      ],
-      "localizedAliases": [
-        ":grock:"
-      ],
-      "searchText": "hands",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_hands_gauntlet_2_sheet_1.png"
-    },
-    "hand_rock_orc": {
-      "expression": "Unknown",
-      "description": "Rock :orock:",
-      "universalAliases": [
-        ":orock:"
-      ],
-      "localizedAliases": [
-        ":orock:"
-      ],
-      "searchText": "hands",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_hands_orc_2_sheet_1.png"
-    },
-    "hand_rock_skeletal": {
-      "expression": "Unknown",
-      "description": "Rock :srock:",
-      "universalAliases": [
-        ":srock:"
-      ],
-      "localizedAliases": [
-        ":srock:"
-      ],
-      "searchText": "hands",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_hands_bone_2_sheet_1.png"
     },
     "hand_scissors": {
       "expression": "Unknown",
@@ -12791,6 +12791,29 @@
       "heroId": "Wizard",
       "image": "storm_emoji_liming_sheet_9.png"
     },
+    "lostviking_classic21_anim": {
+      "expression": "Unknown",
+      "description": "Classic Vikings :classicvikings:",
+      "universalAliases": [
+        ":classicvikings:"
+      ],
+      "localizedAliases": [
+        ":classicvikings:"
+      ],
+      "searchText": "Animated gif",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "heroId": "LostVikings",
+      "image": "storm_emoji_lostviking_classic21_anim_sheet.apng",
+      "animation": {
+        "width": 40,
+        "rows": 3,
+        "columns": 4,
+        "texture": "storm_emoji_lostviking_classic21_anim_sheet.png",
+        "frames": 12,
+        "duration": 100
+      }
+    },
     "lostvikings_angry": {
       "expression": "Angry",
       "description": "The Lost Vikings Angry :tlvangry:",
@@ -12950,29 +12973,6 @@
       "isHidden": false,
       "heroId": "LostVikings",
       "image": "storm_emoji_lostvikings_sheet_9.png"
-    },
-    "lostviking_classic21_anim": {
-      "expression": "Unknown",
-      "description": "Classic Vikings :classicvikings:",
-      "universalAliases": [
-        ":classicvikings:"
-      ],
-      "localizedAliases": [
-        ":classicvikings:"
-      ],
-      "searchText": "Animated gif",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "heroId": "LostVikings",
-      "image": "storm_emoji_lostviking_classic21_anim_sheet.apng",
-      "animation": {
-        "width": 40,
-        "rows": 3,
-        "columns": 4,
-        "texture": "storm_emoji_lostviking_classic21_anim_sheet.png",
-        "frames": 12,
-        "duration": 100
-      }
     },
     "lucio_angry": {
       "expression": "Angry",
@@ -16177,6 +16177,163 @@
         "duration": 125
       }
     },
+    "nexus_angry": {
+      "expression": "Angry",
+      "description": "Nexus Angry :nexusangry:",
+      "universalAliases": [
+        ":nexusangry:"
+      ],
+      "localizedAliases": [
+        ":nexusangry:"
+      ],
+      "searchText": "generic default",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_nexus_sheet_0.png"
+    },
+    "nexus_cool": {
+      "expression": "Cool",
+      "description": "Nexus Cool :nexuscool:",
+      "universalAliases": [
+        ":nexuscool:"
+      ],
+      "localizedAliases": [
+        ":nexuscool:"
+      ],
+      "searchText": "generic default",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_nexus_sheet_1.png"
+    },
+    "nexus_embarrassed": {
+      "expression": "Embarrassed",
+      "description": "Nexus Embarrassed :nexusoops:",
+      "universalAliases": [
+        ":nexusoops:",
+        ":nexusembarrassed:"
+      ],
+      "localizedAliases": [
+        ":nexusoops:"
+      ],
+      "searchText": "generic default",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_nexus_sheet_2.png"
+    },
+    "nexus_happy": {
+      "expression": "Happy",
+      "description": "Nexus Happy :nexushappy:",
+      "universalAliases": [
+        ":nexushappy:"
+      ],
+      "localizedAliases": [
+        ":nexushappy:"
+      ],
+      "searchText": "generic default",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_nexus_sheet_3.png"
+    },
+    "nexus_inlove": {
+      "expression": "InLove",
+      "description": "Nexus in Love :nexuslove:",
+      "universalAliases": [
+        ":nexuslove:",
+        ":nexusinlove:"
+      ],
+      "localizedAliases": [
+        ":nexuslove:"
+      ],
+      "searchText": "generic default",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_nexus_sheet_4.png"
+    },
+    "nexus_rofl": {
+      "expression": "Rofl",
+      "description": "Nexus Rofl :nexuslol:",
+      "universalAliases": [
+        ":nexuslol:",
+        ":nexusrofl:"
+      ],
+      "localizedAliases": [
+        ":nexuslol:"
+      ],
+      "searchText": "generic default",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_nexus_sheet_5.png"
+    },
+    "nexus_sad": {
+      "expression": "Sad",
+      "description": "Nexus Sad :nexussad:",
+      "universalAliases": [
+        ":nexussad:"
+      ],
+      "localizedAliases": [
+        ":nexussad:"
+      ],
+      "searchText": "generic default",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_nexus_sheet_6.png"
+    },
+    "nexus_silly": {
+      "expression": "Silly",
+      "description": "Nexus Silly :nexussilly:",
+      "universalAliases": [
+        ":nexussilly:"
+      ],
+      "localizedAliases": [
+        ":nexussilly:"
+      ],
+      "searchText": "generic default",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_nexus_sheet_7.png"
+    },
+    "nexus_speechless": {
+      "expression": "Speechless",
+      "description": "Nexus Speechless :nexusmeh:",
+      "universalAliases": [
+        ":nexusmeh:",
+        ":nexusspeechless:"
+      ],
+      "localizedAliases": [
+        ":nexusmeh:"
+      ],
+      "searchText": "generic default",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_nexus_sheet_8.png"
+    },
+    "nexus_surprised": {
+      "expression": "Surprised",
+      "description": "Nexus Surprised :nexuswow:",
+      "universalAliases": [
+        ":nexuswow:",
+        ":nexussurprised:"
+      ],
+      "localizedAliases": [
+        ":nexuswow:"
+      ],
+      "searchText": "generic default",
+      "isCaseSensitive": false,
+      "isHidden": false,
+      "image": "storm_emoji_nexus_sheet_9.png"
+    },
+    "nexus_thinking": {
+      "expression": "Unknown",
+      "universalAliases": [
+        ":nexusthink:"
+      ],
+      "localizedAliases": [
+        ":nexusthink:"
+      ],
+      "isCaseSensitive": false,
+      "isHidden": true,
+      "image": "storm_emoji_secret_01_sheet_2.png"
+    },
     "nexushunter_angry": {
       "expression": "Angry",
       "description": "Qhira Angry :qhirangry:",
@@ -16335,163 +16492,6 @@
       "isHidden": false,
       "heroId": "NexusHunter",
       "image": "storm_emoji_nexushunter_sheet_9.png"
-    },
-    "nexus_angry": {
-      "expression": "Angry",
-      "description": "Nexus Angry :nexusangry:",
-      "universalAliases": [
-        ":nexusangry:"
-      ],
-      "localizedAliases": [
-        ":nexusangry:"
-      ],
-      "searchText": "generic default",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_nexus_sheet_0.png"
-    },
-    "nexus_cool": {
-      "expression": "Cool",
-      "description": "Nexus Cool :nexuscool:",
-      "universalAliases": [
-        ":nexuscool:"
-      ],
-      "localizedAliases": [
-        ":nexuscool:"
-      ],
-      "searchText": "generic default",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_nexus_sheet_1.png"
-    },
-    "nexus_embarrassed": {
-      "expression": "Embarrassed",
-      "description": "Nexus Embarrassed :nexusoops:",
-      "universalAliases": [
-        ":nexusoops:",
-        ":nexusembarrassed:"
-      ],
-      "localizedAliases": [
-        ":nexusoops:"
-      ],
-      "searchText": "generic default",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_nexus_sheet_2.png"
-    },
-    "nexus_happy": {
-      "expression": "Happy",
-      "description": "Nexus Happy :nexushappy:",
-      "universalAliases": [
-        ":nexushappy:"
-      ],
-      "localizedAliases": [
-        ":nexushappy:"
-      ],
-      "searchText": "generic default",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_nexus_sheet_3.png"
-    },
-    "nexus_inlove": {
-      "expression": "InLove",
-      "description": "Nexus in Love :nexuslove:",
-      "universalAliases": [
-        ":nexuslove:",
-        ":nexusinlove:"
-      ],
-      "localizedAliases": [
-        ":nexuslove:"
-      ],
-      "searchText": "generic default",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_nexus_sheet_4.png"
-    },
-    "nexus_rofl": {
-      "expression": "Rofl",
-      "description": "Nexus Rofl :nexuslol:",
-      "universalAliases": [
-        ":nexuslol:",
-        ":nexusrofl:"
-      ],
-      "localizedAliases": [
-        ":nexuslol:"
-      ],
-      "searchText": "generic default",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_nexus_sheet_5.png"
-    },
-    "nexus_sad": {
-      "expression": "Sad",
-      "description": "Nexus Sad :nexussad:",
-      "universalAliases": [
-        ":nexussad:"
-      ],
-      "localizedAliases": [
-        ":nexussad:"
-      ],
-      "searchText": "generic default",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_nexus_sheet_6.png"
-    },
-    "nexus_silly": {
-      "expression": "Silly",
-      "description": "Nexus Silly :nexussilly:",
-      "universalAliases": [
-        ":nexussilly:"
-      ],
-      "localizedAliases": [
-        ":nexussilly:"
-      ],
-      "searchText": "generic default",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_nexus_sheet_7.png"
-    },
-    "nexus_speechless": {
-      "expression": "Speechless",
-      "description": "Nexus Speechless :nexusmeh:",
-      "universalAliases": [
-        ":nexusmeh:",
-        ":nexusspeechless:"
-      ],
-      "localizedAliases": [
-        ":nexusmeh:"
-      ],
-      "searchText": "generic default",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_nexus_sheet_8.png"
-    },
-    "nexus_surprised": {
-      "expression": "Surprised",
-      "description": "Nexus Surprised :nexuswow:",
-      "universalAliases": [
-        ":nexuswow:",
-        ":nexussurprised:"
-      ],
-      "localizedAliases": [
-        ":nexuswow:"
-      ],
-      "searchText": "generic default",
-      "isCaseSensitive": false,
-      "isHidden": false,
-      "image": "storm_emoji_nexus_sheet_9.png"
-    },
-    "nexus_thinking": {
-      "expression": "Unknown",
-      "universalAliases": [
-        ":nexusthink:"
-      ],
-      "localizedAliases": [
-        ":nexusthink:"
-      ],
-      "isCaseSensitive": false,
-      "isHidden": true,
-      "image": "storm_emoji_secret_01_sheet_2.png"
     },
     "nova_angry": {
       "expression": "Angry",

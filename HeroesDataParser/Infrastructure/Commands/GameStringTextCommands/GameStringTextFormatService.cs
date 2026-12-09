@@ -118,7 +118,7 @@ public class GameStringTextFormatService : IGameStringTextUpdateService
             metaDataProperties.GameStringTextProperties.StyleVars.Preserved = GetPreserveFontStyleVars();
         }
 
-        SortedDictionary<string, object> itemObjects = new(StringComparer.OrdinalIgnoreCase);
+        SortedDictionary<string, object> itemObjects = new(StringComparer.Ordinal);
         Type elementType = DataDocument.Load(jsonDocument).ElementType;
 
         foreach (JsonProperty property in jsonDocument.RootElement.GetProperty(ElementConstants.ItemsPropertyName).EnumerateObject())

@@ -46,7 +46,7 @@ public class LocalizedTextExportService : ILocalizedTextExportService
 
     private static RootJsonDataElement GetRootJsonDataElement(IElementDocument elementDocument)
     {
-        SortedDictionary<string, object> itemObjects = new(StringComparer.OrdinalIgnoreCase);
+        SortedDictionary<string, object> itemObjects = new(StringComparer.Ordinal);
 
         IEnumerable<IElementObject> elementObjects = elementDocument.GetElementObjects();
 

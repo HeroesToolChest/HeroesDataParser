@@ -194,6 +194,17 @@
       "isFreePlay": false,
       "image": "storm_ui_announcer_mctombstone.png"
     },
+    "DVaAnnouncer": {
+      "hyperlinkId": "DVaAnnouncer",
+      "attributeId": "ADVA",
+      "rarity": "Legendary",
+      "releaseDate": "2017-05-16",
+      "category": "Overwatch",
+      "gender": "Female",
+      "heroId": "DVa",
+      "isFreePlay": false,
+      "image": "storm_ui_announcer_dva.png"
+    },
     "DeathwingA": {
       "hyperlinkId": "DeathwingAnnouncer",
       "attributeId": "DEA0",
@@ -269,17 +280,6 @@
       "heroId": "AI",
       "isFreePlay": false,
       "image": "storm_ui_announcer_drekthar.png"
-    },
-    "DVaAnnouncer": {
-      "hyperlinkId": "DVaAnnouncer",
-      "attributeId": "ADVA",
-      "rarity": "Legendary",
-      "releaseDate": "2017-05-16",
-      "category": "Overwatch",
-      "gender": "Female",
-      "heroId": "DVa",
-      "isFreePlay": false,
-      "image": "storm_ui_announcer_dva.png"
     },
     "ETCA": {
       "hyperlinkId": "ETCAnnouncer",
@@ -499,17 +499,6 @@
       "isFreePlay": false,
       "image": "storm_ui_announcer_maiev.png"
     },
-    "MalfurionA": {
-      "hyperlinkId": "MalfurionAnnouncer",
-      "attributeId": "AMAL",
-      "rarity": "Epic",
-      "releaseDate": "2014-03-13",
-      "category": "Warcraft",
-      "gender": "Unknown",
-      "heroId": "Malfurion",
-      "isFreePlay": false,
-      "image": "storm_ui_announcer_malfurion.png"
-    },
     "MalGanisA": {
       "hyperlinkId": "MalGanisAnnouncer",
       "attributeId": "AMAG",
@@ -520,6 +509,17 @@
       "heroId": "MalGanis",
       "isFreePlay": false,
       "image": "storm_ui_announcer_malganis.png"
+    },
+    "MalfurionA": {
+      "hyperlinkId": "MalfurionAnnouncer",
+      "attributeId": "AMAL",
+      "rarity": "Epic",
+      "releaseDate": "2014-03-13",
+      "category": "Warcraft",
+      "gender": "Unknown",
+      "heroId": "Malfurion",
+      "isFreePlay": false,
+      "image": "storm_ui_announcer_malfurion.png"
     },
     "MeiOWA": {
       "hyperlinkId": "MeiOWAnnouncer",

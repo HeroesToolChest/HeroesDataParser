@@ -7,5 +7,5 @@ public class RootJsonDataElement
     public MetaDataProperties MetaDataProperties { get; set; } = new();
 
     [JsonPropertyName(ElementConstants.ItemsPropertyName)]
-    public SortedDictionary<string, object> Items { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public SortedDictionary<string, object> Items { get; set; } = new(StringComparer.Ordinal);
 }

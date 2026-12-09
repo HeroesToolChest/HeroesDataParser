@@ -12499,6 +12499,860 @@
         ]
       }
     },
+    "DVa": {
+      "name": "D.Va",
+      "sortName": "DVa",
+      "unitId": "HeroDVaMech",
+      "hyperlinkId": "DVa",
+      "attributeId": "DVA0",
+      "title": "MEKA Pilot",
+      "franchise": "Overwatch",
+      "rarity": "Epic",
+      "releaseDate": "2017-05-16",
+      "difficulty": "Medium",
+      "isMelee": false,
+      "gender": "Female",
+      "radius": 1.1875,
+      "innerRadius": 0.9375,
+      "sight": 12,
+      "speed": 4.8398,
+      "attributes": [
+        "Heroic"
+      ],
+      "scalingLinkIds": [
+        "HeroDummyVeterancy"
+      ],
+      "defaultMountId": "HorseCommon",
+      "roles": [
+        "Warrior"
+      ],
+      "expandedRole": "Bruiser",
+      "ratings": {
+        "complexity": 6,
+        "damage": 4,
+        "survivability": 8,
+        "utility": 8
+      },
+      "portraits": {
+        "heroSelect": "storm_ui_ingame_heroselect_btn_dva.png",
+        "leaderboard": "storm_ui_ingame_hero_leaderboard_dva.png",
+        "loading": "storm_ui_ingame_hero_loadingscreen_dva.png",
+        "partyPanel": "storm_ui_ingame_partypanel_btn_dva.png",
+        "target": "ui_targetportrait_hero_dva.png",
+        "draftScreen": "storm_ui_glues_draft_portrait_dva.png",
+        "partyFrames": [
+          "storm_ui_ingame_partyframe_dva.png"
+        ],
+        "minimap": "storm_ui_minimapicon_dva_mech.png",
+        "targetInfo": "storm_ui_ingame_partyframe_dva_mech.png"
+      },
+      "searchText": "Dva Diva Hana Song Overwatch OW Human Stun Slow Offlaner",
+      "description": "A hard-to-kill Bruiser that can peel enemies away from her allies with high disruption.",
+      "infoText": "Hana Song, also known as \"D.Va,\" is both a world champion professional gamer and a burgeoning global icon. As a member of South Korea’s elite MEKA unit, she fights to protect her homeland from the colossal omnic threat lurking within the East China Sea.",
+      "life": {
+        "amount": 2150,
+        "scale": 0.04,
+        "regenRate": 4.4804,
+        "regenScale": 0.04,
+        "type": "Health"
+      },
+      "energy": {
+        "amount": 100,
+        "regenRate": 0,
+        "type": "Charge"
+      },
+      "playstyles": [
+        "BodyBlocker",
+        "Escaper",
+        "Overconfident",
+        "RoleTank"
+      ],
+      "weapons": [
+        {
+          "nameId": "DVaMechWeapon",
+          "isDisabled": false,
+          "range": 3.75,
+          "minimumRange": 0,
+          "period": 0.25,
+          "damage": 22,
+          "damageScale": 0.04
+        }
+      ],
+      "skinIds": [
+        "DVaDeathwing",
+        "DVaTerran",
+        "DVaUltimate"
+      ],
+      "variationSkinIds": [
+        "DVaBaseVar1",
+        "DVaBaseVar2",
+        "DVaBaseVar3",
+        "DVaBaseVar4",
+        "DVaBaseVar5"
+      ],
+      "voiceLineIds": [
+        "DVaBase_VoiceLine01",
+        "DVaBase_VoiceLine02",
+        "DVaBase_VoiceLine03",
+        "DVaBase_VoiceLine04",
+        "DVaBase_VoiceLine05"
+      ],
+      "mountCategoryIds": [
+        "Ride",
+        "Ridebeast",
+        "Ridebike",
+        "Ridesurf"
+      ],
+      "abilities": {
+        "Basic": [
+          {
+            "linkId": "DVaBoostersOn|DVaMechBoosters|Q",
+            "abilityId": "DVaBoostersOn",
+            "buttonId": "DVaMechBoosters",
+            "name": "Boosters",
+            "icon": "storm_ui_icon_dva_boosters.png",
+            "toggleCooldown": 0.0625,
+            "cooldownText": "Cooldown: 10 seconds",
+            "shortText": "Move fast and knockback enemies",
+            "fullText": "Increase D.Va's Movement Speed by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">115%</c> for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1.75</c> seconds. Enemies that are hit take <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">135</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage and are knocked away. <n/><n/>D.Va cannot be Slowed while Boosters are active, and each enemy can only be hit once per use.",
+            "abilityType": "Q"
+          },
+          {
+            "linkId": "DVaMechDefenseMatrixOn|DVaMechDefenseMatrix|W",
+            "abilityId": "DVaMechDefenseMatrixOn",
+            "buttonId": "DVaMechDefenseMatrix",
+            "name": "Defense Matrix",
+            "icon": "storm_ui_icon_dva_defensematrix.png",
+            "toggleCooldown": 0.0625,
+            "cooldownText": "Cooldown: 12 seconds",
+            "shortText": "Reduce damage of enemy Heroes in an area",
+            "fullText": "Project a defensive field in the target direction for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> seconds, reducing the damage dealt by enemy Heroes inside it by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">60%</c>.<n/><n/>Activate again to change the angle of projection.<n/><n/>Damage dealt to the Mech from enemies within Defense Matrix still grants the same amount of Self-Destruct Charge.",
+            "abilityType": "W"
+          },
+          {
+            "linkId": "DVaMechSelfDestruct|DVaMechSelfDestruct|E",
+            "abilityId": "DVaMechSelfDestruct",
+            "buttonId": "DVaMechSelfDestruct",
+            "name": "Self-Destruct",
+            "icon": "storm_ui_icon_dva_selfdestruct.png",
+            "charges": {
+              "countMax": 100,
+              "countUse": 100,
+              "isCountHidden": true
+            },
+            "shortText": "Eject from the Mech, setting it to self-destruct for massive damage",
+            "fullText": "Eject from the Mech, setting it to self-destruct after <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">4</c> seconds. Deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">400</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1100</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage in a large area, depending on distance from center. Deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> damage against Structures.<n/><n/><c val=\"FF8000\">Gain </c><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1%</c><c val=\"FF8000\"> Charge for every </c><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c><c val=\"FF8000\"> seconds spent Basic Attacking, and </c><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c><c val=\"FF8000\"> Charge per </c><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">100%</c><c val=\"FF8000\"> of Mech Health lost.</c>",
+            "abilityType": "E"
+          }
+        ],
+        "Heroic": [
+          {
+            "linkId": "DVaMechBunnyHopHeroic|DVaBunnyHopOn|Heroic",
+            "abilityId": "DVaMechBunnyHopHeroic",
+            "buttonId": "DVaBunnyHopOn",
+            "name": "Bunny Hop",
+            "icon": "storm_ui_icon_dva_bunnyhop.png",
+            "cooldownText": "Cooldown: 70 seconds",
+            "shortText": "Become Unstoppable and Stun nearby Heroes",
+            "fullText": "D.Va's Mech becomes Unstoppable and stomps every <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds, dealing <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">78</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage in a large area. Every <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">4th</c> consecutive hit on a Hero deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">80%</c> more damage and Stuns them for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds.<n/><n/>Lasts for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">4</c> seconds.<n/><n/>Requires Mech Mode.",
+            "abilityType": "Heroic"
+          },
+          {
+            "linkId": "DVaMicroMissiles|DVaMicroMissiles|Heroic",
+            "abilityId": "DVaMicroMissiles",
+            "buttonId": "DVaMicroMissiles",
+            "name": "Micro Missiles",
+            "icon": "storm_ui_icon_dva_micromissiles.png",
+            "charges": {
+              "countMax": 2,
+              "countStart": 2,
+              "countUse": 1,
+              "recastCooldown": 3,
+              "isCountHidden": false
+            },
+            "cooldownText": "Charge Cooldown: 19 seconds",
+            "shortText": "Fire a stream of missiles that damage and Slow ",
+            "fullText": "After <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">.375</c> seconds, Channel to launch a volley of <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">12 </c>missiles in a target direction. Each missile impacts the first enemy in its path, dealing <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">40</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage in a small area and Slowing by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">30%</c> for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c> seconds.<n/><n/>Stores <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c> charges with a <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> second cooldown between each use.<n/><n/>Requires Mech Mode.",
+            "abilityType": "Heroic"
+          }
+        ],
+        "Trait": [
+          {
+            "linkId": ":PASSIVE:|DVaMechMechMode|Trait",
+            "abilityId": ":PASSIVE:",
+            "buttonId": "DVaMechMechMode",
+            "name": "Mech Mode",
+            "icon": "storm_ui_icon_dva_mechmode.png",
+            "shortText": "D.Va can eject from her Mech and continue to fight",
+            "fullText": "When D.Va's Mech dies, she is ejected out after <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.75</c> seconds and can continue to fight. D.Va's Mech only awards <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> of a normal Hero's experience upon dying.<n/><n/><s val=\"cbe8ff-ffffff\" hlt-name=\"StandardTooltipHeader\">Fusion Cannons</s><n/><n/>D.Va's Mech Basic Attacks deal <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">22</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage in a large area every <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.25</c> seconds. Deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">40%</c> bonus damage against enemies very close to the Mech.",
+            "abilityType": "Trait"
+          }
+        ],
+        "Mount": [
+          {
+            "linkId": ":PASSIVE:|DVaMechanizedWalker|Z",
+            "abilityId": ":PASSIVE:",
+            "buttonId": "DVaMechanizedWalker",
+            "name": "Mechanized Walker",
+            "icon": "storm_ui_icon_dva_mount.png",
+            "shortText": "While in her Mech, D.Va can shoot while moving, but her Movement Speed is reduced.",
+            "fullText": "D.Va's Mech can shoot while moving. While shooting or channeling an ability, the Mech's Movement Speed is quickly reduced by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c>.",
+            "abilityType": "Z"
+          }
+        ],
+        "Hearth": [
+          {
+            "linkId": "Hearthstone|Hearthstone|B",
+            "abilityId": "Hearthstone",
+            "buttonId": "Hearthstone",
+            "name": "Hearthstone",
+            "icon": "storm_ui_icon_miscrune_1.png",
+            "fullText": "After Channeling for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">6</c> seconds, teleport back to the Hall of Storms, instantly restoring <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1125</c> Health and <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">150</c> Mana.",
+            "abilityType": "B"
+          }
+        ]
+      },
+      "subAbilities": {
+        "DVaBoostersOn|DVaMechBoosters|Q": {
+          "Basic": [
+            {
+              "linkId": "DVaBoostersOff|DVaMechCancelBoosters|Q",
+              "abilityId": "DVaBoostersOff",
+              "buttonId": "DVaMechCancelBoosters",
+              "name": "Cancel Boosters",
+              "icon": "hud_btn_bg_ability_cancel.png",
+              "toggleCooldown": 0.0625,
+              "shortText": "Cancel Boosters",
+              "fullText": "Cancel Boosters",
+              "abilityType": "Q"
+            }
+          ]
+        },
+        "DVaMechDefenseMatrixOn|DVaMechDefenseMatrix|W": {
+          "Basic": [
+            {
+              "linkId": "DVaMechDefenseMatrixRetarget|DVaRetargetDefenseMatrix|W",
+              "abilityId": "DVaMechDefenseMatrixRetarget",
+              "buttonId": "DVaRetargetDefenseMatrix",
+              "name": "Retarget Defense Matrix",
+              "icon": "storm_ui_icon_dva_defensematrix_a.png",
+              "toggleCooldown": 0.5,
+              "shortText": "Retarget Defense Matrix",
+              "fullText": "Retarget Defense Matrix",
+              "abilityType": "W"
+            }
+          ],
+          "Trait": [
+            {
+              "linkId": "DvaCancelDefenseMatrix|DvaCancelDefenseMatrix|Trait",
+              "abilityId": "DvaCancelDefenseMatrix",
+              "buttonId": "DvaCancelDefenseMatrix",
+              "name": "Cancel Defense Matrix",
+              "icon": "hud_btn_bg_ability_cancel.png",
+              "shortText": "Stop channeling Defense Matrix",
+              "fullText": "Stop channeling Defense Matrix",
+              "abilityType": "Trait"
+            }
+          ]
+        },
+        "DVaMechBunnyHopHeroic|DVaBunnyHopOn|Heroic": {
+          "Heroic": [
+            {
+              "linkId": "DVaMechBunnyHopHeroic|DVaBunnyHopOff|Heroic",
+              "abilityId": "DVaMechBunnyHopHeroic",
+              "buttonId": "DVaBunnyHopOff",
+              "name": "Bunny Hop",
+              "icon": "hud_btn_bg_ability_cancel.png",
+              "cooldownText": "Cooldown: 70 seconds",
+              "shortText": "Cancel Bunny Hop",
+              "fullText": "Cancel Bunny Hop",
+              "abilityType": "Heroic"
+            }
+          ]
+        },
+        "DVaLiquidCooling|DVaLiquidCooling|Active|Level1": {
+          "Activable": [
+            {
+              "linkId": "DVaLiquidCoolingAbility|DVaLiquidCooling|Active",
+              "abilityId": "DVaLiquidCoolingAbility",
+              "buttonId": "DVaLiquidCooling",
+              "name": "Liquid Cooling",
+              "icon": "storm_ui_icon_dva_mechmode_b.png",
+              "cooldownText": "Cooldown: 50 seconds",
+              "shortText": "Empower Healing Fountain in Mech Mode",
+              "fullText": "Activate to gain the effects of Healing Fountain. Requires Mech Mode.<n/><n/><c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Passive:</c> While in Mech Mode, Healing Fountain's cooldown is reduced to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50</c> seconds and its effects last <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> longer.",
+              "abilityType": "Active"
+            }
+          ]
+        }
+      },
+      "talents": {
+        "Level1": [
+          {
+            "linkId": "DVaFullMetal|DVaFullMetal|Trait|Level1",
+            "talentId": "DVaFullMetal",
+            "buttonId": "DVaFullMetal",
+            "abilityId": ":PASSIVE:",
+            "name": "Full Metal",
+            "icon": "storm_ui_icon_dva_mechmode.png",
+            "shortText": "Increase Mech Health, Fusion Cannons heal",
+            "fullText": "D.Va's Mech gains <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10%</c> increased Health and its Fusion Cannons heal for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">16%</c> of the damage dealt to enemies in its bonus area.",
+            "abilityType": "Trait",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": false,
+            "sort": 1,
+            "tooltipAbilityLinkIds": [
+              ":PASSIVE:|DVaMechMechMode|Trait"
+            ]
+          },
+          {
+            "linkId": "DVaMechProMoves|DVaMechProMoves|Trait|Level1",
+            "talentId": "DVaMechProMoves",
+            "buttonId": "DVaMechProMoves",
+            "abilityId": ":PASSIVE:",
+            "name": "Pro Moves",
+            "icon": "storm_ui_icon_dva_mechmode_a.png",
+            "shortText": "Taking damage increases Move Speed, Armor",
+            "fullText": "D.Va's Mech gains <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2%</c> Movement Speed and <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c> Armor every time it takes damage, stacking up to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">15</c> times. Stacks of this effect decay every <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds.<n/><n/>Basic Attacks against enemy Heroes in Pilot Mode reduce the cooldown of Call Mech by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1</c> additional second.",
+            "abilityType": "Trait",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": false,
+            "sort": 2,
+            "tooltipAbilityLinkIds": [
+              "DVaPilotCallMech|DVaPilotCallMech|E",
+              ":PASSIVE:|DVaMechMechMode|Trait"
+            ]
+          },
+          {
+            "linkId": "DVaLiquidCooling|DVaLiquidCooling|Active|Level1",
+            "talentId": "DVaLiquidCooling",
+            "buttonId": "DVaLiquidCooling",
+            "abilityId": "DVaLiquidCoolingAbility",
+            "name": "Liquid Cooling",
+            "icon": "storm_ui_icon_dva_mechmode_b.png",
+            "cooldownText": "Cooldown: 50 seconds",
+            "shortText": "Empower Healing Fountain in Mech Mode",
+            "fullText": "Activate to gain the effects of Healing Fountain. Requires Mech Mode.<n/><n/><c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Passive:</c> While in Mech Mode, Healing Fountain's cooldown is reduced to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50</c> seconds and its effects last <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> longer.",
+            "abilityType": "Active",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": false,
+            "sort": 3,
+            "tooltipAbilityLinkIds": [
+              ":PASSIVE:|DVaMechMechMode|Trait"
+            ]
+          }
+        ],
+        "Level4": [
+          {
+            "linkId": "DVaBoostersRushdown|DVaBoostersRushdown|Q|Level4",
+            "talentId": "DVaBoostersRushdown",
+            "buttonId": "DVaBoostersRushdown",
+            "abilityId": "DVaBoostersOn",
+            "name": "Rush-down",
+            "icon": "storm_ui_icon_dva_boosters.png",
+            "shortText": "Boosters steals Health, increase non-hero damage",
+            "fullText": "Boosters deals an additional <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2% </c>of maximum Health as damage to Heroes and heals D.Va's Mech for the damage dealt. Boosters deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> increased damage to non-Heroic enemies.",
+            "abilityType": "Q",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 1,
+            "tooltipAbilityLinkIds": [
+              "DVaBoostersOn|DVaMechBoosters|Q"
+            ]
+          },
+          {
+            "linkId": "DVaDefenseMatrixAggressionMatrix|DVaDefenseMatrixAggressionMatrix|W|Level4",
+            "talentId": "DVaDefenseMatrixAggressionMatrix",
+            "buttonId": "DVaDefenseMatrixAggressionMatrix",
+            "abilityId": "DVaMechDefenseMatrixOn",
+            "name": "Aggression Matrix",
+            "icon": "storm_ui_icon_dva_defensematrix.png",
+            "shortText": "Defense Matrix reduces healing, lower cooldown",
+            "fullText": "Enemy Heroes within your Defense Matrix receive <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">35%</c> less healing.<n/><n/><c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Passive:</c> Basic Attacks against Heroes lower the cooldown of Defense Matrix by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.1875</c> seconds.",
+            "abilityType": "W",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 2,
+            "tooltipAbilityLinkIds": [
+              "DVaMechDefenseMatrixOn|DVaMechDefenseMatrix|W",
+              "DVaMechDefenseMatrixRetarget|DVaRetargetDefenseMatrix|W"
+            ]
+          },
+          {
+            "linkId": "DVaSelfDestructNuclearOption|DVaSelfDestructNuclearOption|E|Level4",
+            "talentId": "DVaSelfDestructNuclearOption",
+            "buttonId": "DVaSelfDestructNuclearOption",
+            "abilityId": "DVaMechSelfDestruct",
+            "name": "Nuclear Option",
+            "icon": "storm_ui_icon_dva_selfdestruct.png",
+            "shortText": "Empower Fusion Cannons and Self-Destruct",
+            "fullText": "Hitting your self-destructing Mech with Big Shot causes it to self-destruct <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">40%</c> faster.<n/><n/><c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Passive:</c> When Fusion Cannons deal bonus damage to an enemy Hero, gain <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.25</c> Self-Destruct Charge.",
+            "abilityType": "E",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 3,
+            "tooltipAbilityLinkIds": [
+              "DVaMechSelfDestruct|DVaMechSelfDestruct|E",
+              "DVaPilotBigShot|DVaPilotBigShot|Heroic",
+              "DVaMechPilotSelfDestruct|DVaMechSelfDestruct|Active"
+            ]
+          }
+        ],
+        "Level7": [
+          {
+            "linkId": "DvaGetOnThePoint|DvaGetOnThePoint|Q|Level7",
+            "talentId": "DvaGetOnThePoint",
+            "buttonId": "DvaGetOnThePoint",
+            "abilityId": "DVaBoostersOn",
+            "name": "Get On The Point!",
+            "icon": "storm_ui_icon_dva_boosters.png",
+            "shortText": "Reduce Boosters cooldown, grants allies move speed",
+            "fullText": "Casting Boosters grants nearby allies <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">20%</c> Movement Speed for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> seconds. <n/><n/><c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Passive: </c>If D.Va has not taken damage in the last <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c> seconds, Boosters' cooldown refreshes <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">100%</c> faster.",
+            "abilityType": "Q",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 1,
+            "tooltipAbilityLinkIds": [
+              "DVaBoostersOn|DVaMechBoosters|Q"
+            ]
+          },
+          {
+            "linkId": "DVaBoostersHitTheNitrous|DVaBoostersHitTheNitrous|Q|Level7",
+            "talentId": "DVaBoostersHitTheNitrous",
+            "buttonId": "DVaBoostersHitTheNitrous",
+            "abilityId": "DVaBoostersOn",
+            "name": "Hit the Nitrous",
+            "icon": "storm_ui_icon_dva_boosters_a.png",
+            "shortText": "Boosters give extra immediate speed, stuns",
+            "fullText": "The initial speed bonus of Boosters is increased to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">300%</c>, then decays to normal boost speed over <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds. During this time, Boosters Stuns for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds.",
+            "abilityType": "Q",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 2,
+            "tooltipAbilityLinkIds": [
+              "DVaBoostersOn|DVaMechBoosters|Q"
+            ]
+          },
+          {
+            "linkId": "DVaDefenseMatrixFusionGenerator|DVaDefenseMatrixFusionGenerator|W|Level7",
+            "talentId": "DVaDefenseMatrixFusionGenerator",
+            "buttonId": "DVaDefenseMatrixFusionGenerator",
+            "abilityId": "DVaMechDefenseMatrixOn",
+            "name": "Fusion Generator",
+            "icon": "storm_ui_icon_dva_defensematrix.png",
+            "shortText": "Defense Matrix adds Self-Destruct Charge",
+            "fullText": "Every time an enemy Hero deals damage while inside Defense Matrix, D.Va's Self-Destruct Charge increases by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1%</c>. Max of <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">20%</c> Charge gained per use. <n/><n/><c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Passive: </c>While at full Self-Destruct charge, Fusion Cannons' bonus damage is increased to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">100%</c>.",
+            "abilityType": "W",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 3,
+            "tooltipAbilityLinkIds": [
+              "DVaMechDefenseMatrixOn|DVaMechDefenseMatrix|W",
+              "DVaMechDefenseMatrixRetarget|DVaRetargetDefenseMatrix|W"
+            ]
+          }
+        ],
+        "Level10": [
+          {
+            "linkId": "DVaBunnyHop|DVaBunnyHopOn|Heroic|Level10",
+            "talentId": "DVaBunnyHop",
+            "buttonId": "DVaBunnyHopOn",
+            "abilityId": "DVaMechBunnyHopHeroic",
+            "name": "Bunny Hop",
+            "icon": "storm_ui_icon_dva_bunnyhop.png",
+            "cooldownText": "Cooldown: 70 seconds",
+            "shortText": "Become Unstoppable and Stun nearby Heroes",
+            "fullText": "D.Va's Mech becomes Unstoppable and stomps every <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds, dealing <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">78</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage in a large area. Every <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">4th</c> consecutive hit on a Hero deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">80%</c> more damage and Stuns them for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds.<n/><n/>Lasts for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">4</c> seconds.<n/><n/>Requires Mech Mode.",
+            "abilityType": "Heroic",
+            "isQuest": false,
+            "upgradesAbilityType": false,
+            "hasHotkey": true,
+            "sort": 1
+          },
+          {
+            "linkId": "DVaMicroMissiles|DVaMicroMissiles|Heroic|Level10",
+            "talentId": "DVaMicroMissiles",
+            "buttonId": "DVaMicroMissiles",
+            "abilityId": "DVaMicroMissiles",
+            "name": "Micro Missiles",
+            "icon": "storm_ui_icon_dva_micromissiles.png",
+            "cooldownText": "Charge Cooldown: 19 seconds",
+            "shortText": "Fire a stream of missiles that damage and Slow ",
+            "fullText": "After <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">.375</c> seconds, Channel to launch a volley of <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">12 </c>missiles in a target direction. Each missile impacts the first enemy in its path, dealing <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">40</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage in a small area and Slowing by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">30%</c> for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c> seconds.<n/><n/>Stores <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c> charges with a <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> second cooldown between each use.<n/><n/>Requires Mech Mode.",
+            "abilityType": "Heroic",
+            "isQuest": false,
+            "upgradesAbilityType": false,
+            "hasHotkey": true,
+            "sort": 2
+          }
+        ],
+        "Level13": [
+          {
+            "linkId": "DVaTargetLocked|DVaTargetLocked|W|Level13",
+            "talentId": "DVaTargetLocked",
+            "buttonId": "DVaTargetLocked",
+            "abilityId": "DVaMechDefenseMatrixOn",
+            "name": "Target Locked",
+            "icon": "storm_ui_icon_dva_defensematrix.png",
+            "shortText": "Defense Matrix lowers Armor, Slows",
+            "fullText": "Enemy Heroes that remain in your Defense Matrix for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.75</c> seconds have their Armor reduced by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">15</c> and their Movement Speed reduced by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c> for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> seconds.",
+            "abilityType": "W",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 1,
+            "tooltipAbilityLinkIds": [
+              "DVaMechDefenseMatrixOn|DVaMechDefenseMatrix|W",
+              "DVaMechDefenseMatrixRetarget|DVaRetargetDefenseMatrix|W"
+            ]
+          },
+          {
+            "linkId": "DVaGoodToGo|DVaGoodToGo|Trait|Level13",
+            "talentId": "DVaGoodToGo",
+            "buttonId": "DVaGoodToGo",
+            "abilityId": ":PASSIVE:",
+            "name": "Good To Go",
+            "icon": "storm_ui_icon_dva_pilotmode.png",
+            "shortText": "Unlock extra Pilot Mode abilities",
+            "fullText": "<c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Pilot Mode:</c> Unlocks the Torpedo Dash and Concussive Pulse abilities.<n/><n/><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">Torpedo Dash:</c> Dash a short distance. <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10</c> second cooldown.<n/><n/><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">Concussive Pulse:</c> Deal <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">120</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage to enemies in a cone and knock them back. <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10</c> second cooldown.",
+            "abilityType": "Trait",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": false,
+            "sort": 2,
+            "tooltipAbilityLinkIds": [
+              "DVaPilotTorpedoDash|DVaPilotTorpedoDashAbility|Q",
+              "DVaPilotConcussivePulse|DVaPilotConcussivePulseAbility|W"
+            ]
+          },
+          {
+            "linkId": "DVaBigShotPewPewPew|DVaBigShotPewPewPew|Trait|Level13",
+            "talentId": "DVaBigShotPewPewPew",
+            "buttonId": "DVaBigShotPewPewPew",
+            "abilityId": ":PASSIVE:",
+            "name": "Pew! Pew! Pew!",
+            "icon": "storm_ui_icon_dva_bigshot.png",
+            "shortText": "Big Shot fires multiple pulses",
+            "fullText": "<c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Pilot Mode: </c>Instead of a single shot, Big Shot fires <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> shots over <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds. Each shot deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">75%</c> damage.",
+            "abilityType": "Trait",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": false,
+            "sort": 3,
+            "tooltipAbilityLinkIds": [
+              "DVaPilotBigShot|DVaPilotBigShot|Heroic"
+            ]
+          }
+        ],
+        "Level16": [
+          {
+            "linkId": "DVaInForTheKill|DVaInForTheKill|Q|Level16",
+            "talentId": "DVaInForTheKill",
+            "buttonId": "DVaInForTheKill",
+            "abilityId": "DVaBoostersOn",
+            "name": "In For The Kill",
+            "icon": "storm_ui_icon_dva_boosters.png",
+            "shortText": "Boosters grants a Shield, increases attack damage",
+            "fullText": "Casting Boosters grants a Shield equal to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10%</c> of maximum life for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2.5</c> seconds. Each Enemy Hero hit by Boosters increases D.Va's Mech's Basic Attack damage by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10%</c> for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">5</c> seconds, stacking up to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">5</c> times.",
+            "abilityType": "Q",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 1,
+            "tooltipAbilityLinkIds": [
+              "DVaBoostersOn|DVaMechBoosters|Q"
+            ]
+          },
+          {
+            "linkId": "DVaDefenseMatrixDivertingPower|DVaDefenseMatrixDivertingPower|W|Level16",
+            "talentId": "DVaDefenseMatrixDivertingPower",
+            "buttonId": "DVaDefenseMatrixDivertingPower",
+            "abilityId": "DVaMechDefenseMatrixOn",
+            "name": "Diverting Power",
+            "icon": "storm_ui_icon_dva_defensematrix.png",
+            "shortText": "Increase Defense Matrix area, adds healing",
+            "fullText": "Defense Matrix's area grows drastically in size and each time it reduces damage dealt to Heroes D.Va's Mech is healed for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">31</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> Health.",
+            "abilityType": "W",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 2,
+            "tooltipAbilityLinkIds": [
+              "DVaMechDefenseMatrixOn|DVaMechDefenseMatrix|W",
+              "DVaMechDefenseMatrixRetarget|DVaRetargetDefenseMatrix|W"
+            ]
+          },
+          {
+            "linkId": "DVaMechEmergencyShielding|DVaMechEmergencyShielding|Trait|Level16",
+            "talentId": "DVaMechEmergencyShielding",
+            "buttonId": "DVaMechEmergencyShielding",
+            "abilityId": ":PASSIVE:",
+            "name": "Emergency Shielding",
+            "icon": "storm_ui_icon_dva_mechmode.png",
+            "shortText": "Mech gains a Shield instead of dying",
+            "fullText": "When D.Va's Mech would be destroyed, it instead gains a Shield that absorbs <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">290</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage over <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">8</c> seconds.<n/><n/>This effect has a <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">30</c> second cooldown.",
+            "abilityType": "Trait",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": false,
+            "sort": 3,
+            "tooltipAbilityLinkIds": [
+              ":PASSIVE:|DVaMechMechMode|Trait"
+            ]
+          }
+        ],
+        "Level20": [
+          {
+            "linkId": "DVaBunnyHopStopAndPop|DVaBunnyHopStopAndPop|Heroic|Level20",
+            "talentId": "DVaBunnyHopStopAndPop",
+            "buttonId": "DVaBunnyHopStopAndPop",
+            "abilityId": "DVaMechBunnyHopHeroic",
+            "name": "Stop and Pop",
+            "icon": "storm_ui_icon_dva_bunnyhop.png",
+            "shortText": "Bunny Hop lasts longer, paused if stationary",
+            "fullText": "Increase Bunny Hop's duration by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">4</c> seconds, and it does not decay while D.Va's Mech is stationary.",
+            "abilityType": "Heroic",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 1,
+            "tooltipAbilityLinkIds": [
+              "DVaMechBunnyHopHeroic|DVaBunnyHopOn|Heroic"
+            ],
+            "prerequisiteTalentIds": [
+              "DVaBunnyHop"
+            ]
+          },
+          {
+            "linkId": "DVaTimingAttack|DVaTimingAttack|Heroic|Level20",
+            "talentId": "DVaTimingAttack",
+            "buttonId": "DVaTimingAttack",
+            "abilityId": "DVaMicroMissiles",
+            "name": "Timing Attack",
+            "icon": "storm_ui_icon_dva_micromissiles.png",
+            "shortText": "Gain a charge, Hero hits reduce cooldown",
+            "fullText": "Micro Missiles gains an additional charge. Each time Micro Missiles hits an enemy Hero, reduce its cooldown by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds and charge cooldown by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.25</c> seconds.",
+            "abilityType": "Heroic",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 2,
+            "tooltipAbilityLinkIds": [
+              "DVaMicroMissiles|DVaMicroMissiles|Heroic"
+            ],
+            "prerequisiteTalentIds": [
+              "DVaMicroMissiles"
+            ]
+          },
+          {
+            "linkId": "DVaHeadshot|DVaHeadshot|Trait|Level20",
+            "talentId": "DVaHeadshot",
+            "buttonId": "DVaHeadshot",
+            "abilityId": ":PASSIVE:",
+            "name": "Headshot!",
+            "icon": "storm_ui_icon_dva_bigshot.png",
+            "shortText": "Increase Big Shot damage, reduce cooldown",
+            "fullText": "<c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Pilot Mode:</c> Increase Big Shot's damage by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">75%</c> and reduce its cooldown by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c> seconds.",
+            "abilityType": "Trait",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": false,
+            "sort": 3,
+            "tooltipAbilityLinkIds": [
+              "DVaPilotBigShot|DVaPilotBigShot|Heroic"
+            ]
+          },
+          {
+            "linkId": "DVaMechAblativeArmor|DVaMechAblativeArmor|Trait|Level20",
+            "talentId": "DVaMechAblativeArmor",
+            "buttonId": "DVaMechAblativeArmor",
+            "abilityId": ":PASSIVE:",
+            "name": "Ablative Armor",
+            "icon": "storm_ui_icon_dva_mechmode.png",
+            "shortText": "Heal for portion of Spell damage taken",
+            "fullText": "<c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">45%</c> of Spell damage dealt to D.Va's Mech is returned as healing over <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">4 </c>seconds.",
+            "abilityType": "Trait",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": false,
+            "sort": 4,
+            "tooltipAbilityLinkIds": [
+              ":PASSIVE:|DVaMechMechMode|Trait"
+            ]
+          }
+        ]
+      },
+      "heroUnits": {
+        "HeroDVaPilot": {
+          "name": "D.Va",
+          "radius": 0.625,
+          "innerRadius": 0.625,
+          "sight": 12,
+          "speed": 4.8398,
+          "attributes": [
+            "Heroic"
+          ],
+          "scalingLinkIds": [
+            "HeroDummyVeterancy"
+          ],
+          "life": {
+            "amount": 1109,
+            "scale": 0.04,
+            "regenRate": 2.5664,
+            "regenScale": 0.04,
+            "type": "Health"
+          },
+          "energy": {
+            "amount": 100,
+            "regenRate": 2.1992,
+            "type": "Charge"
+          },
+          "playstyles": [
+            "RoleAutoAttacker"
+          ],
+          "portraits": {
+            "minimap": "storm_ui_minimapicon_dva.png",
+            "targetInfo": "storm_ui_ingame_partyframe_dva.png"
+          },
+          "weapons": [
+            {
+              "nameId": "DVaPilotWeapon",
+              "isDisabled": false,
+              "range": 5.5,
+              "minimumRange": 0,
+              "period": 0.25,
+              "damage": 55,
+              "damageScale": 0.04
+            }
+          ],
+          "abilities": {
+            "Basic": [
+              {
+                "linkId": "DVaPilotTorpedoDash|DVaPilotTorpedoDashAbility|Q",
+                "abilityId": "DVaPilotTorpedoDash",
+                "buttonId": "DVaPilotTorpedoDashAbility",
+                "name": "Torpedo Dash",
+                "icon": "storm_ui_icon_dva_jetpackattack.png",
+                "cooldownText": "Cooldown: 10 seconds",
+                "shortText": "Dash towards target location",
+                "fullText": "Dash towards the target location, passing through enemies along the way.",
+                "abilityType": "Q"
+              },
+              {
+                "linkId": "DVaPilotConcussivePulse|DVaPilotConcussivePulseAbility|W",
+                "abilityId": "DVaPilotConcussivePulse",
+                "buttonId": "DVaPilotConcussivePulseAbility",
+                "name": "Concussive Pulse",
+                "icon": "storm_ui_icon_dva_concussivecharge.png",
+                "cooldownText": "Cooldown: 10 seconds",
+                "shortText": "Damage and knockback nearby enemies",
+                "fullText": "Deal <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">120</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage to enemies in a cone and knock them back.",
+                "abilityType": "W"
+              },
+              {
+                "linkId": "DVaPilotCallMech|DVaPilotCallMech|E",
+                "abilityId": "DVaPilotCallMech",
+                "buttonId": "DVaPilotCallMech",
+                "name": "Call Mech",
+                "icon": "storm_ui_icon_dva_callmech.png",
+                "cooldownText": "Cooldown: 45 seconds",
+                "fullText": "Call a new Mech and enter Mech Mode.<n/><n/>Basic Attacks lower this cooldown by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds each.",
+                "abilityType": "E"
+              }
+            ],
+            "Heroic": [
+              {
+                "linkId": "DVaPilotBigShot|DVaPilotBigShot|Heroic",
+                "abilityId": "DVaPilotBigShot",
+                "buttonId": "DVaPilotBigShot",
+                "name": "Big Shot",
+                "icon": "storm_ui_icon_dva_bigshot.png",
+                "cooldownText": "Cooldown: 6 seconds",
+                "shortText": "Damage and Slow enemies in a line as a Pilot",
+                "fullText": "Deal <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">150</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage to all enemies in a line. Heroes hit have their Movement Speed Slowed by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c> for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1.5</c> seconds. The cooldown of Call Mech is reduced by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">5</c> seconds for each enemy Hero hit.<n/><n/>Requires Pilot Mode.",
+                "abilityType": "Heroic"
+              }
+            ],
+            "Trait": [
+              {
+                "linkId": ":PASSIVE:|DVaPilotPilotMode|Trait",
+                "abilityId": ":PASSIVE:",
+                "buttonId": "DVaPilotPilotMode",
+                "name": "Pilot Mode",
+                "icon": "storm_ui_icon_dva_pilotmode.png",
+                "fullText": "Basic Attacks reduce the cooldown of Call Mech by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds. As a Pilot, D.Va only awards <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> of a normal Hero's experience upon dying.",
+                "abilityType": "Trait"
+              }
+            ],
+            "Mount": [
+              {
+                "linkId": "Mount|SummonMount|Z",
+                "abilityId": "Mount",
+                "buttonId": "SummonMount",
+                "name": "Summon Mount",
+                "icon": "storm_ui_icon_generic_mount.png",
+                "cooldownText": "Cooldown: 4 seconds",
+                "fullText": "After Channeling for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1</c> second, gain <s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">30%</s> Movement Speed.",
+                "abilityType": "Z"
+              }
+            ],
+            "Activable": [
+              {
+                "linkId": "DVaMechPilotSelfDestruct|DVaMechSelfDestruct|Active",
+                "abilityId": "DVaMechPilotSelfDestruct",
+                "buttonId": "DVaMechSelfDestruct",
+                "name": "Self-Destruct",
+                "icon": "storm_ui_icon_dva_selfdestruct.png",
+                "charges": {
+                  "countMax": 100,
+                  "countUse": 100,
+                  "isCountHidden": true
+                },
+                "shortText": "Eject from the Mech, setting it to self-destruct for massive damage",
+                "fullText": "Eject from the Mech, setting it to self-destruct after <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">4</c> seconds. Deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">400</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1100</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage in a large area, depending on distance from center. Deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> damage against Structures.<n/><n/><c val=\"FF8000\">Gain </c><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1%</c><c val=\"FF8000\"> Charge for every </c><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c><c val=\"FF8000\"> seconds spent Basic Attacking, and </c><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c><c val=\"FF8000\"> Charge per </c><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">100%</c><c val=\"FF8000\"> of Mech Health lost.</c>",
+                "abilityType": "Active"
+              }
+            ],
+            "Hearth": [
+              {
+                "linkId": "Hearthstone|Hearthstone|B",
+                "abilityId": "Hearthstone",
+                "buttonId": "Hearthstone",
+                "name": "Hearthstone",
+                "icon": "storm_ui_icon_miscrune_1.png",
+                "fullText": "After Channeling for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">6</c> seconds, teleport back to the Hall of Storms, instantly restoring <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1125</c> Health and <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">150</c> Mana.",
+                "abilityType": "B"
+              }
+            ]
+          },
+          "subAbilities": {
+            "Mount|SummonMount|Z": {
+              "Mount": [
+                {
+                  "linkId": "Dismount|UnsummonMount|Z",
+                  "abilityId": "Dismount",
+                  "buttonId": "UnsummonMount",
+                  "name": "Unsummon Mount",
+                  "icon": "storm_ui_icon_generic_cancel_mount.png",
+                  "toggleCooldown": 0.1,
+                  "fullText": "Dismounts you.",
+                  "abilityType": "Z"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
     "Deathwing": {
       "name": "Deathwing",
       "unitId": "HeroDeathwing",
@@ -16650,860 +17504,6 @@
             ]
           }
         ]
-      }
-    },
-    "DVa": {
-      "name": "D.Va",
-      "sortName": "DVa",
-      "unitId": "HeroDVaMech",
-      "hyperlinkId": "DVa",
-      "attributeId": "DVA0",
-      "title": "MEKA Pilot",
-      "franchise": "Overwatch",
-      "rarity": "Epic",
-      "releaseDate": "2017-05-16",
-      "difficulty": "Medium",
-      "isMelee": false,
-      "gender": "Female",
-      "radius": 1.1875,
-      "innerRadius": 0.9375,
-      "sight": 12,
-      "speed": 4.8398,
-      "attributes": [
-        "Heroic"
-      ],
-      "scalingLinkIds": [
-        "HeroDummyVeterancy"
-      ],
-      "defaultMountId": "HorseCommon",
-      "roles": [
-        "Warrior"
-      ],
-      "expandedRole": "Bruiser",
-      "ratings": {
-        "complexity": 6,
-        "damage": 4,
-        "survivability": 8,
-        "utility": 8
-      },
-      "portraits": {
-        "heroSelect": "storm_ui_ingame_heroselect_btn_dva.png",
-        "leaderboard": "storm_ui_ingame_hero_leaderboard_dva.png",
-        "loading": "storm_ui_ingame_hero_loadingscreen_dva.png",
-        "partyPanel": "storm_ui_ingame_partypanel_btn_dva.png",
-        "target": "ui_targetportrait_hero_dva.png",
-        "draftScreen": "storm_ui_glues_draft_portrait_dva.png",
-        "partyFrames": [
-          "storm_ui_ingame_partyframe_dva.png"
-        ],
-        "minimap": "storm_ui_minimapicon_dva_mech.png",
-        "targetInfo": "storm_ui_ingame_partyframe_dva_mech.png"
-      },
-      "searchText": "Dva Diva Hana Song Overwatch OW Human Stun Slow Offlaner",
-      "description": "A hard-to-kill Bruiser that can peel enemies away from her allies with high disruption.",
-      "infoText": "Hana Song, also known as \"D.Va,\" is both a world champion professional gamer and a burgeoning global icon. As a member of South Korea’s elite MEKA unit, she fights to protect her homeland from the colossal omnic threat lurking within the East China Sea.",
-      "life": {
-        "amount": 2150,
-        "scale": 0.04,
-        "regenRate": 4.4804,
-        "regenScale": 0.04,
-        "type": "Health"
-      },
-      "energy": {
-        "amount": 100,
-        "regenRate": 0,
-        "type": "Charge"
-      },
-      "playstyles": [
-        "BodyBlocker",
-        "Escaper",
-        "Overconfident",
-        "RoleTank"
-      ],
-      "weapons": [
-        {
-          "nameId": "DVaMechWeapon",
-          "isDisabled": false,
-          "range": 3.75,
-          "minimumRange": 0,
-          "period": 0.25,
-          "damage": 22,
-          "damageScale": 0.04
-        }
-      ],
-      "skinIds": [
-        "DVaDeathwing",
-        "DVaTerran",
-        "DVaUltimate"
-      ],
-      "variationSkinIds": [
-        "DVaBaseVar1",
-        "DVaBaseVar2",
-        "DVaBaseVar3",
-        "DVaBaseVar4",
-        "DVaBaseVar5"
-      ],
-      "voiceLineIds": [
-        "DVaBase_VoiceLine01",
-        "DVaBase_VoiceLine02",
-        "DVaBase_VoiceLine03",
-        "DVaBase_VoiceLine04",
-        "DVaBase_VoiceLine05"
-      ],
-      "mountCategoryIds": [
-        "Ride",
-        "Ridebeast",
-        "Ridebike",
-        "Ridesurf"
-      ],
-      "abilities": {
-        "Basic": [
-          {
-            "linkId": "DVaBoostersOn|DVaMechBoosters|Q",
-            "abilityId": "DVaBoostersOn",
-            "buttonId": "DVaMechBoosters",
-            "name": "Boosters",
-            "icon": "storm_ui_icon_dva_boosters.png",
-            "toggleCooldown": 0.0625,
-            "cooldownText": "Cooldown: 10 seconds",
-            "shortText": "Move fast and knockback enemies",
-            "fullText": "Increase D.Va's Movement Speed by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">115%</c> for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1.75</c> seconds. Enemies that are hit take <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">135</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage and are knocked away. <n/><n/>D.Va cannot be Slowed while Boosters are active, and each enemy can only be hit once per use.",
-            "abilityType": "Q"
-          },
-          {
-            "linkId": "DVaMechDefenseMatrixOn|DVaMechDefenseMatrix|W",
-            "abilityId": "DVaMechDefenseMatrixOn",
-            "buttonId": "DVaMechDefenseMatrix",
-            "name": "Defense Matrix",
-            "icon": "storm_ui_icon_dva_defensematrix.png",
-            "toggleCooldown": 0.0625,
-            "cooldownText": "Cooldown: 12 seconds",
-            "shortText": "Reduce damage of enemy Heroes in an area",
-            "fullText": "Project a defensive field in the target direction for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> seconds, reducing the damage dealt by enemy Heroes inside it by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">60%</c>.<n/><n/>Activate again to change the angle of projection.<n/><n/>Damage dealt to the Mech from enemies within Defense Matrix still grants the same amount of Self-Destruct Charge.",
-            "abilityType": "W"
-          },
-          {
-            "linkId": "DVaMechSelfDestruct|DVaMechSelfDestruct|E",
-            "abilityId": "DVaMechSelfDestruct",
-            "buttonId": "DVaMechSelfDestruct",
-            "name": "Self-Destruct",
-            "icon": "storm_ui_icon_dva_selfdestruct.png",
-            "charges": {
-              "countMax": 100,
-              "countUse": 100,
-              "isCountHidden": true
-            },
-            "shortText": "Eject from the Mech, setting it to self-destruct for massive damage",
-            "fullText": "Eject from the Mech, setting it to self-destruct after <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">4</c> seconds. Deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">400</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1100</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage in a large area, depending on distance from center. Deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> damage against Structures.<n/><n/><c val=\"FF8000\">Gain </c><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1%</c><c val=\"FF8000\"> Charge for every </c><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c><c val=\"FF8000\"> seconds spent Basic Attacking, and </c><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c><c val=\"FF8000\"> Charge per </c><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">100%</c><c val=\"FF8000\"> of Mech Health lost.</c>",
-            "abilityType": "E"
-          }
-        ],
-        "Heroic": [
-          {
-            "linkId": "DVaMechBunnyHopHeroic|DVaBunnyHopOn|Heroic",
-            "abilityId": "DVaMechBunnyHopHeroic",
-            "buttonId": "DVaBunnyHopOn",
-            "name": "Bunny Hop",
-            "icon": "storm_ui_icon_dva_bunnyhop.png",
-            "cooldownText": "Cooldown: 70 seconds",
-            "shortText": "Become Unstoppable and Stun nearby Heroes",
-            "fullText": "D.Va's Mech becomes Unstoppable and stomps every <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds, dealing <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">78</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage in a large area. Every <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">4th</c> consecutive hit on a Hero deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">80%</c> more damage and Stuns them for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds.<n/><n/>Lasts for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">4</c> seconds.<n/><n/>Requires Mech Mode.",
-            "abilityType": "Heroic"
-          },
-          {
-            "linkId": "DVaMicroMissiles|DVaMicroMissiles|Heroic",
-            "abilityId": "DVaMicroMissiles",
-            "buttonId": "DVaMicroMissiles",
-            "name": "Micro Missiles",
-            "icon": "storm_ui_icon_dva_micromissiles.png",
-            "charges": {
-              "countMax": 2,
-              "countStart": 2,
-              "countUse": 1,
-              "recastCooldown": 3,
-              "isCountHidden": false
-            },
-            "cooldownText": "Charge Cooldown: 19 seconds",
-            "shortText": "Fire a stream of missiles that damage and Slow ",
-            "fullText": "After <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">.375</c> seconds, Channel to launch a volley of <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">12 </c>missiles in a target direction. Each missile impacts the first enemy in its path, dealing <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">40</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage in a small area and Slowing by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">30%</c> for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c> seconds.<n/><n/>Stores <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c> charges with a <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> second cooldown between each use.<n/><n/>Requires Mech Mode.",
-            "abilityType": "Heroic"
-          }
-        ],
-        "Trait": [
-          {
-            "linkId": ":PASSIVE:|DVaMechMechMode|Trait",
-            "abilityId": ":PASSIVE:",
-            "buttonId": "DVaMechMechMode",
-            "name": "Mech Mode",
-            "icon": "storm_ui_icon_dva_mechmode.png",
-            "shortText": "D.Va can eject from her Mech and continue to fight",
-            "fullText": "When D.Va's Mech dies, she is ejected out after <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.75</c> seconds and can continue to fight. D.Va's Mech only awards <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> of a normal Hero's experience upon dying.<n/><n/><s val=\"cbe8ff-ffffff\" hlt-name=\"StandardTooltipHeader\">Fusion Cannons</s><n/><n/>D.Va's Mech Basic Attacks deal <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">22</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage in a large area every <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.25</c> seconds. Deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">40%</c> bonus damage against enemies very close to the Mech.",
-            "abilityType": "Trait"
-          }
-        ],
-        "Mount": [
-          {
-            "linkId": ":PASSIVE:|DVaMechanizedWalker|Z",
-            "abilityId": ":PASSIVE:",
-            "buttonId": "DVaMechanizedWalker",
-            "name": "Mechanized Walker",
-            "icon": "storm_ui_icon_dva_mount.png",
-            "shortText": "While in her Mech, D.Va can shoot while moving, but her Movement Speed is reduced.",
-            "fullText": "D.Va's Mech can shoot while moving. While shooting or channeling an ability, the Mech's Movement Speed is quickly reduced by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c>.",
-            "abilityType": "Z"
-          }
-        ],
-        "Hearth": [
-          {
-            "linkId": "Hearthstone|Hearthstone|B",
-            "abilityId": "Hearthstone",
-            "buttonId": "Hearthstone",
-            "name": "Hearthstone",
-            "icon": "storm_ui_icon_miscrune_1.png",
-            "fullText": "After Channeling for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">6</c> seconds, teleport back to the Hall of Storms, instantly restoring <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1125</c> Health and <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">150</c> Mana.",
-            "abilityType": "B"
-          }
-        ]
-      },
-      "subAbilities": {
-        "DVaBoostersOn|DVaMechBoosters|Q": {
-          "Basic": [
-            {
-              "linkId": "DVaBoostersOff|DVaMechCancelBoosters|Q",
-              "abilityId": "DVaBoostersOff",
-              "buttonId": "DVaMechCancelBoosters",
-              "name": "Cancel Boosters",
-              "icon": "hud_btn_bg_ability_cancel.png",
-              "toggleCooldown": 0.0625,
-              "shortText": "Cancel Boosters",
-              "fullText": "Cancel Boosters",
-              "abilityType": "Q"
-            }
-          ]
-        },
-        "DVaMechDefenseMatrixOn|DVaMechDefenseMatrix|W": {
-          "Basic": [
-            {
-              "linkId": "DVaMechDefenseMatrixRetarget|DVaRetargetDefenseMatrix|W",
-              "abilityId": "DVaMechDefenseMatrixRetarget",
-              "buttonId": "DVaRetargetDefenseMatrix",
-              "name": "Retarget Defense Matrix",
-              "icon": "storm_ui_icon_dva_defensematrix_a.png",
-              "toggleCooldown": 0.5,
-              "shortText": "Retarget Defense Matrix",
-              "fullText": "Retarget Defense Matrix",
-              "abilityType": "W"
-            }
-          ],
-          "Trait": [
-            {
-              "linkId": "DvaCancelDefenseMatrix|DvaCancelDefenseMatrix|Trait",
-              "abilityId": "DvaCancelDefenseMatrix",
-              "buttonId": "DvaCancelDefenseMatrix",
-              "name": "Cancel Defense Matrix",
-              "icon": "hud_btn_bg_ability_cancel.png",
-              "shortText": "Stop channeling Defense Matrix",
-              "fullText": "Stop channeling Defense Matrix",
-              "abilityType": "Trait"
-            }
-          ]
-        },
-        "DVaMechBunnyHopHeroic|DVaBunnyHopOn|Heroic": {
-          "Heroic": [
-            {
-              "linkId": "DVaMechBunnyHopHeroic|DVaBunnyHopOff|Heroic",
-              "abilityId": "DVaMechBunnyHopHeroic",
-              "buttonId": "DVaBunnyHopOff",
-              "name": "Bunny Hop",
-              "icon": "hud_btn_bg_ability_cancel.png",
-              "cooldownText": "Cooldown: 70 seconds",
-              "shortText": "Cancel Bunny Hop",
-              "fullText": "Cancel Bunny Hop",
-              "abilityType": "Heroic"
-            }
-          ]
-        },
-        "DVaLiquidCooling|DVaLiquidCooling|Active|Level1": {
-          "Activable": [
-            {
-              "linkId": "DVaLiquidCoolingAbility|DVaLiquidCooling|Active",
-              "abilityId": "DVaLiquidCoolingAbility",
-              "buttonId": "DVaLiquidCooling",
-              "name": "Liquid Cooling",
-              "icon": "storm_ui_icon_dva_mechmode_b.png",
-              "cooldownText": "Cooldown: 50 seconds",
-              "shortText": "Empower Healing Fountain in Mech Mode",
-              "fullText": "Activate to gain the effects of Healing Fountain. Requires Mech Mode.<n/><n/><c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Passive:</c> While in Mech Mode, Healing Fountain's cooldown is reduced to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50</c> seconds and its effects last <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> longer.",
-              "abilityType": "Active"
-            }
-          ]
-        }
-      },
-      "talents": {
-        "Level1": [
-          {
-            "linkId": "DVaFullMetal|DVaFullMetal|Trait|Level1",
-            "talentId": "DVaFullMetal",
-            "buttonId": "DVaFullMetal",
-            "abilityId": ":PASSIVE:",
-            "name": "Full Metal",
-            "icon": "storm_ui_icon_dva_mechmode.png",
-            "shortText": "Increase Mech Health, Fusion Cannons heal",
-            "fullText": "D.Va's Mech gains <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10%</c> increased Health and its Fusion Cannons heal for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">16%</c> of the damage dealt to enemies in its bonus area.",
-            "abilityType": "Trait",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": false,
-            "sort": 1,
-            "tooltipAbilityLinkIds": [
-              ":PASSIVE:|DVaMechMechMode|Trait"
-            ]
-          },
-          {
-            "linkId": "DVaMechProMoves|DVaMechProMoves|Trait|Level1",
-            "talentId": "DVaMechProMoves",
-            "buttonId": "DVaMechProMoves",
-            "abilityId": ":PASSIVE:",
-            "name": "Pro Moves",
-            "icon": "storm_ui_icon_dva_mechmode_a.png",
-            "shortText": "Taking damage increases Move Speed, Armor",
-            "fullText": "D.Va's Mech gains <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2%</c> Movement Speed and <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c> Armor every time it takes damage, stacking up to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">15</c> times. Stacks of this effect decay every <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds.<n/><n/>Basic Attacks against enemy Heroes in Pilot Mode reduce the cooldown of Call Mech by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1</c> additional second.",
-            "abilityType": "Trait",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": false,
-            "sort": 2,
-            "tooltipAbilityLinkIds": [
-              "DVaPilotCallMech|DVaPilotCallMech|E",
-              ":PASSIVE:|DVaMechMechMode|Trait"
-            ]
-          },
-          {
-            "linkId": "DVaLiquidCooling|DVaLiquidCooling|Active|Level1",
-            "talentId": "DVaLiquidCooling",
-            "buttonId": "DVaLiquidCooling",
-            "abilityId": "DVaLiquidCoolingAbility",
-            "name": "Liquid Cooling",
-            "icon": "storm_ui_icon_dva_mechmode_b.png",
-            "cooldownText": "Cooldown: 50 seconds",
-            "shortText": "Empower Healing Fountain in Mech Mode",
-            "fullText": "Activate to gain the effects of Healing Fountain. Requires Mech Mode.<n/><n/><c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Passive:</c> While in Mech Mode, Healing Fountain's cooldown is reduced to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50</c> seconds and its effects last <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> longer.",
-            "abilityType": "Active",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": false,
-            "sort": 3,
-            "tooltipAbilityLinkIds": [
-              ":PASSIVE:|DVaMechMechMode|Trait"
-            ]
-          }
-        ],
-        "Level4": [
-          {
-            "linkId": "DVaBoostersRushdown|DVaBoostersRushdown|Q|Level4",
-            "talentId": "DVaBoostersRushdown",
-            "buttonId": "DVaBoostersRushdown",
-            "abilityId": "DVaBoostersOn",
-            "name": "Rush-down",
-            "icon": "storm_ui_icon_dva_boosters.png",
-            "shortText": "Boosters steals Health, increase non-hero damage",
-            "fullText": "Boosters deals an additional <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2% </c>of maximum Health as damage to Heroes and heals D.Va's Mech for the damage dealt. Boosters deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> increased damage to non-Heroic enemies.",
-            "abilityType": "Q",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 1,
-            "tooltipAbilityLinkIds": [
-              "DVaBoostersOn|DVaMechBoosters|Q"
-            ]
-          },
-          {
-            "linkId": "DVaDefenseMatrixAggressionMatrix|DVaDefenseMatrixAggressionMatrix|W|Level4",
-            "talentId": "DVaDefenseMatrixAggressionMatrix",
-            "buttonId": "DVaDefenseMatrixAggressionMatrix",
-            "abilityId": "DVaMechDefenseMatrixOn",
-            "name": "Aggression Matrix",
-            "icon": "storm_ui_icon_dva_defensematrix.png",
-            "shortText": "Defense Matrix reduces healing, lower cooldown",
-            "fullText": "Enemy Heroes within your Defense Matrix receive <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">35%</c> less healing.<n/><n/><c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Passive:</c> Basic Attacks against Heroes lower the cooldown of Defense Matrix by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.1875</c> seconds.",
-            "abilityType": "W",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 2,
-            "tooltipAbilityLinkIds": [
-              "DVaMechDefenseMatrixOn|DVaMechDefenseMatrix|W",
-              "DVaMechDefenseMatrixRetarget|DVaRetargetDefenseMatrix|W"
-            ]
-          },
-          {
-            "linkId": "DVaSelfDestructNuclearOption|DVaSelfDestructNuclearOption|E|Level4",
-            "talentId": "DVaSelfDestructNuclearOption",
-            "buttonId": "DVaSelfDestructNuclearOption",
-            "abilityId": "DVaMechSelfDestruct",
-            "name": "Nuclear Option",
-            "icon": "storm_ui_icon_dva_selfdestruct.png",
-            "shortText": "Empower Fusion Cannons and Self-Destruct",
-            "fullText": "Hitting your self-destructing Mech with Big Shot causes it to self-destruct <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">40%</c> faster.<n/><n/><c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Passive:</c> When Fusion Cannons deal bonus damage to an enemy Hero, gain <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.25</c> Self-Destruct Charge.",
-            "abilityType": "E",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 3,
-            "tooltipAbilityLinkIds": [
-              "DVaMechSelfDestruct|DVaMechSelfDestruct|E",
-              "DVaPilotBigShot|DVaPilotBigShot|Heroic",
-              "DVaMechPilotSelfDestruct|DVaMechSelfDestruct|Active"
-            ]
-          }
-        ],
-        "Level7": [
-          {
-            "linkId": "DvaGetOnThePoint|DvaGetOnThePoint|Q|Level7",
-            "talentId": "DvaGetOnThePoint",
-            "buttonId": "DvaGetOnThePoint",
-            "abilityId": "DVaBoostersOn",
-            "name": "Get On The Point!",
-            "icon": "storm_ui_icon_dva_boosters.png",
-            "shortText": "Reduce Boosters cooldown, grants allies move speed",
-            "fullText": "Casting Boosters grants nearby allies <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">20%</c> Movement Speed for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> seconds. <n/><n/><c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Passive: </c>If D.Va has not taken damage in the last <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c> seconds, Boosters' cooldown refreshes <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">100%</c> faster.",
-            "abilityType": "Q",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 1,
-            "tooltipAbilityLinkIds": [
-              "DVaBoostersOn|DVaMechBoosters|Q"
-            ]
-          },
-          {
-            "linkId": "DVaBoostersHitTheNitrous|DVaBoostersHitTheNitrous|Q|Level7",
-            "talentId": "DVaBoostersHitTheNitrous",
-            "buttonId": "DVaBoostersHitTheNitrous",
-            "abilityId": "DVaBoostersOn",
-            "name": "Hit the Nitrous",
-            "icon": "storm_ui_icon_dva_boosters_a.png",
-            "shortText": "Boosters give extra immediate speed, stuns",
-            "fullText": "The initial speed bonus of Boosters is increased to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">300%</c>, then decays to normal boost speed over <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds. During this time, Boosters Stuns for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds.",
-            "abilityType": "Q",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 2,
-            "tooltipAbilityLinkIds": [
-              "DVaBoostersOn|DVaMechBoosters|Q"
-            ]
-          },
-          {
-            "linkId": "DVaDefenseMatrixFusionGenerator|DVaDefenseMatrixFusionGenerator|W|Level7",
-            "talentId": "DVaDefenseMatrixFusionGenerator",
-            "buttonId": "DVaDefenseMatrixFusionGenerator",
-            "abilityId": "DVaMechDefenseMatrixOn",
-            "name": "Fusion Generator",
-            "icon": "storm_ui_icon_dva_defensematrix.png",
-            "shortText": "Defense Matrix adds Self-Destruct Charge",
-            "fullText": "Every time an enemy Hero deals damage while inside Defense Matrix, D.Va's Self-Destruct Charge increases by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1%</c>. Max of <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">20%</c> Charge gained per use. <n/><n/><c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Passive: </c>While at full Self-Destruct charge, Fusion Cannons' bonus damage is increased to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">100%</c>.",
-            "abilityType": "W",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 3,
-            "tooltipAbilityLinkIds": [
-              "DVaMechDefenseMatrixOn|DVaMechDefenseMatrix|W",
-              "DVaMechDefenseMatrixRetarget|DVaRetargetDefenseMatrix|W"
-            ]
-          }
-        ],
-        "Level10": [
-          {
-            "linkId": "DVaBunnyHop|DVaBunnyHopOn|Heroic|Level10",
-            "talentId": "DVaBunnyHop",
-            "buttonId": "DVaBunnyHopOn",
-            "abilityId": "DVaMechBunnyHopHeroic",
-            "name": "Bunny Hop",
-            "icon": "storm_ui_icon_dva_bunnyhop.png",
-            "cooldownText": "Cooldown: 70 seconds",
-            "shortText": "Become Unstoppable and Stun nearby Heroes",
-            "fullText": "D.Va's Mech becomes Unstoppable and stomps every <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds, dealing <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">78</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage in a large area. Every <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">4th</c> consecutive hit on a Hero deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">80%</c> more damage and Stuns them for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds.<n/><n/>Lasts for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">4</c> seconds.<n/><n/>Requires Mech Mode.",
-            "abilityType": "Heroic",
-            "isQuest": false,
-            "upgradesAbilityType": false,
-            "hasHotkey": true,
-            "sort": 1
-          },
-          {
-            "linkId": "DVaMicroMissiles|DVaMicroMissiles|Heroic|Level10",
-            "talentId": "DVaMicroMissiles",
-            "buttonId": "DVaMicroMissiles",
-            "abilityId": "DVaMicroMissiles",
-            "name": "Micro Missiles",
-            "icon": "storm_ui_icon_dva_micromissiles.png",
-            "cooldownText": "Charge Cooldown: 19 seconds",
-            "shortText": "Fire a stream of missiles that damage and Slow ",
-            "fullText": "After <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">.375</c> seconds, Channel to launch a volley of <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">12 </c>missiles in a target direction. Each missile impacts the first enemy in its path, dealing <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">40</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage in a small area and Slowing by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">30%</c> for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c> seconds.<n/><n/>Stores <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c> charges with a <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> second cooldown between each use.<n/><n/>Requires Mech Mode.",
-            "abilityType": "Heroic",
-            "isQuest": false,
-            "upgradesAbilityType": false,
-            "hasHotkey": true,
-            "sort": 2
-          }
-        ],
-        "Level13": [
-          {
-            "linkId": "DVaTargetLocked|DVaTargetLocked|W|Level13",
-            "talentId": "DVaTargetLocked",
-            "buttonId": "DVaTargetLocked",
-            "abilityId": "DVaMechDefenseMatrixOn",
-            "name": "Target Locked",
-            "icon": "storm_ui_icon_dva_defensematrix.png",
-            "shortText": "Defense Matrix lowers Armor, Slows",
-            "fullText": "Enemy Heroes that remain in your Defense Matrix for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.75</c> seconds have their Armor reduced by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">15</c> and their Movement Speed reduced by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c> for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> seconds.",
-            "abilityType": "W",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 1,
-            "tooltipAbilityLinkIds": [
-              "DVaMechDefenseMatrixOn|DVaMechDefenseMatrix|W",
-              "DVaMechDefenseMatrixRetarget|DVaRetargetDefenseMatrix|W"
-            ]
-          },
-          {
-            "linkId": "DVaGoodToGo|DVaGoodToGo|Trait|Level13",
-            "talentId": "DVaGoodToGo",
-            "buttonId": "DVaGoodToGo",
-            "abilityId": ":PASSIVE:",
-            "name": "Good To Go",
-            "icon": "storm_ui_icon_dva_pilotmode.png",
-            "shortText": "Unlock extra Pilot Mode abilities",
-            "fullText": "<c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Pilot Mode:</c> Unlocks the Torpedo Dash and Concussive Pulse abilities.<n/><n/><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">Torpedo Dash:</c> Dash a short distance. <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10</c> second cooldown.<n/><n/><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">Concussive Pulse:</c> Deal <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">120</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage to enemies in a cone and knock them back. <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10</c> second cooldown.",
-            "abilityType": "Trait",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": false,
-            "sort": 2,
-            "tooltipAbilityLinkIds": [
-              "DVaPilotTorpedoDash|DVaPilotTorpedoDashAbility|Q",
-              "DVaPilotConcussivePulse|DVaPilotConcussivePulseAbility|W"
-            ]
-          },
-          {
-            "linkId": "DVaBigShotPewPewPew|DVaBigShotPewPewPew|Trait|Level13",
-            "talentId": "DVaBigShotPewPewPew",
-            "buttonId": "DVaBigShotPewPewPew",
-            "abilityId": ":PASSIVE:",
-            "name": "Pew! Pew! Pew!",
-            "icon": "storm_ui_icon_dva_bigshot.png",
-            "shortText": "Big Shot fires multiple pulses",
-            "fullText": "<c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Pilot Mode: </c>Instead of a single shot, Big Shot fires <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> shots over <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds. Each shot deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">75%</c> damage.",
-            "abilityType": "Trait",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": false,
-            "sort": 3,
-            "tooltipAbilityLinkIds": [
-              "DVaPilotBigShot|DVaPilotBigShot|Heroic"
-            ]
-          }
-        ],
-        "Level16": [
-          {
-            "linkId": "DVaInForTheKill|DVaInForTheKill|Q|Level16",
-            "talentId": "DVaInForTheKill",
-            "buttonId": "DVaInForTheKill",
-            "abilityId": "DVaBoostersOn",
-            "name": "In For The Kill",
-            "icon": "storm_ui_icon_dva_boosters.png",
-            "shortText": "Boosters grants a Shield, increases attack damage",
-            "fullText": "Casting Boosters grants a Shield equal to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10%</c> of maximum life for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2.5</c> seconds. Each Enemy Hero hit by Boosters increases D.Va's Mech's Basic Attack damage by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10%</c> for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">5</c> seconds, stacking up to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">5</c> times.",
-            "abilityType": "Q",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 1,
-            "tooltipAbilityLinkIds": [
-              "DVaBoostersOn|DVaMechBoosters|Q"
-            ]
-          },
-          {
-            "linkId": "DVaDefenseMatrixDivertingPower|DVaDefenseMatrixDivertingPower|W|Level16",
-            "talentId": "DVaDefenseMatrixDivertingPower",
-            "buttonId": "DVaDefenseMatrixDivertingPower",
-            "abilityId": "DVaMechDefenseMatrixOn",
-            "name": "Diverting Power",
-            "icon": "storm_ui_icon_dva_defensematrix.png",
-            "shortText": "Increase Defense Matrix area, adds healing",
-            "fullText": "Defense Matrix's area grows drastically in size and each time it reduces damage dealt to Heroes D.Va's Mech is healed for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">31</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> Health.",
-            "abilityType": "W",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 2,
-            "tooltipAbilityLinkIds": [
-              "DVaMechDefenseMatrixOn|DVaMechDefenseMatrix|W",
-              "DVaMechDefenseMatrixRetarget|DVaRetargetDefenseMatrix|W"
-            ]
-          },
-          {
-            "linkId": "DVaMechEmergencyShielding|DVaMechEmergencyShielding|Trait|Level16",
-            "talentId": "DVaMechEmergencyShielding",
-            "buttonId": "DVaMechEmergencyShielding",
-            "abilityId": ":PASSIVE:",
-            "name": "Emergency Shielding",
-            "icon": "storm_ui_icon_dva_mechmode.png",
-            "shortText": "Mech gains a Shield instead of dying",
-            "fullText": "When D.Va's Mech would be destroyed, it instead gains a Shield that absorbs <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">290</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage over <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">8</c> seconds.<n/><n/>This effect has a <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">30</c> second cooldown.",
-            "abilityType": "Trait",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": false,
-            "sort": 3,
-            "tooltipAbilityLinkIds": [
-              ":PASSIVE:|DVaMechMechMode|Trait"
-            ]
-          }
-        ],
-        "Level20": [
-          {
-            "linkId": "DVaBunnyHopStopAndPop|DVaBunnyHopStopAndPop|Heroic|Level20",
-            "talentId": "DVaBunnyHopStopAndPop",
-            "buttonId": "DVaBunnyHopStopAndPop",
-            "abilityId": "DVaMechBunnyHopHeroic",
-            "name": "Stop and Pop",
-            "icon": "storm_ui_icon_dva_bunnyhop.png",
-            "shortText": "Bunny Hop lasts longer, paused if stationary",
-            "fullText": "Increase Bunny Hop's duration by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">4</c> seconds, and it does not decay while D.Va's Mech is stationary.",
-            "abilityType": "Heroic",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 1,
-            "tooltipAbilityLinkIds": [
-              "DVaMechBunnyHopHeroic|DVaBunnyHopOn|Heroic"
-            ],
-            "prerequisiteTalentIds": [
-              "DVaBunnyHop"
-            ]
-          },
-          {
-            "linkId": "DVaTimingAttack|DVaTimingAttack|Heroic|Level20",
-            "talentId": "DVaTimingAttack",
-            "buttonId": "DVaTimingAttack",
-            "abilityId": "DVaMicroMissiles",
-            "name": "Timing Attack",
-            "icon": "storm_ui_icon_dva_micromissiles.png",
-            "shortText": "Gain a charge, Hero hits reduce cooldown",
-            "fullText": "Micro Missiles gains an additional charge. Each time Micro Missiles hits an enemy Hero, reduce its cooldown by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds and charge cooldown by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.25</c> seconds.",
-            "abilityType": "Heroic",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 2,
-            "tooltipAbilityLinkIds": [
-              "DVaMicroMissiles|DVaMicroMissiles|Heroic"
-            ],
-            "prerequisiteTalentIds": [
-              "DVaMicroMissiles"
-            ]
-          },
-          {
-            "linkId": "DVaHeadshot|DVaHeadshot|Trait|Level20",
-            "talentId": "DVaHeadshot",
-            "buttonId": "DVaHeadshot",
-            "abilityId": ":PASSIVE:",
-            "name": "Headshot!",
-            "icon": "storm_ui_icon_dva_bigshot.png",
-            "shortText": "Increase Big Shot damage, reduce cooldown",
-            "fullText": "<c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Pilot Mode:</c> Increase Big Shot's damage by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">75%</c> and reduce its cooldown by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c> seconds.",
-            "abilityType": "Trait",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": false,
-            "sort": 3,
-            "tooltipAbilityLinkIds": [
-              "DVaPilotBigShot|DVaPilotBigShot|Heroic"
-            ]
-          },
-          {
-            "linkId": "DVaMechAblativeArmor|DVaMechAblativeArmor|Trait|Level20",
-            "talentId": "DVaMechAblativeArmor",
-            "buttonId": "DVaMechAblativeArmor",
-            "abilityId": ":PASSIVE:",
-            "name": "Ablative Armor",
-            "icon": "storm_ui_icon_dva_mechmode.png",
-            "shortText": "Heal for portion of Spell damage taken",
-            "fullText": "<c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">45%</c> of Spell damage dealt to D.Va's Mech is returned as healing over <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">4 </c>seconds.",
-            "abilityType": "Trait",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": false,
-            "sort": 4,
-            "tooltipAbilityLinkIds": [
-              ":PASSIVE:|DVaMechMechMode|Trait"
-            ]
-          }
-        ]
-      },
-      "heroUnits": {
-        "HeroDVaPilot": {
-          "name": "D.Va",
-          "radius": 0.625,
-          "innerRadius": 0.625,
-          "sight": 12,
-          "speed": 4.8398,
-          "attributes": [
-            "Heroic"
-          ],
-          "scalingLinkIds": [
-            "HeroDummyVeterancy"
-          ],
-          "life": {
-            "amount": 1109,
-            "scale": 0.04,
-            "regenRate": 2.5664,
-            "regenScale": 0.04,
-            "type": "Health"
-          },
-          "energy": {
-            "amount": 100,
-            "regenRate": 2.1992,
-            "type": "Charge"
-          },
-          "playstyles": [
-            "RoleAutoAttacker"
-          ],
-          "portraits": {
-            "minimap": "storm_ui_minimapicon_dva.png",
-            "targetInfo": "storm_ui_ingame_partyframe_dva.png"
-          },
-          "weapons": [
-            {
-              "nameId": "DVaPilotWeapon",
-              "isDisabled": false,
-              "range": 5.5,
-              "minimumRange": 0,
-              "period": 0.25,
-              "damage": 55,
-              "damageScale": 0.04
-            }
-          ],
-          "abilities": {
-            "Basic": [
-              {
-                "linkId": "DVaPilotTorpedoDash|DVaPilotTorpedoDashAbility|Q",
-                "abilityId": "DVaPilotTorpedoDash",
-                "buttonId": "DVaPilotTorpedoDashAbility",
-                "name": "Torpedo Dash",
-                "icon": "storm_ui_icon_dva_jetpackattack.png",
-                "cooldownText": "Cooldown: 10 seconds",
-                "shortText": "Dash towards target location",
-                "fullText": "Dash towards the target location, passing through enemies along the way.",
-                "abilityType": "Q"
-              },
-              {
-                "linkId": "DVaPilotConcussivePulse|DVaPilotConcussivePulseAbility|W",
-                "abilityId": "DVaPilotConcussivePulse",
-                "buttonId": "DVaPilotConcussivePulseAbility",
-                "name": "Concussive Pulse",
-                "icon": "storm_ui_icon_dva_concussivecharge.png",
-                "cooldownText": "Cooldown: 10 seconds",
-                "shortText": "Damage and knockback nearby enemies",
-                "fullText": "Deal <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">120</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage to enemies in a cone and knock them back.",
-                "abilityType": "W"
-              },
-              {
-                "linkId": "DVaPilotCallMech|DVaPilotCallMech|E",
-                "abilityId": "DVaPilotCallMech",
-                "buttonId": "DVaPilotCallMech",
-                "name": "Call Mech",
-                "icon": "storm_ui_icon_dva_callmech.png",
-                "cooldownText": "Cooldown: 45 seconds",
-                "fullText": "Call a new Mech and enter Mech Mode.<n/><n/>Basic Attacks lower this cooldown by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds each.",
-                "abilityType": "E"
-              }
-            ],
-            "Heroic": [
-              {
-                "linkId": "DVaPilotBigShot|DVaPilotBigShot|Heroic",
-                "abilityId": "DVaPilotBigShot",
-                "buttonId": "DVaPilotBigShot",
-                "name": "Big Shot",
-                "icon": "storm_ui_icon_dva_bigshot.png",
-                "cooldownText": "Cooldown: 6 seconds",
-                "shortText": "Damage and Slow enemies in a line as a Pilot",
-                "fullText": "Deal <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">150</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage to all enemies in a line. Heroes hit have their Movement Speed Slowed by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c> for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1.5</c> seconds. The cooldown of Call Mech is reduced by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">5</c> seconds for each enemy Hero hit.<n/><n/>Requires Pilot Mode.",
-                "abilityType": "Heroic"
-              }
-            ],
-            "Trait": [
-              {
-                "linkId": ":PASSIVE:|DVaPilotPilotMode|Trait",
-                "abilityId": ":PASSIVE:",
-                "buttonId": "DVaPilotPilotMode",
-                "name": "Pilot Mode",
-                "icon": "storm_ui_icon_dva_pilotmode.png",
-                "fullText": "Basic Attacks reduce the cooldown of Call Mech by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds. As a Pilot, D.Va only awards <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> of a normal Hero's experience upon dying.",
-                "abilityType": "Trait"
-              }
-            ],
-            "Mount": [
-              {
-                "linkId": "Mount|SummonMount|Z",
-                "abilityId": "Mount",
-                "buttonId": "SummonMount",
-                "name": "Summon Mount",
-                "icon": "storm_ui_icon_generic_mount.png",
-                "cooldownText": "Cooldown: 4 seconds",
-                "fullText": "After Channeling for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1</c> second, gain <s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">30%</s> Movement Speed.",
-                "abilityType": "Z"
-              }
-            ],
-            "Activable": [
-              {
-                "linkId": "DVaMechPilotSelfDestruct|DVaMechSelfDestruct|Active",
-                "abilityId": "DVaMechPilotSelfDestruct",
-                "buttonId": "DVaMechSelfDestruct",
-                "name": "Self-Destruct",
-                "icon": "storm_ui_icon_dva_selfdestruct.png",
-                "charges": {
-                  "countMax": 100,
-                  "countUse": 100,
-                  "isCountHidden": true
-                },
-                "shortText": "Eject from the Mech, setting it to self-destruct for massive damage",
-                "fullText": "Eject from the Mech, setting it to self-destruct after <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">4</c> seconds. Deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">400</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1100</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage in a large area, depending on distance from center. Deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> damage against Structures.<n/><n/><c val=\"FF8000\">Gain </c><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1%</c><c val=\"FF8000\"> Charge for every </c><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c><c val=\"FF8000\"> seconds spent Basic Attacking, and </c><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c><c val=\"FF8000\"> Charge per </c><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">100%</c><c val=\"FF8000\"> of Mech Health lost.</c>",
-                "abilityType": "Active"
-              }
-            ],
-            "Hearth": [
-              {
-                "linkId": "Hearthstone|Hearthstone|B",
-                "abilityId": "Hearthstone",
-                "buttonId": "Hearthstone",
-                "name": "Hearthstone",
-                "icon": "storm_ui_icon_miscrune_1.png",
-                "fullText": "After Channeling for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">6</c> seconds, teleport back to the Hall of Storms, instantly restoring <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1125</c> Health and <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">150</c> Mana.",
-                "abilityType": "B"
-              }
-            ]
-          },
-          "subAbilities": {
-            "Mount|SummonMount|Z": {
-              "Mount": [
-                {
-                  "linkId": "Dismount|UnsummonMount|Z",
-                  "abilityId": "Dismount",
-                  "buttonId": "UnsummonMount",
-                  "name": "Unsummon Mount",
-                  "icon": "storm_ui_icon_generic_cancel_mount.png",
-                  "toggleCooldown": 0.1,
-                  "fullText": "Dismounts you.",
-                  "abilityType": "Z"
-                }
-              ]
-            }
-          }
-        }
       }
     },
     "FaerieDragon": {
@@ -34540,686 +34540,6 @@
         ]
       }
     },
-    "Malfurion": {
-      "name": "Malfurion",
-      "unitId": "HeroMalfurion",
-      "hyperlinkId": "Malfurion",
-      "attributeId": "Malf",
-      "title": "Archdruid",
-      "franchise": "Warcraft",
-      "rarity": "Rare",
-      "releaseDate": "2014-03-13",
-      "difficulty": "Hard",
-      "isMelee": false,
-      "gender": "Male",
-      "radius": 0.75,
-      "innerRadius": 0.75,
-      "sight": 12,
-      "speed": 4.8398,
-      "attributes": [
-        "Heroic"
-      ],
-      "scalingLinkIds": [
-        "ExcellentMana",
-        "HeroDummyVeterancy"
-      ],
-      "defaultMountId": "HorseCommon",
-      "roles": [
-        "Support"
-      ],
-      "expandedRole": "Healer",
-      "ratings": {
-        "complexity": 5,
-        "damage": 4,
-        "survivability": 5,
-        "utility": 7
-      },
-      "portraits": {
-        "heroSelect": "storm_ui_ingame_heroselect_btn_malfurion.png",
-        "leaderboard": "storm_ui_ingame_hero_leaderboard_malfurion.png",
-        "loading": "storm_ui_ingame_hero_loadingscreen_malfurion.png",
-        "partyPanel": "storm_ui_ingame_partypanel_btn_malfurion.png",
-        "target": "ui_targetportrait_hero_malfurion.png",
-        "draftScreen": "storm_ui_glues_draft_portrait_malfurion.png",
-        "partyFrames": [
-          "storm_ui_ingame_partyframe_malfurion.png"
-        ],
-        "minimap": "storm_ui_minimapicon_heros_malfurion.png",
-        "targetInfo": "storm_ui_ingame_partyframe_malfurion.png"
-      },
-      "searchText": "Malfurion Stormrage Night Elf Druid Alliance WoW World of Warcraft War3 WC3 Warcraft3 War III 3 Reign of Chaos RoC Frozen Throne FT Cataclysm Warlords Draenor WoD Legion Hearthstone HS Root Silence Sustain Healer",
-      "description": "A strong sustained Healer who can help lockdown enemies to secure takedowns.",
-      "infoText": "Malfurion Stormrage is the greatest druid on Azeroth, and a student of the demi-god Cenarius. Communing with nature and Cenarius through the Emerald dream, Malfurion protects the wilds from demonic influences.",
-      "life": {
-        "amount": 1525,
-        "scale": 0.04,
-        "regenRate": 3.1796,
-        "regenScale": 0.04,
-        "type": "Health"
-      },
-      "energy": {
-        "amount": 500,
-        "regenRate": 3,
-        "type": "Mana"
-      },
-      "playstyles": [
-        "AllyHealer",
-        "EnergyImportant",
-        "Helper",
-        "RoleSupport",
-        "SelfHealer"
-      ],
-      "summonedUnitIds": [
-        "MalfurionEntanglingRootsVengefulRootsTreant"
-      ],
-      "weapons": [
-        {
-          "nameId": "HeroMalfurion",
-          "isDisabled": false,
-          "range": 5.5,
-          "minimumRange": 0,
-          "period": 0.9,
-          "damage": 60,
-          "damageScale": 0.04
-        }
-      ],
-      "skinIds": [
-        "MalfurionBetrayer",
-        "MalfurionFlame",
-        "MalfurionStormrageRed",
-        "MalfurionUltimate",
-        "MalfurionWinter"
-      ],
-      "variationSkinIds": [
-        "MalfurionBasePurple",
-        "MalfurionBaseWhite"
-      ],
-      "voiceLineIds": [
-        "MalfurionBase_VoiceLine01",
-        "MalfurionBase_VoiceLine02",
-        "MalfurionBase_VoiceLine03",
-        "MalfurionBase_VoiceLine04",
-        "MalfurionBase_VoiceLine05"
-      ],
-      "mountCategoryIds": [
-        "Ride",
-        "Ridebeast",
-        "Ridebike",
-        "Ridesurf"
-      ],
-      "abilities": {
-        "Basic": [
-          {
-            "linkId": "MalfurionRegrowth|MalfurionRegrowth|Q",
-            "abilityId": "MalfurionRegrowth",
-            "buttonId": "MalfurionRegrowth",
-            "name": "Regrowth",
-            "icon": "storm_ui_icon_malfurion_regrowth.png",
-            "energyText": "<s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">Mana: 35</s>",
-            "cooldownText": "Cooldown: 5 seconds",
-            "shortText": "Heal an allied Hero over time",
-            "fullText": "Heal an allied Hero for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">380</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\"> </c>Health over <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">20</c> seconds.",
-            "abilityType": "Q"
-          },
-          {
-            "linkId": "MalfurionMoonfire|MalfurionMoonfire|W",
-            "abilityId": "MalfurionMoonfire",
-            "buttonId": "MalfurionMoonfire",
-            "name": "Moonfire",
-            "icon": "storm_ui_icon_malfurion_moonfire.png",
-            "energyText": "<s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">Mana: 10</s>",
-            "cooldownText": "Cooldown: 3 seconds",
-            "shortText": "Damage enemies in an area, and heal allies with Regrowth",
-            "fullText": "Deal <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">90</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage to enemies in an area and reveal them for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c> seconds.<n/><n/>Allies with an active Regrowth are healed for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">130</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> Health for each enemy Hero hit by Moonfire.",
-            "abilityType": "W"
-          },
-          {
-            "linkId": "MalfurionEntanglingRoots|MalfurionEntanglingRoots|E",
-            "abilityId": "MalfurionEntanglingRoots",
-            "buttonId": "MalfurionEntanglingRoots",
-            "name": "Entangling Roots",
-            "icon": "storm_ui_icon_malfurion_entanglingroots.png",
-            "energyText": "<s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">Mana: 65</s>",
-            "cooldownText": "Cooldown: 12 seconds",
-            "shortText": "Root and damage Heroes in an area",
-            "fullText": "Root enemy Heroes in an area for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1.25</c> seconds, and deal <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">117</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage over the duration. Affected area grows over <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> seconds.",
-            "abilityType": "E"
-          }
-        ],
-        "Heroic": [
-          {
-            "linkId": "MalfurionTranquility|MalfurionTranquility|Heroic",
-            "abilityId": "MalfurionTranquility",
-            "buttonId": "MalfurionTranquility",
-            "name": "Tranquility",
-            "icon": "storm_ui_icon_malfurion_tranquility.png",
-            "energyText": "<s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">Mana: 80</s>",
-            "cooldownText": "Cooldown: 80 seconds",
-            "shortText": "Continually heal nearby allies",
-            "fullText": "Heal nearby allied Heroes for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">80</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> Health per second for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">8</c> seconds. Allies affected by Regrowth within Tranquility's area gain <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10</c> Armor.",
-            "abilityType": "Heroic"
-          },
-          {
-            "linkId": "MalfurionTwilightDream|MalfurionTwilightDream|Heroic",
-            "abilityId": "MalfurionTwilightDream",
-            "buttonId": "MalfurionTwilightDream",
-            "name": "Twilight Dream",
-            "icon": "storm_ui_icon_malfurion_twilightdream.png",
-            "energyText": "<s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">Mana: 100</s>",
-            "cooldownText": "Cooldown: 90 seconds",
-            "shortText": "Silence and damage nearby enemies",
-            "fullText": "After <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds, deal <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">310</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage in a large area around Malfurion, Silencing enemies making them unable to use Abilities for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3 </c>seconds.",
-            "abilityType": "Heroic"
-          }
-        ],
-        "Trait": [
-          {
-            "linkId": "MalfurionInnervate|MalfurionInnervate|Trait",
-            "abilityId": "MalfurionInnervate",
-            "buttonId": "MalfurionInnervate",
-            "name": "Innervate",
-            "icon": "storm_ui_icon_malfurion_innerrvate.png",
-            "charges": {
-              "countMax": 1,
-              "countStart": 1,
-              "countUse": 1,
-              "recastCooldown": 1,
-              "isCountHidden": true
-            },
-            "cooldownText": "Cooldown: 25 seconds",
-            "shortText": "Grant Mana to an ally and reduce their cooldowns",
-            "fullText": "Grant an allied Hero <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">20%</c> of their maximum Mana over <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">5</c> seconds. While affected by Innervate, their Basic Ability cooldowns recharge <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> faster.<n/><n/><c val=\"ffff8a\">Cannot be used on Heroes that do not use Mana.</c>",
-            "abilityType": "Trait"
-          }
-        ],
-        "Mount": [
-          {
-            "linkId": "Mount|SummonMount|Z",
-            "abilityId": "Mount",
-            "buttonId": "SummonMount",
-            "name": "Summon Mount",
-            "icon": "storm_ui_icon_generic_mount.png",
-            "cooldownText": "Cooldown: 4 seconds",
-            "fullText": "After Channeling for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1</c> second, gain <s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">30%</s> Movement Speed.",
-            "abilityType": "Z"
-          }
-        ],
-        "Hearth": [
-          {
-            "linkId": "Hearthstone|Hearthstone|B",
-            "abilityId": "Hearthstone",
-            "buttonId": "Hearthstone",
-            "name": "Hearthstone",
-            "icon": "storm_ui_icon_miscrune_1.png",
-            "fullText": "After Channeling for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">6</c> seconds, teleport back to the Hall of Storms, instantly restoring <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1125</c> Health and <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">150</c> Mana.",
-            "abilityType": "B"
-          }
-        ]
-      },
-      "subAbilities": {
-        "Mount|SummonMount|Z": {
-          "Mount": [
-            {
-              "linkId": "Dismount|UnsummonMount|Z",
-              "abilityId": "Dismount",
-              "buttonId": "UnsummonMount",
-              "name": "Unsummon Mount",
-              "icon": "storm_ui_icon_generic_cancel_mount.png",
-              "toggleCooldown": 0.1,
-              "fullText": "Dismounts you.",
-              "abilityType": "Z"
-            }
-          ]
-        },
-        "MalfurionMasteryTenaciousRootsEntanglingRoots|MalfurionEntanglingRootsTenaciousRootsTalent|E|Level7": {
-          "Activable": [
-            {
-              "linkId": "MalfurionEntanglingRootsTenaciousRoots|MalfurionEntanglingRootsTenaciousRootsHotbar|E",
-              "abilityId": "MalfurionEntanglingRootsTenaciousRoots",
-              "buttonId": "MalfurionEntanglingRootsTenaciousRootsHotbar",
-              "name": "Tenacious Roots",
-              "icon": "storm_ui_icon_malfurion_entanglingroots.png",
-              "cooldownText": "Cooldown: 10 seconds",
-              "fullText": "When Malfurion is Stunned, the cooldown of Entangling Roots is instantly reset.",
-              "abilityType": "E"
-            }
-          ]
-        },
-        "MalfurionNaturesCureRegrowth|MalfurionNaturesCure|Active|Level7": {
-          "Activable": [
-            {
-              "linkId": "MalfurionNaturesCure|MalfurionNaturesCure|Active",
-              "abilityId": "MalfurionNaturesCure",
-              "buttonId": "MalfurionNaturesCure",
-              "name": "Nature's Cure",
-              "icon": "storm_ui_icon_malfurion_regrowth.png",
-              "cooldownText": "Cooldown: 45 seconds",
-              "shortText": "Activate to remove disablers from allies",
-              "fullText": "Activate to remove all Stuns, Roots, and Slows from allies affected by Regrowth.",
-              "abilityType": "Active"
-            }
-          ]
-        },
-        "MalfurionMasteryAstralCommunion|MalfurionTwilightDreamAstralCommunionTalent|Heroic|Level20": {
-          "Activable": [
-            {
-              "linkId": "MalfurionAstralCommunion|MalfurionTwilightDreamAstralCommunionTalent|Heroic",
-              "abilityId": "MalfurionAstralCommunion",
-              "buttonId": "MalfurionTwilightDreamAstralCommunionTalent",
-              "name": "Astral Communion",
-              "icon": "storm_ui_icon_malfurion_twilightdream.png",
-              "energyText": "<s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">Mana: 100</s>",
-              "cooldownText": "Cooldown: 90 seconds",
-              "shortText": "Activate to teleport and cast Twilight Dream",
-              "fullText": "Activate to Channel for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1</c> second, and then instantly teleport and cast Twilight Dream at the targeted location. Cooldown is shared with Twilight Dream.<n/><n/><c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Passive:</c> Increase Twilight Dream's Silence duration to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">5</c> seconds.",
-              "abilityType": "Heroic"
-            }
-          ]
-        }
-      },
-      "talents": {
-        "Level1": [
-          {
-            "linkId": "MalfurionEntanglingRootsDeepRootsTalent|MalfurionEntanglingRootsDeepRootsTalent|E|Level1",
-            "talentId": "MalfurionEntanglingRootsDeepRootsTalent",
-            "buttonId": "MalfurionEntanglingRootsDeepRootsTalent",
-            "abilityId": "MalfurionEntanglingRoots",
-            "name": "Deep Roots",
-            "icon": "storm_ui_icon_malfurion_entanglingroots.png",
-            "shortText": "<c val=\"e4b800\" hlt-name=\"#TooltipQuest\">Quest:</c> Entangling Roots grants permanent Mana",
-            "fullText": "Entangling Roots grows <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c> larger, and persist on the ground <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">40%</c> longer.<n/><n/><img path=\"@UI/StormTalentInTextQuestIcon\" alignment=\"uppermiddle\" color=\"B48E4C\" width=\"20\" height=\"22\"/><c val=\"e4b800\" hlt-name=\"#TooltipQuest\">Repeatable Quest:</c> Every time an enemy Hero becomes Rooted, gain <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">14</c> Mana permanently.",
-            "abilityType": "E",
-            "isQuest": true,
-            "upgradesAbilityType": false,
-            "hasHotkey": true,
-            "sort": 1,
-            "tooltipAbilityLinkIds": [
-              "MalfurionEntanglingRoots|MalfurionEntanglingRoots|E"
-            ]
-          },
-          {
-            "linkId": "MalfurionMasteryVengefulRoots|MalfurionEntanglingRootsVengefulRootsTalent|E|Level1",
-            "talentId": "MalfurionMasteryVengefulRoots",
-            "buttonId": "MalfurionEntanglingRootsVengefulRootsTalent",
-            "abilityId": "MalfurionEntanglingRoots",
-            "name": "Vengeful Roots",
-            "icon": "storm_ui_icon_malfurion_entanglingroots_b.png",
-            "shortText": "<c val=\"e4b800\" hlt-name=\"#TooltipQuest\">Quest:</c> Entangling Roots spawns a Treant",
-            "fullText": "Entangling Roots spawns a Treant that deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">58</c> damage per second and loses Health over <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">11</c> seconds.<n/><n/><img path=\"@UI/StormTalentInTextQuestIcon\" alignment=\"uppermiddle\" color=\"B48E4C\" width=\"20\" height=\"22\"/><c val=\"e4b800\" hlt-name=\"#TooltipQuest\">Repeatable Quest:</c> Hitting enemy Heroes with Entangling Roots permanently increases the Treant's Basic Attack damage by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">7</c>.",
-            "abilityType": "E",
-            "isQuest": true,
-            "upgradesAbilityType": false,
-            "hasHotkey": true,
-            "sort": 2,
-            "tooltipAbilityLinkIds": [
-              "MalfurionEntanglingRoots|MalfurionEntanglingRoots|E"
-            ]
-          },
-          {
-            "linkId": "MalfurionEntanglingRootsEmeraldDreams|MalfurionEntanglingRootsEmeraldDreams|E|Level1",
-            "talentId": "MalfurionEntanglingRootsEmeraldDreams",
-            "buttonId": "MalfurionEntanglingRootsEmeraldDreams",
-            "abilityId": "MalfurionEntanglingRoots",
-            "name": "Emerald Dreams",
-            "icon": "storm_ui_icon_malfurion_entanglingroots_a.png",
-            "shortText": "Entangling Roots Sleeps",
-            "fullText": "Entangling Roots Sleeps enemy Heroes for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c> seconds after its Root expires.",
-            "abilityType": "E",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 3,
-            "tooltipAbilityLinkIds": [
-              "MalfurionEntanglingRoots|MalfurionEntanglingRoots|E"
-            ]
-          }
-        ],
-        "Level4": [
-          {
-            "linkId": "MalfurionRejuvenation|MalfurionRejuvenationTalent|Q|Level4",
-            "talentId": "MalfurionRejuvenation",
-            "buttonId": "MalfurionRejuvenationTalent",
-            "abilityId": "MalfurionRegrowth",
-            "name": "Rejuvenation",
-            "icon": "storm_ui_icon_malfurion_regrowth.png",
-            "shortText": "Regrowth also applies to Malfurion",
-            "fullText": "Casting Regrowth on an ally also grants Malfurion its effect for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> normal duration.",
-            "abilityType": "Q",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 1,
-            "tooltipAbilityLinkIds": [
-              "MalfurionRegrowth|MalfurionRegrowth|Q"
-            ]
-          },
-          {
-            "linkId": "MalfurionCelestialAlignment|MalfurionMoonfireCelestialAlignmentTalent|W|Level4",
-            "talentId": "MalfurionCelestialAlignment",
-            "buttonId": "MalfurionMoonfireCelestialAlignmentTalent",
-            "abilityId": "MalfurionMoonfire",
-            "name": "Celestial Alignment",
-            "icon": "storm_ui_icon_malfurion_moonfire.png",
-            "shortText": "Moonfire reveals longer, empowers Attacks",
-            "fullText": "Increase Moonfire's reveal duration by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> seconds. Malfurion's Basic Attacks against Heroes revealed by Moonfire deal <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">85%</c> more damage.",
-            "abilityType": "W",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 2,
-            "tooltipAbilityLinkIds": [
-              "MalfurionMoonfire|MalfurionMoonfire|W"
-            ]
-          },
-          {
-            "linkId": "MalfurionCombatStyleShandosClarity|MalfurionInnervateShandosClarityTalent|Trait|Level4",
-            "talentId": "MalfurionCombatStyleShandosClarity",
-            "buttonId": "MalfurionInnervateShandosClarityTalent",
-            "abilityId": "MalfurionInnervate",
-            "name": "Shan'do's Clarity",
-            "icon": "storm_ui_icon_malfurion_innerrvate.png",
-            "shortText": "Gain a second charge of Innervate",
-            "fullText": "Gain a second charge of Innervate. Its cooldown recharges <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c> faster per ally affected by Regrowth.",
-            "abilityType": "Trait",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 3,
-            "tooltipAbilityLinkIds": [
-              "MalfurionInnervate|MalfurionInnervate|Trait"
-            ]
-          }
-        ],
-        "Level7": [
-          {
-            "linkId": "MalfurionWildGrowthTalent|MalfurionMoonfireWildGrowthTalent|Passive|Level7",
-            "talentId": "MalfurionWildGrowthTalent",
-            "buttonId": "MalfurionMoonfireWildGrowthTalent",
-            "abilityId": ":PASSIVE:",
-            "name": "Wild Growth",
-            "icon": "storm_ui_icon_malfurion_wildgrowth.png",
-            "shortText": "Moonfire extends Regrowth duration",
-            "fullText": "Each Hero hit by Moonfire extends the duration of currently active Regrowths by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1</c> second.",
-            "abilityType": "Passive",
-            "isQuest": false,
-            "upgradesAbilityType": false,
-            "hasHotkey": false,
-            "sort": 1,
-            "tooltipAbilityLinkIds": [
-              "MalfurionRegrowth|MalfurionRegrowth|Q",
-              "MalfurionMoonfire|MalfurionMoonfire|W"
-            ]
-          },
-          {
-            "linkId": "MalfurionMasteryTenaciousRootsEntanglingRoots|MalfurionEntanglingRootsTenaciousRootsTalent|E|Level7",
-            "talentId": "MalfurionMasteryTenaciousRootsEntanglingRoots",
-            "buttonId": "MalfurionEntanglingRootsTenaciousRootsTalent",
-            "abilityId": "MalfurionEntanglingRoots",
-            "name": "Tenacious Roots",
-            "icon": "storm_ui_icon_malfurion_entanglingroots.png",
-            "shortText": "Extend Entangling Roots, Stuns reset cooldown",
-            "fullText": "Increase the Root duration of Entangling Roots by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c>. When Malfurion is Stunned, the cooldown of Entangling Roots is instantly reset. This can only occur every <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10</c> seconds.",
-            "abilityType": "E",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 2,
-            "tooltipAbilityLinkIds": [
-              "MalfurionEntanglingRoots|MalfurionEntanglingRoots|E"
-            ]
-          },
-          {
-            "linkId": "MalfurionNaturesCureRegrowth|MalfurionNaturesCure|Active|Level7",
-            "talentId": "MalfurionNaturesCureRegrowth",
-            "buttonId": "MalfurionNaturesCure",
-            "abilityId": "MalfurionNaturesCure",
-            "name": "Nature's Cure",
-            "icon": "storm_ui_icon_malfurion_regrowth.png",
-            "cooldownText": "Cooldown: 45 seconds",
-            "shortText": "Activate to remove disablers from allies",
-            "fullText": "Activate to remove all Stuns, Roots, and Slows from allies affected by Regrowth.",
-            "abilityType": "Active",
-            "isQuest": false,
-            "upgradesAbilityType": false,
-            "hasHotkey": false,
-            "sort": 3,
-            "tooltipAbilityLinkIds": [
-              "MalfurionRegrowth|MalfurionRegrowth|Q"
-            ]
-          }
-        ],
-        "Level10": [
-          {
-            "linkId": "MalfurionHeroicAbilityTranquility|MalfurionTranquility|Heroic|Level10",
-            "talentId": "MalfurionHeroicAbilityTranquility",
-            "buttonId": "MalfurionTranquility",
-            "abilityId": "MalfurionTranquility",
-            "name": "Tranquility",
-            "icon": "storm_ui_icon_malfurion_tranquility.png",
-            "energyText": "<s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">Mana: 80</s>",
-            "cooldownText": "Cooldown: 80 seconds",
-            "shortText": "Continually heal nearby allies",
-            "fullText": "Heal nearby allied Heroes for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">80</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> Health per second for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">8</c> seconds. Allies affected by Regrowth within Tranquility's area gain <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10</c> Armor.",
-            "abilityType": "Heroic",
-            "isQuest": false,
-            "upgradesAbilityType": false,
-            "hasHotkey": true,
-            "sort": 1
-          },
-          {
-            "linkId": "MalfurionHeroicAbilityTwilightDream|MalfurionTwilightDream|Heroic|Level10",
-            "talentId": "MalfurionHeroicAbilityTwilightDream",
-            "buttonId": "MalfurionTwilightDream",
-            "abilityId": "MalfurionTwilightDream",
-            "name": "Twilight Dream",
-            "icon": "storm_ui_icon_malfurion_twilightdream.png",
-            "energyText": "<s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">Mana: 100</s>",
-            "cooldownText": "Cooldown: 90 seconds",
-            "shortText": "Silence and damage nearby enemies",
-            "fullText": "After <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds, deal <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">310</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage in a large area around Malfurion, Silencing enemies making them unable to use Abilities for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3 </c>seconds.",
-            "abilityType": "Heroic",
-            "isQuest": false,
-            "upgradesAbilityType": false,
-            "hasHotkey": true,
-            "sort": 2
-          }
-        ],
-        "Level13": [
-          {
-            "linkId": "MalfurionRegrowthNaturesSwiftness|MalfurionRegrowthNaturesSwiftnessTalent|Q|Level13",
-            "talentId": "MalfurionRegrowthNaturesSwiftness",
-            "buttonId": "MalfurionRegrowthNaturesSwiftnessTalent",
-            "abilityId": "MalfurionRegrowth",
-            "name": "Nature's Swiftness",
-            "icon": "storm_ui_icon_malfurion_regrowth.png",
-            "shortText": "Regrowths grant Malfurion Move Speed",
-            "fullText": "Malfurion gains <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">6%</c> Movement Speed for every active Regrowth.",
-            "abilityType": "Q",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 1,
-            "tooltipAbilityLinkIds": [
-              "MalfurionRegrowth|MalfurionRegrowth|Q"
-            ]
-          },
-          {
-            "linkId": "MalfurionMasteryHinderingMoonfire|MalfurionMoonfireHinderingMoonfireTalent|W|Level13",
-            "talentId": "MalfurionMasteryHinderingMoonfire",
-            "buttonId": "MalfurionMoonfireHinderingMoonfireTalent",
-            "abilityId": "MalfurionMoonfire",
-            "name": "Hindering Moonfire",
-            "icon": "storm_ui_icon_malfurion_moonfire.png",
-            "shortText": "Moonfire Slows",
-            "fullText": "Moonfire Slows Heroes hit by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c> for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> seconds.",
-            "abilityType": "W",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 2,
-            "tooltipAbilityLinkIds": [
-              "MalfurionMoonfire|MalfurionMoonfire|W"
-            ]
-          },
-          {
-            "linkId": "MalfurionRevitalizeInnervateTalent|MalfurionRevitalizeInnervateTalent|Trait|Level13",
-            "talentId": "MalfurionRevitalizeInnervateTalent",
-            "buttonId": "MalfurionRevitalizeInnervateTalent",
-            "abilityId": ":PASSIVE:",
-            "name": "Revitalize",
-            "icon": "storm_ui_icon_malfurion_innerrvate.png",
-            "shortText": "Innervate also benefits Malfurion",
-            "fullText": "Using Innervate also grants Malfurion <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">15%</c> of his max Mana and causes his Basic Ability cooldowns to refresh <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> faster for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">5</c> seconds.",
-            "abilityType": "Trait",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": false,
-            "sort": 3,
-            "tooltipAbilityLinkIds": [
-              "MalfurionInnervate|MalfurionInnervate|Trait"
-            ]
-          }
-        ],
-        "Level16": [
-          {
-            "linkId": "MalfurionYserasGift|MalfurionYserasGift|Q|Level16",
-            "talentId": "MalfurionYserasGift",
-            "buttonId": "MalfurionYserasGift",
-            "abilityId": "MalfurionRegrowth",
-            "name": "Ysera's Gift",
-            "icon": "storm_ui_icon_malfurion_regrowth.png",
-            "shortText": "Increase Regrowth heal at high Health",
-            "fullText": "While Malfurion is above <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">75%</c> Health, Regrowth's healing-over-time is increased by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">75%</c>.",
-            "abilityType": "Q",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 1,
-            "tooltipAbilityLinkIds": [
-              "MalfurionRegrowth|MalfurionRegrowth|Q"
-            ]
-          },
-          {
-            "linkId": "MalfurionRegrowthNaturesBalance|MalfurionRegrowthNaturesBalanceTalent|Passive|Level16",
-            "talentId": "MalfurionRegrowthNaturesBalance",
-            "buttonId": "MalfurionRegrowthNaturesBalanceTalent",
-            "abilityId": ":PASSIVE:",
-            "name": "Nature's Balance",
-            "icon": "storm_ui_icon_malfurion_wildgrowth.png",
-            "shortText": "Increase Moonfire area, Regrowth duration",
-            "fullText": "Increase Moonfire's area by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c> and Regrowth's duration by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">5</c> seconds.",
-            "abilityType": "Passive",
-            "isQuest": false,
-            "upgradesAbilityType": false,
-            "hasHotkey": false,
-            "sort": 2,
-            "tooltipAbilityLinkIds": [
-              "MalfurionRegrowth|MalfurionRegrowth|Q",
-              "MalfurionMoonfire|MalfurionMoonfire|W"
-            ]
-          },
-          {
-            "linkId": "MalfurionMoonfireMoonlitHarmonyTalent|MalfurionMoonfireMoonlitHarmonyTalent|Passive|Level16",
-            "talentId": "MalfurionMoonfireMoonlitHarmonyTalent",
-            "buttonId": "MalfurionMoonfireMoonlitHarmonyTalent",
-            "abilityId": ":PASSIVE:",
-            "name": "Moonlit Harmony",
-            "icon": "storm_ui_icon_malfurion_wildgrowth_a.png",
-            "shortText": "Moonfire heals more per ally affected by Regrowth",
-            "fullText": "Increase Moonfire's heal by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">20%</c>, and <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">15%</c> per ally affected by Regrowth.",
-            "abilityType": "Passive",
-            "isQuest": false,
-            "upgradesAbilityType": false,
-            "hasHotkey": false,
-            "sort": 3,
-            "tooltipAbilityLinkIds": [
-              "MalfurionRegrowth|MalfurionRegrowth|Q",
-              "MalfurionMoonfire|MalfurionMoonfire|W"
-            ]
-          }
-        ],
-        "Level20": [
-          {
-            "linkId": "MalfurionMasterySerenity|MalfurionTranquilitySerenityTalent|Heroic|Level20",
-            "talentId": "MalfurionMasterySerenity",
-            "buttonId": "MalfurionTranquilitySerenityTalent",
-            "abilityId": "MalfurionTranquility",
-            "name": "Serenity",
-            "icon": "storm_ui_icon_malfurion_tranquility.png",
-            "shortText": "Empower Tranquility",
-            "fullText": "Each enemy Hero hit by Moonfire reduces the cooldown of Tranquility by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> seconds. Increase Tranquility's healing by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c> and <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10%</c> per ally affected by Regrowth.",
-            "abilityType": "Heroic",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 1,
-            "tooltipAbilityLinkIds": [
-              "MalfurionTranquility|MalfurionTranquility|Heroic"
-            ],
-            "prerequisiteTalentIds": [
-              "MalfurionHeroicAbilityTranquility"
-            ]
-          },
-          {
-            "linkId": "MalfurionMasteryAstralCommunion|MalfurionTwilightDreamAstralCommunionTalent|Heroic|Level20",
-            "talentId": "MalfurionMasteryAstralCommunion",
-            "buttonId": "MalfurionTwilightDreamAstralCommunionTalent",
-            "abilityId": "MalfurionTwilightDream",
-            "name": "Astral Communion",
-            "icon": "storm_ui_icon_malfurion_twilightdream.png",
-            "shortText": "Activate to teleport and cast Twilight Dream",
-            "fullText": "Activate to Channel for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1</c> second, and then instantly teleport and cast Twilight Dream at the targeted location. Cooldown is shared with Twilight Dream.<n/><n/><c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Passive:</c> Increase Twilight Dream's Silence duration to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">5</c> seconds.",
-            "abilityType": "Heroic",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 2,
-            "tooltipAbilityLinkIds": [
-              "MalfurionTwilightDream|MalfurionTwilightDream|Heroic"
-            ],
-            "prerequisiteTalentIds": [
-              "MalfurionHeroicAbilityTwilightDream"
-            ]
-          },
-          {
-            "linkId": "MalfurionLifebloomRegrowth|MalfurionRegrowthMoonfireLifebloomTalent|Q|Level20",
-            "talentId": "MalfurionLifebloomRegrowth",
-            "buttonId": "MalfurionRegrowthMoonfireLifebloomTalent",
-            "abilityId": "MalfurionRegrowth",
-            "name": "Lifebloom",
-            "icon": "storm_ui_icon_malfurion_regrowth.png",
-            "shortText": "Regrowth instantly heals for missing Health",
-            "fullText": "Casting Regrowth instantly heals its target for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10%</c> of their missing Health.",
-            "abilityType": "Q",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 3,
-            "tooltipAbilityLinkIds": [
-              "MalfurionRegrowth|MalfurionRegrowth|Q"
-            ]
-          },
-          {
-            "linkId": "MalfurionMasteryLunarShower|MalfurionMoonfireLunarShowerTalent|W|Level20",
-            "talentId": "MalfurionMasteryLunarShower",
-            "buttonId": "MalfurionMoonfireLunarShowerTalent",
-            "abilityId": "MalfurionMoonfire",
-            "name": "Lunar Shower",
-            "icon": "storm_ui_icon_malfurion_moonfire.png",
-            "shortText": "Successive Moonfires are more powerful",
-            "fullText": "If Moonfire hits a Hero, its cooldown is reduced by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1</c> second and the next Moonfire within <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">6</c> seconds deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">20%</c> more damage. This damage bonus stacks up to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">60%</c>.",
-            "abilityType": "W",
-            "isQuest": false,
-            "upgradesAbilityType": true,
-            "hasHotkey": true,
-            "sort": 4,
-            "tooltipAbilityLinkIds": [
-              "MalfurionMoonfire|MalfurionMoonfire|W"
-            ]
-          }
-        ]
-      }
-    },
     "MalGanis": {
       "name": "Mal'Ganis",
       "unitId": "HeroMalGanis",
@@ -35899,6 +35219,686 @@
             "sort": 4,
             "tooltipAbilityLinkIds": [
               "MalGanisNightRush|MalGanisNightRush|E"
+            ]
+          }
+        ]
+      }
+    },
+    "Malfurion": {
+      "name": "Malfurion",
+      "unitId": "HeroMalfurion",
+      "hyperlinkId": "Malfurion",
+      "attributeId": "Malf",
+      "title": "Archdruid",
+      "franchise": "Warcraft",
+      "rarity": "Rare",
+      "releaseDate": "2014-03-13",
+      "difficulty": "Hard",
+      "isMelee": false,
+      "gender": "Male",
+      "radius": 0.75,
+      "innerRadius": 0.75,
+      "sight": 12,
+      "speed": 4.8398,
+      "attributes": [
+        "Heroic"
+      ],
+      "scalingLinkIds": [
+        "ExcellentMana",
+        "HeroDummyVeterancy"
+      ],
+      "defaultMountId": "HorseCommon",
+      "roles": [
+        "Support"
+      ],
+      "expandedRole": "Healer",
+      "ratings": {
+        "complexity": 5,
+        "damage": 4,
+        "survivability": 5,
+        "utility": 7
+      },
+      "portraits": {
+        "heroSelect": "storm_ui_ingame_heroselect_btn_malfurion.png",
+        "leaderboard": "storm_ui_ingame_hero_leaderboard_malfurion.png",
+        "loading": "storm_ui_ingame_hero_loadingscreen_malfurion.png",
+        "partyPanel": "storm_ui_ingame_partypanel_btn_malfurion.png",
+        "target": "ui_targetportrait_hero_malfurion.png",
+        "draftScreen": "storm_ui_glues_draft_portrait_malfurion.png",
+        "partyFrames": [
+          "storm_ui_ingame_partyframe_malfurion.png"
+        ],
+        "minimap": "storm_ui_minimapicon_heros_malfurion.png",
+        "targetInfo": "storm_ui_ingame_partyframe_malfurion.png"
+      },
+      "searchText": "Malfurion Stormrage Night Elf Druid Alliance WoW World of Warcraft War3 WC3 Warcraft3 War III 3 Reign of Chaos RoC Frozen Throne FT Cataclysm Warlords Draenor WoD Legion Hearthstone HS Root Silence Sustain Healer",
+      "description": "A strong sustained Healer who can help lockdown enemies to secure takedowns.",
+      "infoText": "Malfurion Stormrage is the greatest druid on Azeroth, and a student of the demi-god Cenarius. Communing with nature and Cenarius through the Emerald dream, Malfurion protects the wilds from demonic influences.",
+      "life": {
+        "amount": 1525,
+        "scale": 0.04,
+        "regenRate": 3.1796,
+        "regenScale": 0.04,
+        "type": "Health"
+      },
+      "energy": {
+        "amount": 500,
+        "regenRate": 3,
+        "type": "Mana"
+      },
+      "playstyles": [
+        "AllyHealer",
+        "EnergyImportant",
+        "Helper",
+        "RoleSupport",
+        "SelfHealer"
+      ],
+      "summonedUnitIds": [
+        "MalfurionEntanglingRootsVengefulRootsTreant"
+      ],
+      "weapons": [
+        {
+          "nameId": "HeroMalfurion",
+          "isDisabled": false,
+          "range": 5.5,
+          "minimumRange": 0,
+          "period": 0.9,
+          "damage": 60,
+          "damageScale": 0.04
+        }
+      ],
+      "skinIds": [
+        "MalfurionBetrayer",
+        "MalfurionFlame",
+        "MalfurionStormrageRed",
+        "MalfurionUltimate",
+        "MalfurionWinter"
+      ],
+      "variationSkinIds": [
+        "MalfurionBasePurple",
+        "MalfurionBaseWhite"
+      ],
+      "voiceLineIds": [
+        "MalfurionBase_VoiceLine01",
+        "MalfurionBase_VoiceLine02",
+        "MalfurionBase_VoiceLine03",
+        "MalfurionBase_VoiceLine04",
+        "MalfurionBase_VoiceLine05"
+      ],
+      "mountCategoryIds": [
+        "Ride",
+        "Ridebeast",
+        "Ridebike",
+        "Ridesurf"
+      ],
+      "abilities": {
+        "Basic": [
+          {
+            "linkId": "MalfurionRegrowth|MalfurionRegrowth|Q",
+            "abilityId": "MalfurionRegrowth",
+            "buttonId": "MalfurionRegrowth",
+            "name": "Regrowth",
+            "icon": "storm_ui_icon_malfurion_regrowth.png",
+            "energyText": "<s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">Mana: 35</s>",
+            "cooldownText": "Cooldown: 5 seconds",
+            "shortText": "Heal an allied Hero over time",
+            "fullText": "Heal an allied Hero for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">380</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c><c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\"> </c>Health over <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">20</c> seconds.",
+            "abilityType": "Q"
+          },
+          {
+            "linkId": "MalfurionMoonfire|MalfurionMoonfire|W",
+            "abilityId": "MalfurionMoonfire",
+            "buttonId": "MalfurionMoonfire",
+            "name": "Moonfire",
+            "icon": "storm_ui_icon_malfurion_moonfire.png",
+            "energyText": "<s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">Mana: 10</s>",
+            "cooldownText": "Cooldown: 3 seconds",
+            "shortText": "Damage enemies in an area, and heal allies with Regrowth",
+            "fullText": "Deal <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">90</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage to enemies in an area and reveal them for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c> seconds.<n/><n/>Allies with an active Regrowth are healed for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">130</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> Health for each enemy Hero hit by Moonfire.",
+            "abilityType": "W"
+          },
+          {
+            "linkId": "MalfurionEntanglingRoots|MalfurionEntanglingRoots|E",
+            "abilityId": "MalfurionEntanglingRoots",
+            "buttonId": "MalfurionEntanglingRoots",
+            "name": "Entangling Roots",
+            "icon": "storm_ui_icon_malfurion_entanglingroots.png",
+            "energyText": "<s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">Mana: 65</s>",
+            "cooldownText": "Cooldown: 12 seconds",
+            "shortText": "Root and damage Heroes in an area",
+            "fullText": "Root enemy Heroes in an area for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1.25</c> seconds, and deal <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">117</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage over the duration. Affected area grows over <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> seconds.",
+            "abilityType": "E"
+          }
+        ],
+        "Heroic": [
+          {
+            "linkId": "MalfurionTranquility|MalfurionTranquility|Heroic",
+            "abilityId": "MalfurionTranquility",
+            "buttonId": "MalfurionTranquility",
+            "name": "Tranquility",
+            "icon": "storm_ui_icon_malfurion_tranquility.png",
+            "energyText": "<s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">Mana: 80</s>",
+            "cooldownText": "Cooldown: 80 seconds",
+            "shortText": "Continually heal nearby allies",
+            "fullText": "Heal nearby allied Heroes for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">80</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> Health per second for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">8</c> seconds. Allies affected by Regrowth within Tranquility's area gain <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10</c> Armor.",
+            "abilityType": "Heroic"
+          },
+          {
+            "linkId": "MalfurionTwilightDream|MalfurionTwilightDream|Heroic",
+            "abilityId": "MalfurionTwilightDream",
+            "buttonId": "MalfurionTwilightDream",
+            "name": "Twilight Dream",
+            "icon": "storm_ui_icon_malfurion_twilightdream.png",
+            "energyText": "<s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">Mana: 100</s>",
+            "cooldownText": "Cooldown: 90 seconds",
+            "shortText": "Silence and damage nearby enemies",
+            "fullText": "After <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds, deal <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">310</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage in a large area around Malfurion, Silencing enemies making them unable to use Abilities for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3 </c>seconds.",
+            "abilityType": "Heroic"
+          }
+        ],
+        "Trait": [
+          {
+            "linkId": "MalfurionInnervate|MalfurionInnervate|Trait",
+            "abilityId": "MalfurionInnervate",
+            "buttonId": "MalfurionInnervate",
+            "name": "Innervate",
+            "icon": "storm_ui_icon_malfurion_innerrvate.png",
+            "charges": {
+              "countMax": 1,
+              "countStart": 1,
+              "countUse": 1,
+              "recastCooldown": 1,
+              "isCountHidden": true
+            },
+            "cooldownText": "Cooldown: 25 seconds",
+            "shortText": "Grant Mana to an ally and reduce their cooldowns",
+            "fullText": "Grant an allied Hero <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">20%</c> of their maximum Mana over <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">5</c> seconds. While affected by Innervate, their Basic Ability cooldowns recharge <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> faster.<n/><n/><c val=\"ffff8a\">Cannot be used on Heroes that do not use Mana.</c>",
+            "abilityType": "Trait"
+          }
+        ],
+        "Mount": [
+          {
+            "linkId": "Mount|SummonMount|Z",
+            "abilityId": "Mount",
+            "buttonId": "SummonMount",
+            "name": "Summon Mount",
+            "icon": "storm_ui_icon_generic_mount.png",
+            "cooldownText": "Cooldown: 4 seconds",
+            "fullText": "After Channeling for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1</c> second, gain <s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">30%</s> Movement Speed.",
+            "abilityType": "Z"
+          }
+        ],
+        "Hearth": [
+          {
+            "linkId": "Hearthstone|Hearthstone|B",
+            "abilityId": "Hearthstone",
+            "buttonId": "Hearthstone",
+            "name": "Hearthstone",
+            "icon": "storm_ui_icon_miscrune_1.png",
+            "fullText": "After Channeling for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">6</c> seconds, teleport back to the Hall of Storms, instantly restoring <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1125</c> Health and <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">150</c> Mana.",
+            "abilityType": "B"
+          }
+        ]
+      },
+      "subAbilities": {
+        "Mount|SummonMount|Z": {
+          "Mount": [
+            {
+              "linkId": "Dismount|UnsummonMount|Z",
+              "abilityId": "Dismount",
+              "buttonId": "UnsummonMount",
+              "name": "Unsummon Mount",
+              "icon": "storm_ui_icon_generic_cancel_mount.png",
+              "toggleCooldown": 0.1,
+              "fullText": "Dismounts you.",
+              "abilityType": "Z"
+            }
+          ]
+        },
+        "MalfurionMasteryTenaciousRootsEntanglingRoots|MalfurionEntanglingRootsTenaciousRootsTalent|E|Level7": {
+          "Activable": [
+            {
+              "linkId": "MalfurionEntanglingRootsTenaciousRoots|MalfurionEntanglingRootsTenaciousRootsHotbar|E",
+              "abilityId": "MalfurionEntanglingRootsTenaciousRoots",
+              "buttonId": "MalfurionEntanglingRootsTenaciousRootsHotbar",
+              "name": "Tenacious Roots",
+              "icon": "storm_ui_icon_malfurion_entanglingroots.png",
+              "cooldownText": "Cooldown: 10 seconds",
+              "fullText": "When Malfurion is Stunned, the cooldown of Entangling Roots is instantly reset.",
+              "abilityType": "E"
+            }
+          ]
+        },
+        "MalfurionNaturesCureRegrowth|MalfurionNaturesCure|Active|Level7": {
+          "Activable": [
+            {
+              "linkId": "MalfurionNaturesCure|MalfurionNaturesCure|Active",
+              "abilityId": "MalfurionNaturesCure",
+              "buttonId": "MalfurionNaturesCure",
+              "name": "Nature's Cure",
+              "icon": "storm_ui_icon_malfurion_regrowth.png",
+              "cooldownText": "Cooldown: 45 seconds",
+              "shortText": "Activate to remove disablers from allies",
+              "fullText": "Activate to remove all Stuns, Roots, and Slows from allies affected by Regrowth.",
+              "abilityType": "Active"
+            }
+          ]
+        },
+        "MalfurionMasteryAstralCommunion|MalfurionTwilightDreamAstralCommunionTalent|Heroic|Level20": {
+          "Activable": [
+            {
+              "linkId": "MalfurionAstralCommunion|MalfurionTwilightDreamAstralCommunionTalent|Heroic",
+              "abilityId": "MalfurionAstralCommunion",
+              "buttonId": "MalfurionTwilightDreamAstralCommunionTalent",
+              "name": "Astral Communion",
+              "icon": "storm_ui_icon_malfurion_twilightdream.png",
+              "energyText": "<s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">Mana: 100</s>",
+              "cooldownText": "Cooldown: 90 seconds",
+              "shortText": "Activate to teleport and cast Twilight Dream",
+              "fullText": "Activate to Channel for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1</c> second, and then instantly teleport and cast Twilight Dream at the targeted location. Cooldown is shared with Twilight Dream.<n/><n/><c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Passive:</c> Increase Twilight Dream's Silence duration to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">5</c> seconds.",
+              "abilityType": "Heroic"
+            }
+          ]
+        }
+      },
+      "talents": {
+        "Level1": [
+          {
+            "linkId": "MalfurionEntanglingRootsDeepRootsTalent|MalfurionEntanglingRootsDeepRootsTalent|E|Level1",
+            "talentId": "MalfurionEntanglingRootsDeepRootsTalent",
+            "buttonId": "MalfurionEntanglingRootsDeepRootsTalent",
+            "abilityId": "MalfurionEntanglingRoots",
+            "name": "Deep Roots",
+            "icon": "storm_ui_icon_malfurion_entanglingroots.png",
+            "shortText": "<c val=\"e4b800\" hlt-name=\"#TooltipQuest\">Quest:</c> Entangling Roots grants permanent Mana",
+            "fullText": "Entangling Roots grows <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c> larger, and persist on the ground <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">40%</c> longer.<n/><n/><img path=\"@UI/StormTalentInTextQuestIcon\" alignment=\"uppermiddle\" color=\"B48E4C\" width=\"20\" height=\"22\"/><c val=\"e4b800\" hlt-name=\"#TooltipQuest\">Repeatable Quest:</c> Every time an enemy Hero becomes Rooted, gain <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">14</c> Mana permanently.",
+            "abilityType": "E",
+            "isQuest": true,
+            "upgradesAbilityType": false,
+            "hasHotkey": true,
+            "sort": 1,
+            "tooltipAbilityLinkIds": [
+              "MalfurionEntanglingRoots|MalfurionEntanglingRoots|E"
+            ]
+          },
+          {
+            "linkId": "MalfurionMasteryVengefulRoots|MalfurionEntanglingRootsVengefulRootsTalent|E|Level1",
+            "talentId": "MalfurionMasteryVengefulRoots",
+            "buttonId": "MalfurionEntanglingRootsVengefulRootsTalent",
+            "abilityId": "MalfurionEntanglingRoots",
+            "name": "Vengeful Roots",
+            "icon": "storm_ui_icon_malfurion_entanglingroots_b.png",
+            "shortText": "<c val=\"e4b800\" hlt-name=\"#TooltipQuest\">Quest:</c> Entangling Roots spawns a Treant",
+            "fullText": "Entangling Roots spawns a Treant that deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">58</c> damage per second and loses Health over <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">11</c> seconds.<n/><n/><img path=\"@UI/StormTalentInTextQuestIcon\" alignment=\"uppermiddle\" color=\"B48E4C\" width=\"20\" height=\"22\"/><c val=\"e4b800\" hlt-name=\"#TooltipQuest\">Repeatable Quest:</c> Hitting enemy Heroes with Entangling Roots permanently increases the Treant's Basic Attack damage by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">7</c>.",
+            "abilityType": "E",
+            "isQuest": true,
+            "upgradesAbilityType": false,
+            "hasHotkey": true,
+            "sort": 2,
+            "tooltipAbilityLinkIds": [
+              "MalfurionEntanglingRoots|MalfurionEntanglingRoots|E"
+            ]
+          },
+          {
+            "linkId": "MalfurionEntanglingRootsEmeraldDreams|MalfurionEntanglingRootsEmeraldDreams|E|Level1",
+            "talentId": "MalfurionEntanglingRootsEmeraldDreams",
+            "buttonId": "MalfurionEntanglingRootsEmeraldDreams",
+            "abilityId": "MalfurionEntanglingRoots",
+            "name": "Emerald Dreams",
+            "icon": "storm_ui_icon_malfurion_entanglingroots_a.png",
+            "shortText": "Entangling Roots Sleeps",
+            "fullText": "Entangling Roots Sleeps enemy Heroes for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">2</c> seconds after its Root expires.",
+            "abilityType": "E",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 3,
+            "tooltipAbilityLinkIds": [
+              "MalfurionEntanglingRoots|MalfurionEntanglingRoots|E"
+            ]
+          }
+        ],
+        "Level4": [
+          {
+            "linkId": "MalfurionRejuvenation|MalfurionRejuvenationTalent|Q|Level4",
+            "talentId": "MalfurionRejuvenation",
+            "buttonId": "MalfurionRejuvenationTalent",
+            "abilityId": "MalfurionRegrowth",
+            "name": "Rejuvenation",
+            "icon": "storm_ui_icon_malfurion_regrowth.png",
+            "shortText": "Regrowth also applies to Malfurion",
+            "fullText": "Casting Regrowth on an ally also grants Malfurion its effect for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> normal duration.",
+            "abilityType": "Q",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 1,
+            "tooltipAbilityLinkIds": [
+              "MalfurionRegrowth|MalfurionRegrowth|Q"
+            ]
+          },
+          {
+            "linkId": "MalfurionCelestialAlignment|MalfurionMoonfireCelestialAlignmentTalent|W|Level4",
+            "talentId": "MalfurionCelestialAlignment",
+            "buttonId": "MalfurionMoonfireCelestialAlignmentTalent",
+            "abilityId": "MalfurionMoonfire",
+            "name": "Celestial Alignment",
+            "icon": "storm_ui_icon_malfurion_moonfire.png",
+            "shortText": "Moonfire reveals longer, empowers Attacks",
+            "fullText": "Increase Moonfire's reveal duration by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> seconds. Malfurion's Basic Attacks against Heroes revealed by Moonfire deal <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">85%</c> more damage.",
+            "abilityType": "W",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 2,
+            "tooltipAbilityLinkIds": [
+              "MalfurionMoonfire|MalfurionMoonfire|W"
+            ]
+          },
+          {
+            "linkId": "MalfurionCombatStyleShandosClarity|MalfurionInnervateShandosClarityTalent|Trait|Level4",
+            "talentId": "MalfurionCombatStyleShandosClarity",
+            "buttonId": "MalfurionInnervateShandosClarityTalent",
+            "abilityId": "MalfurionInnervate",
+            "name": "Shan'do's Clarity",
+            "icon": "storm_ui_icon_malfurion_innerrvate.png",
+            "shortText": "Gain a second charge of Innervate",
+            "fullText": "Gain a second charge of Innervate. Its cooldown recharges <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c> faster per ally affected by Regrowth.",
+            "abilityType": "Trait",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 3,
+            "tooltipAbilityLinkIds": [
+              "MalfurionInnervate|MalfurionInnervate|Trait"
+            ]
+          }
+        ],
+        "Level7": [
+          {
+            "linkId": "MalfurionWildGrowthTalent|MalfurionMoonfireWildGrowthTalent|Passive|Level7",
+            "talentId": "MalfurionWildGrowthTalent",
+            "buttonId": "MalfurionMoonfireWildGrowthTalent",
+            "abilityId": ":PASSIVE:",
+            "name": "Wild Growth",
+            "icon": "storm_ui_icon_malfurion_wildgrowth.png",
+            "shortText": "Moonfire extends Regrowth duration",
+            "fullText": "Each Hero hit by Moonfire extends the duration of currently active Regrowths by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1</c> second.",
+            "abilityType": "Passive",
+            "isQuest": false,
+            "upgradesAbilityType": false,
+            "hasHotkey": false,
+            "sort": 1,
+            "tooltipAbilityLinkIds": [
+              "MalfurionRegrowth|MalfurionRegrowth|Q",
+              "MalfurionMoonfire|MalfurionMoonfire|W"
+            ]
+          },
+          {
+            "linkId": "MalfurionMasteryTenaciousRootsEntanglingRoots|MalfurionEntanglingRootsTenaciousRootsTalent|E|Level7",
+            "talentId": "MalfurionMasteryTenaciousRootsEntanglingRoots",
+            "buttonId": "MalfurionEntanglingRootsTenaciousRootsTalent",
+            "abilityId": "MalfurionEntanglingRoots",
+            "name": "Tenacious Roots",
+            "icon": "storm_ui_icon_malfurion_entanglingroots.png",
+            "shortText": "Extend Entangling Roots, Stuns reset cooldown",
+            "fullText": "Increase the Root duration of Entangling Roots by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c>. When Malfurion is Stunned, the cooldown of Entangling Roots is instantly reset. This can only occur every <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10</c> seconds.",
+            "abilityType": "E",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 2,
+            "tooltipAbilityLinkIds": [
+              "MalfurionEntanglingRoots|MalfurionEntanglingRoots|E"
+            ]
+          },
+          {
+            "linkId": "MalfurionNaturesCureRegrowth|MalfurionNaturesCure|Active|Level7",
+            "talentId": "MalfurionNaturesCureRegrowth",
+            "buttonId": "MalfurionNaturesCure",
+            "abilityId": "MalfurionNaturesCure",
+            "name": "Nature's Cure",
+            "icon": "storm_ui_icon_malfurion_regrowth.png",
+            "cooldownText": "Cooldown: 45 seconds",
+            "shortText": "Activate to remove disablers from allies",
+            "fullText": "Activate to remove all Stuns, Roots, and Slows from allies affected by Regrowth.",
+            "abilityType": "Active",
+            "isQuest": false,
+            "upgradesAbilityType": false,
+            "hasHotkey": false,
+            "sort": 3,
+            "tooltipAbilityLinkIds": [
+              "MalfurionRegrowth|MalfurionRegrowth|Q"
+            ]
+          }
+        ],
+        "Level10": [
+          {
+            "linkId": "MalfurionHeroicAbilityTranquility|MalfurionTranquility|Heroic|Level10",
+            "talentId": "MalfurionHeroicAbilityTranquility",
+            "buttonId": "MalfurionTranquility",
+            "abilityId": "MalfurionTranquility",
+            "name": "Tranquility",
+            "icon": "storm_ui_icon_malfurion_tranquility.png",
+            "energyText": "<s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">Mana: 80</s>",
+            "cooldownText": "Cooldown: 80 seconds",
+            "shortText": "Continually heal nearby allies",
+            "fullText": "Heal nearby allied Heroes for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">80</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> Health per second for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">8</c> seconds. Allies affected by Regrowth within Tranquility's area gain <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10</c> Armor.",
+            "abilityType": "Heroic",
+            "isQuest": false,
+            "upgradesAbilityType": false,
+            "hasHotkey": true,
+            "sort": 1
+          },
+          {
+            "linkId": "MalfurionHeroicAbilityTwilightDream|MalfurionTwilightDream|Heroic|Level10",
+            "talentId": "MalfurionHeroicAbilityTwilightDream",
+            "buttonId": "MalfurionTwilightDream",
+            "abilityId": "MalfurionTwilightDream",
+            "name": "Twilight Dream",
+            "icon": "storm_ui_icon_malfurion_twilightdream.png",
+            "energyText": "<s val=\"bfd4fd\" hlt-name=\"StandardTooltipDetails\">Mana: 100</s>",
+            "cooldownText": "Cooldown: 90 seconds",
+            "shortText": "Silence and damage nearby enemies",
+            "fullText": "After <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">0.5</c> seconds, deal <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">310</c><c val=\"a7a7a7\" hlt-name=\"#ColorGray\"> (+4% per level)</c> damage in a large area around Malfurion, Silencing enemies making them unable to use Abilities for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3 </c>seconds.",
+            "abilityType": "Heroic",
+            "isQuest": false,
+            "upgradesAbilityType": false,
+            "hasHotkey": true,
+            "sort": 2
+          }
+        ],
+        "Level13": [
+          {
+            "linkId": "MalfurionRegrowthNaturesSwiftness|MalfurionRegrowthNaturesSwiftnessTalent|Q|Level13",
+            "talentId": "MalfurionRegrowthNaturesSwiftness",
+            "buttonId": "MalfurionRegrowthNaturesSwiftnessTalent",
+            "abilityId": "MalfurionRegrowth",
+            "name": "Nature's Swiftness",
+            "icon": "storm_ui_icon_malfurion_regrowth.png",
+            "shortText": "Regrowths grant Malfurion Move Speed",
+            "fullText": "Malfurion gains <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">6%</c> Movement Speed for every active Regrowth.",
+            "abilityType": "Q",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 1,
+            "tooltipAbilityLinkIds": [
+              "MalfurionRegrowth|MalfurionRegrowth|Q"
+            ]
+          },
+          {
+            "linkId": "MalfurionMasteryHinderingMoonfire|MalfurionMoonfireHinderingMoonfireTalent|W|Level13",
+            "talentId": "MalfurionMasteryHinderingMoonfire",
+            "buttonId": "MalfurionMoonfireHinderingMoonfireTalent",
+            "abilityId": "MalfurionMoonfire",
+            "name": "Hindering Moonfire",
+            "icon": "storm_ui_icon_malfurion_moonfire.png",
+            "shortText": "Moonfire Slows",
+            "fullText": "Moonfire Slows Heroes hit by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c> for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> seconds.",
+            "abilityType": "W",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 2,
+            "tooltipAbilityLinkIds": [
+              "MalfurionMoonfire|MalfurionMoonfire|W"
+            ]
+          },
+          {
+            "linkId": "MalfurionRevitalizeInnervateTalent|MalfurionRevitalizeInnervateTalent|Trait|Level13",
+            "talentId": "MalfurionRevitalizeInnervateTalent",
+            "buttonId": "MalfurionRevitalizeInnervateTalent",
+            "abilityId": ":PASSIVE:",
+            "name": "Revitalize",
+            "icon": "storm_ui_icon_malfurion_innerrvate.png",
+            "shortText": "Innervate also benefits Malfurion",
+            "fullText": "Using Innervate also grants Malfurion <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">15%</c> of his max Mana and causes his Basic Ability cooldowns to refresh <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">50%</c> faster for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">5</c> seconds.",
+            "abilityType": "Trait",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": false,
+            "sort": 3,
+            "tooltipAbilityLinkIds": [
+              "MalfurionInnervate|MalfurionInnervate|Trait"
+            ]
+          }
+        ],
+        "Level16": [
+          {
+            "linkId": "MalfurionYserasGift|MalfurionYserasGift|Q|Level16",
+            "talentId": "MalfurionYserasGift",
+            "buttonId": "MalfurionYserasGift",
+            "abilityId": "MalfurionRegrowth",
+            "name": "Ysera's Gift",
+            "icon": "storm_ui_icon_malfurion_regrowth.png",
+            "shortText": "Increase Regrowth heal at high Health",
+            "fullText": "While Malfurion is above <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">75%</c> Health, Regrowth's healing-over-time is increased by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">75%</c>.",
+            "abilityType": "Q",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 1,
+            "tooltipAbilityLinkIds": [
+              "MalfurionRegrowth|MalfurionRegrowth|Q"
+            ]
+          },
+          {
+            "linkId": "MalfurionRegrowthNaturesBalance|MalfurionRegrowthNaturesBalanceTalent|Passive|Level16",
+            "talentId": "MalfurionRegrowthNaturesBalance",
+            "buttonId": "MalfurionRegrowthNaturesBalanceTalent",
+            "abilityId": ":PASSIVE:",
+            "name": "Nature's Balance",
+            "icon": "storm_ui_icon_malfurion_wildgrowth.png",
+            "shortText": "Increase Moonfire area, Regrowth duration",
+            "fullText": "Increase Moonfire's area by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c> and Regrowth's duration by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">5</c> seconds.",
+            "abilityType": "Passive",
+            "isQuest": false,
+            "upgradesAbilityType": false,
+            "hasHotkey": false,
+            "sort": 2,
+            "tooltipAbilityLinkIds": [
+              "MalfurionRegrowth|MalfurionRegrowth|Q",
+              "MalfurionMoonfire|MalfurionMoonfire|W"
+            ]
+          },
+          {
+            "linkId": "MalfurionMoonfireMoonlitHarmonyTalent|MalfurionMoonfireMoonlitHarmonyTalent|Passive|Level16",
+            "talentId": "MalfurionMoonfireMoonlitHarmonyTalent",
+            "buttonId": "MalfurionMoonfireMoonlitHarmonyTalent",
+            "abilityId": ":PASSIVE:",
+            "name": "Moonlit Harmony",
+            "icon": "storm_ui_icon_malfurion_wildgrowth_a.png",
+            "shortText": "Moonfire heals more per ally affected by Regrowth",
+            "fullText": "Increase Moonfire's heal by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">20%</c>, and <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">15%</c> per ally affected by Regrowth.",
+            "abilityType": "Passive",
+            "isQuest": false,
+            "upgradesAbilityType": false,
+            "hasHotkey": false,
+            "sort": 3,
+            "tooltipAbilityLinkIds": [
+              "MalfurionRegrowth|MalfurionRegrowth|Q",
+              "MalfurionMoonfire|MalfurionMoonfire|W"
+            ]
+          }
+        ],
+        "Level20": [
+          {
+            "linkId": "MalfurionMasterySerenity|MalfurionTranquilitySerenityTalent|Heroic|Level20",
+            "talentId": "MalfurionMasterySerenity",
+            "buttonId": "MalfurionTranquilitySerenityTalent",
+            "abilityId": "MalfurionTranquility",
+            "name": "Serenity",
+            "icon": "storm_ui_icon_malfurion_tranquility.png",
+            "shortText": "Empower Tranquility",
+            "fullText": "Each enemy Hero hit by Moonfire reduces the cooldown of Tranquility by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">3</c> seconds. Increase Tranquility's healing by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">25%</c> and <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10%</c> per ally affected by Regrowth.",
+            "abilityType": "Heroic",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 1,
+            "tooltipAbilityLinkIds": [
+              "MalfurionTranquility|MalfurionTranquility|Heroic"
+            ],
+            "prerequisiteTalentIds": [
+              "MalfurionHeroicAbilityTranquility"
+            ]
+          },
+          {
+            "linkId": "MalfurionMasteryAstralCommunion|MalfurionTwilightDreamAstralCommunionTalent|Heroic|Level20",
+            "talentId": "MalfurionMasteryAstralCommunion",
+            "buttonId": "MalfurionTwilightDreamAstralCommunionTalent",
+            "abilityId": "MalfurionTwilightDream",
+            "name": "Astral Communion",
+            "icon": "storm_ui_icon_malfurion_twilightdream.png",
+            "shortText": "Activate to teleport and cast Twilight Dream",
+            "fullText": "Activate to Channel for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1</c> second, and then instantly teleport and cast Twilight Dream at the targeted location. Cooldown is shared with Twilight Dream.<n/><n/><c val=\"00ff90\" hlt-name=\"#AbilityPassive\">Passive:</c> Increase Twilight Dream's Silence duration to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">5</c> seconds.",
+            "abilityType": "Heroic",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 2,
+            "tooltipAbilityLinkIds": [
+              "MalfurionTwilightDream|MalfurionTwilightDream|Heroic"
+            ],
+            "prerequisiteTalentIds": [
+              "MalfurionHeroicAbilityTwilightDream"
+            ]
+          },
+          {
+            "linkId": "MalfurionLifebloomRegrowth|MalfurionRegrowthMoonfireLifebloomTalent|Q|Level20",
+            "talentId": "MalfurionLifebloomRegrowth",
+            "buttonId": "MalfurionRegrowthMoonfireLifebloomTalent",
+            "abilityId": "MalfurionRegrowth",
+            "name": "Lifebloom",
+            "icon": "storm_ui_icon_malfurion_regrowth.png",
+            "shortText": "Regrowth instantly heals for missing Health",
+            "fullText": "Casting Regrowth instantly heals its target for <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">10%</c> of their missing Health.",
+            "abilityType": "Q",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 3,
+            "tooltipAbilityLinkIds": [
+              "MalfurionRegrowth|MalfurionRegrowth|Q"
+            ]
+          },
+          {
+            "linkId": "MalfurionMasteryLunarShower|MalfurionMoonfireLunarShowerTalent|W|Level20",
+            "talentId": "MalfurionMasteryLunarShower",
+            "buttonId": "MalfurionMoonfireLunarShowerTalent",
+            "abilityId": "MalfurionMoonfire",
+            "name": "Lunar Shower",
+            "icon": "storm_ui_icon_malfurion_moonfire.png",
+            "shortText": "Successive Moonfires are more powerful",
+            "fullText": "If Moonfire hits a Hero, its cooldown is reduced by <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">1</c> second and the next Moonfire within <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">6</c> seconds deals <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">20%</c> more damage. This damage bonus stacks up to <c val=\"bfd4fd\" hlt-name=\"#TooltipNumbers\">60%</c>.",
+            "abilityType": "W",
+            "isQuest": false,
+            "upgradesAbilityType": true,
+            "hasHotkey": true,
+            "sort": 4,
+            "tooltipAbilityLinkIds": [
+              "MalfurionMoonfire|MalfurionMoonfire|W"
             ]
           }
         ]
