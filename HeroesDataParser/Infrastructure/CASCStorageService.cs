@@ -3,14 +3,17 @@ namespace HeroesDataParser.Infrastructure;
 public class CASCStorageService : ICASCStorageService
 {
     private const string TACTLibLogFileName = "tactlib.log";
+    private const string TACTLibLogCategory = "TACTLib";
 
     private readonly ILogger<CASCStorageService> _logger;
+    private readonly ILogger _tactLibLogger;
     private readonly IAnsiConsole _console;
     private readonly IHttpClientFactory _httpClientFactory;
 
-    public CASCStorageService(ILogger<CASCStorageService> logger, IAnsiConsole console, IHttpClientFactory httpClientFactory)
+    public CASCStorageService(ILogger<CASCStorageService> logger, ILoggerFactory loggerFactory, IAnsiConsole console, IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
+        _tactLibLogger = loggerFactory.CreateLogger(TACTLibLogCategory);
         _console = console;
         _httpClientFactory = httpClientFactory;
     }
@@ -25,6 +28,7 @@ public class CASCStorageService : ICASCStorageService
         };
 
         cascConfig.LogFilePath = Path.Combine(SerilogLogging.LogDirectoryPath, TACTLibLogFileName);
+        cascConfig.LogLevels = GetTACTLibLogLevels();
         cascConfig.CacheDirectory = AppPaths.GetDirectory(Constants.CDNCacheDirectory);
 
         return cascConfig;
@@ -86,5 +90,22 @@ public class CASCStorageService : ICASCStorageService
         _logger.LogInformation("Opened CASC storage {Product} version {Version} with {FileCount} files", cascStorage!.Product, cascStorage.VersionName, cascStorage.FileCount);
 
         return cascStorage;
+    }
+
+    // maps the levels enabled for the TACTLib category (Serilog MinimumLevel, or its "TACTLib" override) to TACTLib's log levels
+    private TACTLib.LogLevels GetTACTLibLogLevels()
+    {
+        TACTLib.LogLevels logLevels = TACTLib.LogLevels.None;
+
+        if (_tactLibLogger.IsEnabled(LogLevel.Debug))
+            logLevels |= TACTLib.LogLevels.Debug;
+        if (_tactLibLogger.IsEnabled(LogLevel.Information))
+            logLevels |= TACTLib.LogLevels.Info;
+        if (_tactLibLogger.IsEnabled(LogLevel.Warning))
+            logLevels |= TACTLib.LogLevels.Warn;
+        if (_tactLibLogger.IsEnabled(LogLevel.Error))
+            logLevels |= TACTLib.LogLevels.Error;
+
+        return logLevels;
     }
 }
