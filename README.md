@@ -25,6 +25,7 @@ Extracts the following:
  - Boosts
  - Loot Chests
  - Type Description data (includes images)
+ - Ability Links
  - Maps (includes images)
 
 Visit the [wiki](https://github.com/HeroesToolChest/HeroesDataParser/wiki) for more information.
@@ -196,7 +197,8 @@ Map specific JSON files will be created in the `maps` subdirectory of the `data`
 `boost` - extracts boosts  
 `lootchest` - extracts loot chests  
 `typedescription` - extracts type description data  
-`map` - extracts map data
+`abillink` - extracts ability links
+`map` - extracts map data  
 
 Example selecting multiple data extractors along with spray images:
 ```
