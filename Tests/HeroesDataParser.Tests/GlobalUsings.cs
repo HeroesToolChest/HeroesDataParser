@@ -1,4 +1,5 @@
 global using AwesomeAssertions;
+global using Heroes.Element;
 global using Heroes.Element.JsonConverters;
 global using Heroes.Element.JsonTypeInfoResolvers;
 global using Heroes.Element.JsonTypeInfoResolvers.GameStringModifier;

@@ -1,0 +1,22 @@
+[
+  {
+    "op": "replace",
+    "path": "/meta/totalItems",
+    "value": 5
+  },
+  {
+    "op": "add",
+    "path": "/meta/mapName",
+    "value": "Alterac Pass"
+  },
+  {
+    "op": "add",
+    "path": "/items/3",
+    "value": "MapMercCampCapture"
+  },
+  {
+    "op": "add",
+    "path": "/items/12",
+    "value": "MapTributeCollect"
+  }
+]

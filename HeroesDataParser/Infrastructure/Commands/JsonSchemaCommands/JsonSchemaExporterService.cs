@@ -80,6 +80,8 @@ public class JsonSchemaExporterService : IJsonSchemaExporterService
             CreateDataSchemaFile<Map>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.RewardLicense))
             CreateDataSchemaFile<RewardLicense>();
+        if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.AbilLink))
+            CreateAbilLinkDataSchemaFile();
     }
 
     public async Task ExportGameStringSchema()
@@ -244,25 +246,34 @@ public class JsonSchemaExporterService : IJsonSchemaExporterService
                 {
                     if (schema is JsonObject dictSchema)
                     {
-                        // Add propertyNames for enum keys, keeping it before additionalProperties
+                        // Add propertyNames for enum keys and whole number keys (e.g. the index of an ability link), keeping it before additionalProperties
+                        JsonObject? propertyNames = null;
+
                         if (dictKeyType.IsEnum)
                         {
-                            JsonArray enumValues = [.. Enum.GetNames(dictKeyType)];
+                            propertyNames = new JsonObject
+                            {
+                                ["enum"] = new JsonArray([.. Enum.GetNames(dictKeyType).Select(x => JsonValue.Create(x))]),
+                            };
+                        }
+                        else if (dictKeyType == typeof(int))
+                        {
+                            propertyNames = new JsonObject
+                            {
+                                ["pattern"] = "^(0|[1-9][0-9]*)$",
+                            };
+                        }
 
+                        if (propertyNames is not null)
+                        {
                             if (dictSchema.Remove("additionalProperties", out JsonNode? existingAdditionalProps))
                             {
-                                dictSchema["propertyNames"] = new JsonObject
-                                {
-                                    ["enum"] = enumValues,
-                                };
+                                dictSchema["propertyNames"] = propertyNames;
                                 dictSchema["additionalProperties"] = existingAdditionalProps;
                             }
                             else
                             {
-                                dictSchema["propertyNames"] = new JsonObject
-                                {
-                                    ["enum"] = enumValues,
-                                };
+                                dictSchema["propertyNames"] = propertyNames;
                             }
                         }
 
@@ -305,6 +316,15 @@ public class JsonSchemaExporterService : IJsonSchemaExporterService
     {
         JsonNode schema = _jsonSerializerOptions.GetJsonSchemaAsNode(typeof(RootDataElement<T>), _jsonSchemaExporterOptions);
         string dataTypeName = typeof(T).Name.ToLowerInvariant();
+
+        CreateSchemaFile(schema, dataTypeName, $"{dataTypeName}data");
+    }
+
+    // the ability links are not elements, their items are the ids by the index
+    private void CreateAbilLinkDataSchemaFile()
+    {
+        JsonNode schema = _jsonSerializerOptions.GetJsonSchemaAsNode(typeof(RootAbilLinkDataElement), _jsonSchemaExporterOptions);
+        string dataTypeName = nameof(ExtractDataOptions.AbilLink).ToLowerInvariant();
 
         CreateSchemaFile(schema, dataTypeName, $"{dataTypeName}data");
     }

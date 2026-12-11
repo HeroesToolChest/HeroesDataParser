@@ -17,6 +17,31 @@ public class LocalizedTextImportServiceTests
     }
 
     [TestMethod]
+    public async Task ImportGameStrings_AbilLinkDataFile_DoesNotComplete()
+    {
+        // arrange
+        string outputDirectory = Path.Combine(TestConstants.TestDirectory, nameof(ImportGameStrings_AbilLinkDataFile_DoesNotComplete));
+
+        _options.Value.Returns(new LocalizedTextImportOptions()
+        {
+            DataFilePath = Path.Combine("TestJsonFiles", "abillinkdata_97407.json"),
+            GameStringsFilePath = Path.Combine("TestJsonFiles", "gamestrings_96477_enus.json"),
+            OutputDirectory = outputDirectory,
+        });
+
+        _jsonSerializerOptionService.GeneralJsonSerializerOptions.Returns(JsonGeneralSerializerOptions.GetGeneralJsonSerializerOptions());
+
+        LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
+
+        // act
+        await localizedTextImportService.ImportGameStrings();
+
+        // assert
+        _console.Output.Should().Contain("ability link data");
+        File.Exists(Path.Combine(outputDirectory, "abillinkdata_97407.json")).Should().BeFalse();
+    }
+
+    [TestMethod]
     public async Task ImportGameStrings_MismatchedHeroesVersion_DoesNotComplete()
     {
         // arrange

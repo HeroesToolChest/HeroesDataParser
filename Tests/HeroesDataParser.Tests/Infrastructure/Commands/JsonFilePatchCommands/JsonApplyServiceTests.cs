@@ -72,6 +72,36 @@ public class JsonApplyServiceTests
     }
 
     [TestMethod]
+    public async Task ApplyJsonPatch_AbilLinkDataPatchFile_PatchedInIndexOrder()
+    {
+        // arrange
+        string outputFilePath = Path.Combine(TestConstants.TestDirectory, nameof(ApplyJsonPatch_AbilLinkDataPatchFile_PatchedInIndexOrder), "abillinkdata_97407.json");
+
+        _options.Value.Returns(new JsonApplyOptions()
+        {
+            JsonFilePath = Path.Combine("TestJsonFiles", "abillinkdata_97407.json"),
+            JsonPatchFilePath = Path.Combine("TestJsonFiles", "abillinkdata_97407.patch.json"),
+            OutputFilePath = outputFilePath,
+            JsonIndent = true,
+        });
+
+        _jsonSerializerOptionService.GeneralJsonSerializerOptions.Returns(JsonGeneralSerializerOptions.GetGeneralJsonSerializerOptions());
+
+        JsonApplyService jsonApplyService = new(_logger, _options, _console, _jsonSerializerOptionService);
+
+        // act
+        await jsonApplyService.ApplyJsonPatch();
+
+        // assert
+        _console.Output.Should().Contain("JSON patch applied successfully");
+
+        string patchedText = File.ReadAllText(outputFilePath).ReplaceLineEndings("\n");
+        string comparedToText = File.ReadAllText(Path.Combine("TestJsonFiles", "abillinkdata_97407_patched_map.json")).ReplaceLineEndings("\n");
+
+        patchedText.Should().Be(comparedToText.TrimEnd('\n'));
+    }
+
+    [TestMethod]
     public async Task ApplyJsonPatch_ValidJsonGameStringPatchFile_NewPatchedFileCreated()
     {
         // arrange

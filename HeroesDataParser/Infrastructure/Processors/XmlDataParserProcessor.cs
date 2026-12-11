@@ -3,6 +3,7 @@
 public class XmlDataParserProcessor : IXmlDataParserProcessor
 {
     private readonly IServiceProvider _serviceProvider;
+    private readonly RootOptions _options;
     private readonly IDataExtractorService _dataExtractorService;
     private readonly IJsonDataFileWriterProcessor _jsonDataFileWriterProcessor;
     private readonly IImageParserProcessor _imageParserProcessor;
@@ -11,17 +12,20 @@ public class XmlDataParserProcessor : IXmlDataParserProcessor
 
     public XmlDataParserProcessor(
         IServiceProvider serviceProvider,
+        IOptions<RootOptions> options,
         IDataExtractorService dataExtractorService,
         IJsonDataFileWriterProcessor jsonDataFileWriterProcessor,
         IImageParserProcessor imageParserProcessor)
     {
         _serviceProvider = serviceProvider;
+        _options = options.Value;
         _dataExtractorService = dataExtractorService;
         _jsonDataFileWriterProcessor = jsonDataFileWriterProcessor;
         _imageParserProcessor = imageParserProcessor;
 
         _elementTypeByExtractDataOption = new()
         {
+            [ExtractDataOptions.AbilLink] = ExecuteAbilLink,
             [ExtractDataOptions.AnnouncerPack] = Execute<AnnouncerPack, AnnouncerPackParser>,
             [ExtractDataOptions.Banner] = Execute<Banner, BannerParser>,
             [ExtractDataOptions.Bundle] = Execute<Bundle, BundleParser>,
@@ -69,6 +73,20 @@ public class XmlDataParserProcessor : IXmlDataParserProcessor
         // save images for all items - extraction is done after all localization is completed
         _imageParserProcessor.SaveImages(itemsToSerialize);
     }
+
+    // the ability links have no text and no images, and they are the same in every locale, so they are only extracted for the first locale
+    private void ExecuteAbilLink(Map? map)
+    {
+        if (!IsFirstLocale())
+            return;
+
+        SortedDictionary<int, string> idsByAbilLink = _dataExtractorService.ExtractAbilLinks(_serviceProvider.GetRequiredService<IAbilLinkParser>(), map);
+
+        _jsonDataFileWriterProcessor.SaveAbilLinkDataFileWrite(idsByAbilLink, map);
+    }
+
+    // the locales are run in the order of the set
+    private bool IsFirstLocale() => _options.Localizations.Count == 0 || _options.Localizations.First() == _options.CurrentLocale;
 
     private IDataParser<TElementObject> GetParser<TElementObject>()
         where TElementObject : IElementObject

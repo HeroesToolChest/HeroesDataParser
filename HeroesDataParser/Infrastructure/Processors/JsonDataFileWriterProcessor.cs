@@ -22,6 +22,14 @@ public class JsonDataFileWriterProcessor : IJsonDataFileWriterProcessor
             _writerTasks.Add(() => _jsonDataFileWriterService.WriteToMapSpecific(map, itemsToSerialize));
     }
 
+    public void SaveAbilLinkDataFileWrite(SortedDictionary<int, string> idsByAbilLink, Map? map)
+    {
+        if (map is null)
+            _writerTasks.Add(() => _jsonDataFileWriterService.WriteAbilLinks(idsByAbilLink));
+        else
+            _writerTasks.Add(() => _jsonDataFileWriterService.WriteAbilLinksToMapSpecific(map, idsByAbilLink));
+    }
+
     public async Task ExecuteJsonDataFileWriteTasks()
     {
         if (_writerTasks.Count == 0)

@@ -44,6 +44,33 @@ public class DataExtractorService : IDataExtractorService
         return new SortedDictionary<string, TElement>(parsedItems, StringComparer.Ordinal);
     }
 
+    public SortedDictionary<int, string> ExtractAbilLinks(IAbilLinkParser parser, Map? map = null)
+    {
+        _stopwatch.Restart();
+
+        _logger.LogDebug("Starting data extractor for data object type {DataObjectType}", parser.DataObjectType);
+        _console.Write($"Parsing '{parser.DataObjectType}' data...");
+
+        SortedDictionary<int, string> idsByAbilLink = [];
+
+        try
+        {
+            idsByAbilLink = parser.Parse();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error parsing data object type {DataObjectType}", parser.DataObjectType);
+        }
+
+        _stopwatch.Stop();
+        _logger.LogDebug("Data extractor complete for data object type {DataObjectType}", parser.DataObjectType);
+
+        // every ability link that has an id is parsed, so the count is the total
+        DisplayExtractionSummary(idsByAbilLink.Count, idsByAbilLink.Count, parser.DataObjectType, map);
+
+        return idsByAbilLink;
+    }
+
     private int ExtractInternal<TElement, TParser>(TParser parser, string nameOfElement, Action<string, TElement> itemAdder)
         where TElement : IElementObject
         where TParser : IDataParser<TElement>

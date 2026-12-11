@@ -37,6 +37,13 @@ public class GameStringTextFormatService : IGameStringTextUpdateService
             if (itemsType is null)
                 return;
 
+            if (itemsType == ItemsType.Data && jsonDocument.IsAbilLinkData())
+            {
+                _logger.LogInformation("The provided data file is ability link data, which has no gamestrings");
+                _console.MarkupLine("The provided data file is ability link data, no gamestrings to update");
+                return;
+            }
+
             if (itemsType == ItemsType.Data)
             {
                 RootJsonDataElement? rootJsonDataElement = await UpdateDataFile(jsonDocument);

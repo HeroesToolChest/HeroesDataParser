@@ -25,6 +25,7 @@
               "GameStrings",
               "HeroData",
               "UnitData",
+              "AbilLinkData",
               "AnnouncerPackData",
               "BannerData",
               "BoostData",

@@ -212,6 +212,28 @@ public class RootCommandTests
     }
 
     [TestMethod]
+    [DataRow("abillink:i")]
+    [DataRow("AbilLink:images")]
+    public void RootCommand_AbilLinkExtractorWithImageOption_ReturnsError(string extractor)
+    {
+        // arrange
+        CommandAppTester app = new();
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = app.Run(
+        [
+            "game",
+            "--storage-path", "TestXmlFiles",
+            "--extractor", extractor,
+        ]);
+
+        // assert
+        result.ExitCode.Should().Be(-1);
+        result.Output.Should().Contain("has no images");
+    }
+
+    [TestMethod]
     public void RootCommand_InvalidLocale_ReturnsError()
     {
         // arrange
@@ -598,7 +620,12 @@ public class RootCommandTests
                 continue;
 
             rootOptions.Extractors[option].IsEnabled.Should().BeTrue();
-            rootOptions.Extractors[option].Images.Should().BeTrue();
+
+            // abil links have no images
+            if (option == ExtractDataOptions.AbilLink)
+                rootOptions.Extractors[option].Images.Should().BeFalse();
+            else
+                rootOptions.Extractors[option].Images.Should().BeTrue();
         }
     }
 

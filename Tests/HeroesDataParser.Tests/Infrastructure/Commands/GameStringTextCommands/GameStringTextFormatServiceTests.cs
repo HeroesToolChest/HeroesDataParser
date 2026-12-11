@@ -41,6 +41,33 @@ public class GameStringTextFormatServiceTests
     }
 
     [TestMethod]
+    public async Task FormatGameStringText_AbilLinkDataFile_NoGameStringsToUpdate()
+    {
+        // arrange
+        string outputDirectory = Path.Combine(TestConstants.TestDirectory, nameof(FormatGameStringText_AbilLinkDataFile_NoGameStringsToUpdate));
+
+        _options.Value.Returns(new GameStringTextFormatOptions()
+        {
+            GameStringTextType = GameStringTextType.ColoredTextWithScaling,
+            GameStringTextHltConstantRemoveMode = GameStringTextHltRemoveMode.None,
+            GameStringTextHltStyleRemoveMode = GameStringTextHltRemoveMode.None,
+            FilePath = Path.Combine("TestJsonFiles", "abillinkdata_97407.json"),
+            OutputDirectory = outputDirectory,
+        });
+
+        _jsonSerializerOptionService.GeneralJsonSerializerOptions.Returns(JsonGeneralSerializerOptions.GetGeneralJsonSerializerOptions());
+
+        GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
+
+        // act
+        await gameStringTextFormatService.FormatGameStringText();
+
+        // assert
+        _console.Output.Should().Contain("ability link data");
+        File.Exists(Path.Combine(outputDirectory, "abillinkdata_97407.json")).Should().BeFalse();
+    }
+
+    [TestMethod]
     public async Task FormatGameStringText_InvalidItemsType_ReturnsError()
     {
         // arrange

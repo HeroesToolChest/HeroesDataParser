@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 
 namespace HeroesDataParser.Cli.Settings;
 
@@ -174,11 +174,15 @@ public class RootSettings : CommandSettings
         ReadOnlySpan<char> key = extractor[keyPair[0]];
         ReadOnlySpan<char> value = extractor[keyPair[1]]; // images
 
-        if (!Enum.TryParse<ExtractDataOptions>(key, true, out _))
+        if (!Enum.TryParse(key, true, out ExtractDataOptions extractorName))
             return ValidationResult.Error($"--extractor has an invalid extractor '{key}'");
 
         if (!value.IsEmpty && !value.Equals("i", StringComparison.OrdinalIgnoreCase) && !value.Equals("images", StringComparison.OrdinalIgnoreCase))
             return ValidationResult.Error($"--extractor has an invalid extractor option '{value}'");
+
+        // abil links have no images
+        if (!value.IsEmpty && extractorName == ExtractDataOptions.AbilLink)
+            return ValidationResult.Error($"--extractor '{key}' has no images, it cannot have the option '{value}'");
 
         return ValidationResult.Success();
     }

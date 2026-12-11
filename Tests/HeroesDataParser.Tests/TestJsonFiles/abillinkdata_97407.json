@@ -1,0 +1,15 @@
+{
+  "meta": {
+    "heroesVersion": "2.55.16.97407",
+    "hdpVersion": "5.3.0",
+    "itemsType": "Data",
+    "dataType": "AbilLinkData",
+    "localizedText": "None",
+    "totalItems": 3
+  },
+  "items": {
+    "1": "AttackAbil",
+    "2": "MoveAbil",
+    "10": "AlarakDiscordStrike"
+  }
+}

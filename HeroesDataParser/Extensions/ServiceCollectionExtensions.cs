@@ -162,6 +162,9 @@ public static class ServiceCollectionExtensions
 
             services.AddSingleton<IDataParser<Map>, MapParser>();
 
+            // the ability links are not elements, so they have their own parser
+            services.AddSingleton<IAbilLinkParser, AbilLinkParser>();
+
             // special for unit parser
             services.AddSingleton<IUnitParser, UnitParser>();
 

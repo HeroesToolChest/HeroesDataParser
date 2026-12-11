@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "heroesVersion": "2.55.16.97407",
+    "hdpVersion": "5.3.0",
+    "itemsType": "Data",
+    "dataType": "AbilLinkData",
+    "mapName": "Alterac Pass",
+    "localizedText": "None",
+    "totalItems": 5
+  },
+  "items": {
+    "1": "AttackAbil",
+    "2": "MoveAbil",
+    "3": "MapMercCampCapture",
+    "10": "AlarakDiscordStrike",
+    "12": "MapTributeCollect"
+  }
+}

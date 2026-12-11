@@ -24,5 +24,6 @@ public enum ExtractDataOptions
     LootChest = 1 << 17,
     TypeDescription = 1 << 18,
     Map = 1 << 19,
-    All = ~(~0 << 20),
+    AbilLink = 1 << 20,
+    All = ~(~0 << 21),
 }

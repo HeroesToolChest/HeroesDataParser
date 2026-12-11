@@ -38,6 +38,29 @@ public class JsonDataFileWriterService : JsonFileWriterBase, IJsonDataFileWriter
         await WriteTo(elementsById, Path.Join(Constants.JsonDataDirectory, Constants.MapDirectory, map.NormalizedId), map.Id);
     }
 
+    public async Task WriteAbilLinks(SortedDictionary<int, string> idsByAbilLink)
+    {
+        if (!IsSerializationRequired(idsByAbilLink.Count))
+            return;
+
+        await WriteAbilLinksTo(idsByAbilLink, Constants.JsonDataDirectory);
+    }
+
+    // write to the maps sub directory
+    public async Task WriteAbilLinksToMapSpecific(Map map, SortedDictionary<int, string> idsByAbilLink)
+    {
+        if (Options.MapSpecificWriterJsonOutputType == MapSpecificWriterJsonOutputType.None)
+        {
+            Logger.LogInformation($"{nameof(MapSpecificWriterJsonOutputType)} is set to None, skipping writing json data for maps");
+            return;
+        }
+
+        if (!IsSerializationRequired(idsByAbilLink.Count))
+            return;
+
+        await WriteAbilLinksTo(idsByAbilLink, Path.Join(Constants.JsonDataDirectory, Constants.MapDirectory, map.NormalizedId), map.Id);
+    }
+
     protected override void IncrementFilesTotal()
     {
         ResultSummaryService.JsonDataFilesTotal++;
@@ -116,6 +139,34 @@ public class JsonDataFileWriterService : JsonFileWriterBase, IJsonDataFileWriter
             await WriteSubMapJsonFile(innerDirectory, mapName!, dataType, bytes, false);
         else
             await WriteBaseJsonFile(innerDirectory, dataType, bytes, false);
+    }
+
+    // the ability links have no text, so the meta has no gamestring text properties
+    private async Task WriteAbilLinksTo(SortedDictionary<int, string> idsByAbilLink, string innerDirectory, string? mapName = null)
+    {
+        bool isMap = !string.IsNullOrWhiteSpace(mapName);
+
+        RootAbilLinkDataElement rootAbilLinkDataElement = new()
+        {
+            Meta = new()
+            {
+                ItemsType = ItemsType.Data,
+                DataType = DataType.AbilLinkData,
+                MapName = mapName,
+                LocalizedText = LocalizedText.None,
+                HeroesVersion = Options.HeroesVersion.GetAsHeroesDataVersion(),
+                HdpVersion = Options.AppVersion,
+                TotalItems = idsByAbilLink.Count,
+            },
+            Items = idsByAbilLink,
+        };
+
+        byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(rootAbilLinkDataElement, JsonSerializerOptionService.JsonSerializerDataOptions);
+
+        if (isMap)
+            await WriteSubMapJsonFile(innerDirectory, mapName!, DataType.AbilLinkData, bytes, false);
+        else
+            await WriteBaseJsonFile(innerDirectory, DataType.AbilLinkData, bytes, false);
     }
 
     private bool ShouldWrite()

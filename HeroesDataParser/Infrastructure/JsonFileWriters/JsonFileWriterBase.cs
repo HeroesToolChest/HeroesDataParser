@@ -30,14 +30,17 @@ public abstract class JsonFileWriterBase
 
     protected IResultSummaryService ResultSummaryService { get; }
 
+    // the ability links have no text, so they are the same in every locale
+    protected static bool IsLocaleIndependent(DataType dataType) => dataType == DataType.AbilLinkData;
+
     protected abstract void IncrementFilesTotal();
 
     protected abstract void IncrementFilesWritten();
 
-    protected string GetFileName(string fileSuffixName, bool isPatch, bool isGameStrings)
+    protected string GetFileName(string fileSuffixName, bool isPatch, bool isGameStrings, bool isLocaleIndependent = false)
     {
         string patchSuffix = isPatch ? ".patch" : string.Empty;
-        string localeSuffix = isGameStrings || Options.LocalizedText != LocalizedTextOption.Extract ? $"_{Options.CurrentLocale}" : string.Empty;
+        string localeSuffix = !isLocaleIndependent && (isGameStrings || Options.LocalizedText != LocalizedTextOption.Extract) ? $"_{Options.CurrentLocale}" : string.Empty;
 
         return $"{fileSuffixName}_{Options.BuildNumber ?? 0}{localeSuffix}{patchSuffix}.json".ToLowerInvariant();
     }
@@ -62,7 +65,7 @@ public abstract class JsonFileWriterBase
     // the normal json file without a map loaded
     protected async Task WriteBaseJsonFile(string innerDirectory, DataType dataType, byte[] bytes, bool isGameStrings)
     {
-        string fileName = GetFileName(dataType.ToString(), false, isGameStrings);
+        string fileName = GetFileName(dataType.ToString(), false, isGameStrings, IsLocaleIndependent(dataType));
         string filePath = GetFilePath(innerDirectory, fileName);
 
         await WriteBaseJsonFile(innerDirectory, filePath, fileName, dataType, bytes);
@@ -95,7 +98,7 @@ public abstract class JsonFileWriterBase
 
     protected async Task WriteMapPatch(string innerDirectory, string mapName, DataType dataType, byte[] bytes, bool isGameStrings)
     {
-        string fileName = GetFileName(dataType.ToString(), true, isGameStrings);
+        string fileName = GetFileName(dataType.ToString(), true, isGameStrings, IsLocaleIndependent(dataType));
         string filePath = GetFilePath(innerDirectory, fileName);
 
         Logger.LogDebug("Writing json patch file {FilePath} for map {MapName}", filePath, mapName);
@@ -105,7 +108,7 @@ public abstract class JsonFileWriterBase
 
     protected async Task WriteNormalMap(string innerDirectory, string mapName, DataType dataType, byte[] bytes, bool isGameStrings)
     {
-        string fileName = GetFileName(dataType.ToString(), false, isGameStrings);
+        string fileName = GetFileName(dataType.ToString(), false, isGameStrings, IsLocaleIndependent(dataType));
         string filePath = GetFilePath(innerDirectory, fileName);
 
         Logger.LogDebug("Writing normal json file {FilePath} for map {MapName}", filePath, mapName);

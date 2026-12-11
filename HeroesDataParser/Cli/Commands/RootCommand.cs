@@ -155,7 +155,7 @@ public class RootCommand : AsyncCommand<RootSettings>
                 _options.Extractors[option] = new ExtractorOptions()
                 {
                     IsEnabled = true,
-                    Images = !imageValue.IsEmpty, // should already be validated
+                    Images = !imageValue.IsEmpty && option != ExtractDataOptions.AbilLink, // should already be validated, abil links have no images
                 };
             }
 

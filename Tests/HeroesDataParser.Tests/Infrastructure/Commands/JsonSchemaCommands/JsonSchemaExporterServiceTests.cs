@@ -61,6 +61,7 @@ public class JsonSchemaExporterServiceTests
     [DataRow(ExtractDataOptions.TypeDescription)]
     [DataRow(ExtractDataOptions.Veterancy)]
     [DataRow(ExtractDataOptions.VoiceLine)]
+    [DataRow(ExtractDataOptions.AbilLink)]
     public async Task ExportDataSchema_DataType_ReturnJsonSchema(ExtractDataOptions dataType)
     {
         // arrange

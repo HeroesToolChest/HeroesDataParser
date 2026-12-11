@@ -1,4 +1,4 @@
-﻿using Heroes.Element;
+using Heroes.Element;
 
 namespace HeroesDataParser.Infrastructure.Commands.LocalizedTextCommands;
 
@@ -57,6 +57,14 @@ public class LocalizedTextImportService : ILocalizedTextImportService
     {
         using FileStream dataFileStream = File.OpenRead(_options.DataFilePath);
         using JsonDocument dataJsonDocument = await JsonDocument.ParseAsync(dataFileStream);
+
+        if (dataJsonDocument.IsAbilLinkData())
+        {
+            _logger.LogInformation("The provided data file is ability link data, which has no gamestrings");
+            _console.MarkupLine("The provided data file is ability link data, no gamestrings to import");
+
+            return null;
+        }
 
         using FileStream gameStringFileStream = File.OpenRead(_options.GameStringsFilePath);
         using JsonDocument gameStringJsonDocument = await JsonDocument.ParseAsync(gameStringFileStream);

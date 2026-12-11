@@ -1,4 +1,4 @@
-﻿using Heroes.Element;
+using Heroes.Element;
 
 namespace HeroesDataParser.Infrastructure.Commands.JsonFilePatchCommands;
 
@@ -67,6 +67,13 @@ public class JsonApplyService : IJsonApplyService
     {
         MetaDataProperties metaDataProperties = jsonDocument.RootElement.GetProperty(ElementConstants.RootMetaPropertyName).Deserialize<MetaDataProperties>(_dataOnlyJsonSerializerOptions)!;
 
+        if (metaDataProperties.DataType == DataType.AbilLinkData)
+        {
+            await CreateReserializedAbilLinkData(jsonDocument);
+
+            return;
+        }
+
         SortedDictionary<string, object> itemObjects = new(StringComparer.Ordinal);
         Type elementType = DataDocument.Load(jsonDocument).ElementType;
 
@@ -91,6 +98,19 @@ public class JsonApplyService : IJsonApplyService
 
         await using FileStream stream = File.Create(_options.OutputFilePath);
         await JsonSerializer.SerializeAsync(stream, rootJsonElement, _dataOnlyJsonSerializerOptions);
+
+        DisplaySuccess();
+    }
+
+    // the ability links are keyed by their index, so they are sorted as numbers, the same as when the file is created
+    private async Task CreateReserializedAbilLinkData(JsonDocument jsonDocument)
+    {
+        RootAbilLinkDataElement rootAbilLinkDataElement = jsonDocument.RootElement.Deserialize<RootAbilLinkDataElement>(_dataOnlyJsonSerializerOptions)!;
+
+        CreateDirectory();
+
+        await using FileStream stream = File.Create(_options.OutputFilePath);
+        await JsonSerializer.SerializeAsync(stream, rootAbilLinkDataElement, _dataOnlyJsonSerializerOptions);
 
         DisplaySuccess();
     }

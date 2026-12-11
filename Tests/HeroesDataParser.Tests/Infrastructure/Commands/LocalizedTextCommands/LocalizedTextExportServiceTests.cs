@@ -19,6 +19,29 @@ public class LocalizedTextExportServiceTests
     }
 
     [TestMethod]
+    public async Task ExportGameStrings_AbilLinkDataFile_DoesNotComplete()
+    {
+        // arrange
+        string outputDirectory = Path.Combine(TestConstants.TestDirectory, nameof(ExportGameStrings_AbilLinkDataFile_DoesNotComplete));
+
+        _options.Value.Returns(new LocalizedTextExportOptions()
+        {
+            DataFilePath = Path.Combine("TestJsonFiles", "abillinkdata_97407.json"),
+            OutputDirectory = outputDirectory,
+            JsonIndent = true,
+        });
+
+        LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
+
+        // act
+        await localizedTextExportService.ExportGameStrings();
+
+        // assert
+        _console.Output.Should().Contain("ability link data");
+        File.Exists(Path.Combine(outputDirectory, "abillinkdata_97407.json")).Should().BeFalse();
+    }
+
+    [TestMethod]
     public async Task ExportGameStrings_AlreadyExtracted_DoesNotComplete()
     {
         // arrange
