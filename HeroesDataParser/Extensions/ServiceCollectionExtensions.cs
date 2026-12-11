@@ -26,7 +26,7 @@ public static class ServiceCollectionExtensions
             services.AddLogging(logging =>
             {
                 logging.ClearProviders();
-                logging.AddSerilog(Log.Logger, dispose: true);
+                logging.AddSerilog(Log.Logger, dispose: false);
             });
 
             return services;
