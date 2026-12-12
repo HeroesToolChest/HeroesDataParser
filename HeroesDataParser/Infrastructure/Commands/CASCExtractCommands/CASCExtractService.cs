@@ -33,28 +33,42 @@ public class CASCExtractService : ICASCExtractService
         _pipeline = pipelineProvider.GetPipeline(Constants.CASCFileExtractorPipeline);
     }
 
-    public async Task<bool> RootDirectoryExtract()
+    public async Task<bool> RootDirectoryExtract(CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Load storage type {StorageType}", _options.StorageLoad.Type);
 
-        CASCStorageConfig cascConfig = _cascStorageService.GetCASCConfig(_options.StorageLoad);
+        try
+        {
+            CASCStorageConfig cascConfig = _cascStorageService.GetCASCConfig(_options.StorageLoad);
 
-        DisplayHeroesVersion(await _cascStorageService.GetVersion(cascConfig));
-        DisplayStorageType();
-        DisplayFileFilters();
-        DisplayOutputDirectory();
+            DisplayHeroesVersion(await _cascStorageService.GetVersion(cascConfig, cancellationToken));
+            DisplayStorageType();
+            DisplayFileFilters();
+            DisplayOutputDirectory();
 
-        _stopwatch.Start();
+            _stopwatch.Start();
 
-        using CASCStorage cascStorage = await _cascStorageService.Open(cascConfig);
+            using CASCStorage cascStorage = await _cascStorageService.Open(cascConfig, cancellationToken);
 
-        _stopwatch.Stop();
+            // opening can finish even after a cancel, so it is checked before the files are listed
+            cancellationToken.ThrowIfCancellationRequested();
 
-        _console.MarkupLineInterpolated($"Load time: {_stopwatch.Elapsed.TotalSeconds:0.####} seconds");
+            _stopwatch.Stop();
 
-        HeroesLoader heroesLoader = HeroesLoader.LoadWithCASC(cascStorage);
+            _console.MarkupLineInterpolated($"Load time: {_stopwatch.Elapsed.TotalSeconds:0.####} seconds");
 
-        return await ExtractFiles(cascStorage, heroesLoader);
+            HeroesLoader heroesLoader = HeroesLoader.LoadWithCASC(cascStorage);
+
+            return await ExtractFiles(cascStorage, heroesLoader, cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // cancelled before the extraction started; ExtractFiles reports a cancelled extraction itself
+            _logger.LogWarning("Extraction cancelled");
+            _console.MarkupLine("[yellow]Extraction cancelled[/]");
+
+            return false;
+        }
     }
 
     internal static string NormalizePath(ReadOnlySpan<char> filePath)
@@ -107,6 +121,18 @@ public class CASCExtractService : ICASCExtractService
 
         return unitIndex == 0 ? $"{bytes:N0} {units[0]}" : $"{size:0.##} {units[unitIndex]}";
     }
+
+    // whether a file whose extraction threw this is tried again. These fail the same way every time, so retrying only delays the other files.
+    // a failed download is retried: TACTLib throws a plain Exception once every CDN server has failed, so it can't be told apart by its type
+    internal static bool IsRetryableException(Exception exception) =>
+        exception is not (OperationCanceledException
+            or FileNotFoundException
+            or DirectoryNotFoundException
+            or PathTooLongException
+            or UnauthorizedAccessException
+            or ArgumentException
+            or NotSupportedException
+            or ObjectDisposedException);
 
     internal static Dictionary<string, string> GetOutputPaths(IEnumerable<string> filteredFiles)
     {
@@ -241,83 +267,162 @@ public class CASCExtractService : ICASCExtractService
         }
     }
 
-    private async Task<bool> ExtractFiles(CASCStorage cascStorage, HeroesLoader heroesLoader)
+    private async Task<bool> ExtractFiles(CASCStorage cascStorage, HeroesLoader heroesLoader, CancellationToken cancellationToken)
     {
         _stopwatch.Restart();
 
         // filtered files to extract based on include/exclude filters
-        Dictionary<string, string>? outputPathByOriginalFilePath = GetFilePaths(cascStorage);
+        Dictionary<string, string>? outputPathByOriginalFilePath = GetFilePaths(cascStorage, cancellationToken);
 
         if (outputPathByOriginalFilePath is null)
             return false;
 
         int totalFiles = outputPathByOriginalFilePath.Count;
-        long totalExtractedSize = 0;
 
-        ProgressTask progressTask = null!;
+        if (totalFiles == 0)
+        {
+            _logger.LogWarning("No files matched the filters");
+            _console.MarkupLine("[yellow]No files matched the filters[/]");
 
-        await _console.Progress()
-            .Columns(
-            [
-                new TaskDescriptionColumn(),
-                new ProgressBarColumn(),
-                new ItemsProgressColumn(),
-            ])
-            .StartAsync(async ctx =>
-            {
-                progressTask = ctx.AddTask("Extracting", maxValue: totalFiles);
+            return true;
+        }
 
-                ParallelOptions parallelOptions = new()
+        ExtractionCounts counts = new();
+        bool isCancelled = false;
+
+        try
+        {
+            await _console.Progress()
+                .Columns(
+                [
+                    new TaskDescriptionColumn(),
+                    new ProgressBarColumn(),
+                    new ItemsProgressColumn(),
+                ])
+                .StartAsync(async ctx =>
                 {
-                    MaxDegreeOfParallelism = _options.Threads,
-                };
+                    // counts the extracted files only, so a skipped or failed file leaves the bar short of the end
+                    ProgressTask progressTask = ctx.AddTask("Extracting", maxValue: totalFiles);
 
-                await Parallel.ForEachAsync(outputPathByOriginalFilePath, parallelOptions, async (entry, cancellationToken) =>
-                {
+                    ParallelOptions parallelOptions = new()
+                    {
+                        MaxDegreeOfParallelism = _options.Threads,
+                        CancellationToken = cancellationToken,
+                    };
+
                     try
                     {
-                        await _pipeline.ExecuteAsync(
-                            async (_) =>
-                            {
-                                long bytesWritten = await CreateFile(heroesLoader, entry.Key, entry.Value, cancellationToken);
-
-                                Interlocked.Add(ref totalExtractedSize, bytesWritten);
-                                progressTask.Increment(1);
-                            },
-                            cancellationToken);
+                        await Parallel.ForEachAsync(outputPathByOriginalFilePath, parallelOptions, async (entry, token) =>
+                        {
+                            await ExtractFile(heroesLoader, entry.Key, entry.Value, counts, progressTask, token);
+                        });
                     }
-                    catch (Exception ex)
+                    finally
                     {
-                        _logger.LogError(ex, "Failed to extract file: {FilePath}", entry.Key);
+                        // marks the task as finished even when it did not reach the end, so it is shown as incomplete
+                        progressTask.StopTask();
                     }
                 });
-            });
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            isCancelled = true;
+        }
 
         _stopwatch.Stop();
 
-        int success = (int)progressTask.Value;
-
-        if (success < totalFiles)
+        if (isCancelled)
         {
-            int failedCount = totalFiles - success;
+            int notExtractedCount = totalFiles - counts.Extracted - counts.Skipped - counts.Failed;
 
-            _console.MarkupLineInterpolated($"[yellow]Failed to extract {failedCount} file(s)[/]");
-            _logger.LogWarning("Failed to extract {FailedCount} file(s)", failedCount);
+            _console.MarkupLineInterpolated($"[yellow]Extraction cancelled, {notExtractedCount} file(s) were not extracted[/]");
+            _logger.LogWarning("Extraction cancelled, {NotExtractedCount} file(s) were not extracted", notExtractedCount);
         }
 
-        if (success > 0 && !_options.Flatten)
+        if (counts.Skipped > 0)
+        {
+            _console.MarkupLineInterpolated($"[yellow]Skipped {counts.Skipped} file(s) with a path outside the output directory[/]");
+            _logger.LogWarning("Skipped {SkippedCount} file(s) with a path outside the output directory", counts.Skipped);
+        }
+
+        if (counts.Failed > 0)
+            DisplayFailedFiles(counts);
+
+        // an extraction that was cancelled is not complete, so it gets no info file
+        if (counts.Extracted > 0 && !_options.Flatten && !isCancelled)
             await CreateInfoFile();
 
-        _console.MarkupLineInterpolated($"Total files extracted: {success} ({FormatFileSize(totalExtractedSize)})");
-        _console.MarkupLineInterpolated($"Extraction completed in {_stopwatch.Elapsed.TotalSeconds:0.####} seconds");
+        _console.MarkupLineInterpolated($"Total files extracted: {counts.Extracted} ({FormatFileSize(counts.ExtractedSize)})");
 
-        _logger.LogInformation("Extraction completed in {ElapsedSeconds} seconds", _stopwatch.Elapsed.TotalSeconds);
-        _logger.LogInformation("Total files extracted: {success} ({TotalSize} bytes)", success, totalExtractedSize);
+        if (isCancelled)
+        {
+            _console.MarkupLineInterpolated($"Extraction stopped after {_stopwatch.Elapsed.TotalSeconds:0.####} seconds");
+            _logger.LogInformation("Extraction stopped after {ElapsedSeconds} seconds", _stopwatch.Elapsed.TotalSeconds);
+        }
+        else
+        {
+            _console.MarkupLineInterpolated($"Extraction completed in {_stopwatch.Elapsed.TotalSeconds:0.####} seconds");
+            _logger.LogInformation("Extraction completed in {ElapsedSeconds} seconds", _stopwatch.Elapsed.TotalSeconds);
+        }
 
-        return true;
+        _logger.LogInformation("Total files extracted: {ExtractedCount} ({TotalSize} bytes)", counts.Extracted, counts.ExtractedSize);
+
+        // a skipped file is not a failure: it was left out on purpose
+        return !isCancelled && counts.Failed == 0;
     }
 
-    private Dictionary<string, string>? GetFilePaths(CASCStorage cascStorage)
+    private async Task ExtractFile(HeroesLoader heroesLoader, string originalFilePath, string extractFilePath, ExtractionCounts counts, ProgressTask progressTask, CancellationToken cancellationToken)
+    {
+        try
+        {
+            long? bytesWritten = await _pipeline.ExecuteAsync(
+                async token => await CreateFile(heroesLoader, originalFilePath, extractFilePath, token),
+                cancellationToken);
+
+            if (bytesWritten is null)
+            {
+                counts.AddSkipped();
+                return;
+            }
+
+            counts.AddExtracted(bytesWritten.Value);
+            progressTask.Increment(1);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // not a failure of this file; ends the extraction
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to extract file: {FilePath}", originalFilePath);
+            counts.AddFailed(originalFilePath, ex.Message);
+        }
+    }
+
+    private void DisplayFailedFiles(ExtractionCounts counts)
+    {
+        const int maxFilesShown = 10;
+
+        _console.MarkupLineInterpolated($"[yellow]Failed to extract {counts.Failed} file(s):[/]");
+        _logger.LogWarning("Failed to extract {FailedCount} file(s)", counts.Failed);
+
+        IEnumerable<(string FilePath, string Reason)> failures = counts.Failures
+            .OrderBy(failure => failure.FilePath, StringComparer.OrdinalIgnoreCase)
+            .Take(maxFilesShown);
+
+        foreach ((string filePath, string reason) in failures)
+        {
+            _console.MarkupLineInterpolated($"[yellow]  {filePath}: {reason}[/]");
+        }
+
+        if (counts.Failed > maxFilesShown)
+            _console.MarkupLineInterpolated($"[yellow]  ...and {counts.Failed - maxFilesShown} more[/]");
+
+        _console.MarkupLineInterpolated($"[yellow]See the log for details: {SerilogLogging.LogDirectoryPath}[/]");
+    }
+
+    private Dictionary<string, string>? GetFilePaths(CASCStorage cascStorage, CancellationToken cancellationToken)
     {
         _console.WriteLine("Gettings files for extraction...");
 
@@ -334,7 +439,13 @@ public class CASCExtractService : ICASCExtractService
 
         // the paths use '/' as the separator
         IEnumerable<string> enumeratedFiles = cascStorage.EnumerateFiles(RootDirectory)
-            .Where(filePath => matcher.Match(filePath).HasMatches);
+            .Where(filePath =>
+            {
+                // listing every file of the storage takes a few seconds, so a cancel is checked for along the way
+                cancellationToken.ThrowIfCancellationRequested();
+
+                return matcher.Match(filePath).HasMatches;
+            });
 
         Dictionary<string, string> outputPathByOriginalFilePath;
 
@@ -351,7 +462,7 @@ public class CASCExtractService : ICASCExtractService
             outputPathByOriginalFilePath = GetOutputPaths(enumeratedFiles);
         }
 
-        long totalSize = GetTotalFileSize(cascStorage, outputPathByOriginalFilePath.Keys);
+        long totalSize = GetTotalFileSize(cascStorage, outputPathByOriginalFilePath.Keys, cancellationToken);
 
         _console.WriteLine($"Total files to extract: {outputPathByOriginalFilePath.Count} ({FormatFileSize(totalSize)})");
         _logger.LogInformation("Total files to extract: {FileCount} ({TotalSize} bytes)", outputPathByOriginalFilePath.Count, totalSize);
@@ -359,12 +470,14 @@ public class CASCExtractService : ICASCExtractService
         return outputPathByOriginalFilePath;
     }
 
-    private long GetTotalFileSize(CASCStorage cascStorage, IEnumerable<string> filePaths)
+    private long GetTotalFileSize(CASCStorage cascStorage, IEnumerable<string> filePaths, CancellationToken cancellationToken)
     {
         long totalSize = 0;
 
         foreach (string filePath in filePaths)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             if (cascStorage.TryGetFileSize(filePath, out long size))
                 totalSize += size;
             else
@@ -376,8 +489,8 @@ public class CASCExtractService : ICASCExtractService
 
     // originalFilePath: the path of the file in the CASC storage
     // extractFilePath: the path of the file to be created in the output directory
-    // returns the number of bytes written, 0 if the file was skipped
-    private async Task<long> CreateFile(HeroesLoader heroesLoader, string originalFilePath, string extractFilePath, CancellationToken cancellationToken = default)
+    // returns the number of bytes written, or null if the file was skipped
+    private async Task<long?> CreateFile(HeroesLoader heroesLoader, string originalFilePath, string extractFilePath, CancellationToken cancellationToken = default)
     {
         string outputFilePath = Path.Combine(_options.OutputDirectory, extractFilePath);
 
@@ -388,7 +501,7 @@ public class CASCExtractService : ICASCExtractService
         if (!fullOutputFile.StartsWith(fullOutputRoot, StringComparison.OrdinalIgnoreCase))
         {
             _logger.LogWarning("Skipping file with path outside output directory: {FilePath}", originalFilePath);
-            return 0;
+            return null;
         }
 
         string? directoryPath = Path.GetDirectoryName(outputFilePath);
@@ -397,12 +510,39 @@ public class CASCExtractService : ICASCExtractService
 
         _logger.LogTrace("Extracting file: {OriginalFilePath} to {OutputFilePath}", originalFilePath, outputFilePath);
 
+        // read first, so a file that can't be read leaves no empty file behind
         using Stream heroesFile = heroesLoader.GetFile(originalFilePath);
-        using FileStream fileStream = File.Create(outputFilePath);
 
-        await heroesFile.CopyToAsync(fileStream, cancellationToken);
+        // created outside the try, so a file that could not be created (e.g. one in use) is not deleted
+        FileStream fileStream = File.Create(outputFilePath);
 
-        return fileStream.Length;
+        try
+        {
+            await using (fileStream)
+            {
+                await heroesFile.CopyToAsync(fileStream, cancellationToken);
+
+                return fileStream.Length;
+            }
+        }
+        catch
+        {
+            // disposed by now, so it can be deleted; a partly written file is not left behind
+            TryDeleteFile(outputFilePath);
+            throw;
+        }
+    }
+
+    private void TryDeleteFile(string filePath)
+    {
+        try
+        {
+            File.Delete(filePath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogWarning(ex, "Could not delete the partly written file {FilePath}", filePath);
+        }
     }
 
     private async Task CreateInfoFile()
@@ -420,5 +560,35 @@ public class CASCExtractService : ICASCExtractService
 
         await using FileStream fileStream = File.Create(Path.Combine(_options.OutputDirectory, "mods", HeroesLoader.ModsHdpInfoFileName));
         await JsonSerializer.SerializeAsync(fileStream, modsInfoFile, _jsonSerializerOptions);
+    }
+
+    // updated from the extraction threads
+    private sealed class ExtractionCounts
+    {
+        private readonly ConcurrentQueue<(string FilePath, string Reason)> _failures = new();
+
+        private int _extracted;
+        private int _skipped;
+        private long _extractedSize;
+
+        public int Extracted => Volatile.Read(ref _extracted);
+
+        public int Skipped => Volatile.Read(ref _skipped);
+
+        public int Failed => _failures.Count;
+
+        public long ExtractedSize => Interlocked.Read(ref _extractedSize);
+
+        public IEnumerable<(string FilePath, string Reason)> Failures => _failures;
+
+        public void AddExtracted(long bytesWritten)
+        {
+            Interlocked.Increment(ref _extracted);
+            Interlocked.Add(ref _extractedSize, bytesWritten);
+        }
+
+        public void AddSkipped() => Interlocked.Increment(ref _skipped);
+
+        public void AddFailed(string filePath, string reason) => _failures.Enqueue((filePath, reason));
     }
 }

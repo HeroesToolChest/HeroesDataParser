@@ -31,7 +31,7 @@ public class CASCExtractCommand : AsyncCommand<CASCExtractSettings>
 
         SetOptions(settings);
 
-        bool result = await _cascExtractService.RootDirectoryExtract();
+        bool result = await _cascExtractService.RootDirectoryExtract(cancellationToken);
 
         return result ? 0 : 1;
     }

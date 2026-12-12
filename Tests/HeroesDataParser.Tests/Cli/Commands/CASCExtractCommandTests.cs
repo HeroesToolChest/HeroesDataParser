@@ -20,7 +20,7 @@ public class CASCExtractCommandTests
         _cdnCacheOptions = Substitute.For<IOptions<CDNCacheOptions>>();
         _cascExtractorService = Substitute.For<ICASCExtractService>();
 
-        _cascExtractorService.RootDirectoryExtract().Returns(Task.FromResult(true));
+        _cascExtractorService.RootDirectoryExtract(Arg.Any<CancellationToken>()).Returns(Task.FromResult(true));
     }
 
     public TestContext TestContext { get; set; }
@@ -619,7 +619,7 @@ public class CASCExtractCommandTests
         HttpClientOptions httpClientOptions = new();
         _httpClientOptions.Value.Returns(httpClientOptions);
 
-        _cascExtractorService.RootDirectoryExtract().Returns(Task.FromResult(false));
+        _cascExtractorService.RootDirectoryExtract(Arg.Any<CancellationToken>()).Returns(Task.FromResult(false));
 
         TypeRegistrar registrar = new(GetServiceCollection());
 
@@ -637,7 +637,7 @@ public class CASCExtractCommandTests
 
         // assert
         result.ExitCode.Should().Be(1);
-        await _cascExtractorService.Received(1).RootDirectoryExtract();
+        await _cascExtractorService.Received(1).RootDirectoryExtract(Arg.Any<CancellationToken>());
     }
 
     [TestMethod]
@@ -793,6 +793,46 @@ public class CASCExtractCommandTests
         cdnCacheOptions.MaxUnusedDays.Should().Be(30);
     }
 
+    [TestMethod]
+    public async Task CASCExtractCommand_CancellationToken_IsPassedToService()
+    {
+        // arrange
+        CASCExtractOptions cascExtractOptions = new();
+        _options.Value.Returns(cascExtractOptions);
+
+        HttpClientOptions httpClientOptions = new();
+        _httpClientOptions.Value.Returns(httpClientOptions);
+
+        using CancellationTokenSource cancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken);
+
+        // cancelled during the call, while the token the service got is still in use
+        bool isServiceTokenCancelled = false;
+        _cascExtractorService.RootDirectoryExtract(Arg.Any<CancellationToken>()).Returns(callInfo =>
+        {
+            CancellationToken serviceToken = callInfo.Arg<CancellationToken>();
+
+            cancellationTokenSource.Cancel();
+            isServiceTokenCancelled = serviceToken.IsCancellationRequested;
+
+            return Task.FromResult(true);
+        });
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<CASCExtractCommand>();
+
+        // act
+        await app.RunAsync(
+        [
+            "online",
+        ],
+        cancellationTokenSource.Token);
+
+        // assert
+        isServiceTokenCancelled.Should().BeTrue("the service gets the command's token, which is cancelled with the app's token");
+    }
+
     private ServiceCollection GetServiceCollection()
     {
         ServiceCollection services = new();
@@ -808,6 +848,6 @@ public class CASCExtractCommandTests
     private async Task AssertCommandSuccessful(CommandAppResult result)
     {
         result.ExitCode.Should().Be(0);
-        await _cascExtractorService.Received(1).RootDirectoryExtract();
+        await _cascExtractorService.Received(1).RootDirectoryExtract(Arg.Any<CancellationToken>());
     }
 }

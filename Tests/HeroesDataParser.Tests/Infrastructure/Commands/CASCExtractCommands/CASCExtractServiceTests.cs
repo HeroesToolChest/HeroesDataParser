@@ -1,4 +1,5 @@
-﻿using HeroesDataParser.Cli.Settings;
+﻿using Heroes.StormData.CASC;
+using HeroesDataParser.Cli.Settings;
 using Polly;
 using Polly.Registry;
 using System.Globalization;
@@ -29,6 +30,8 @@ public class CASCExtractServiceTests
             .GetPipeline(Constants.CASCFileExtractorPipeline)
             .Returns(ResiliencePipeline.Empty);
     }
+
+    public TestContext TestContext { get; set; } = null!;
 
     [TestMethod]
     [DataRow(0L, "0 bytes")]
@@ -458,6 +461,125 @@ public class CASCExtractServiceTests
 
         // assert
         _console.Output.Should().Contain($"Output Directory: {Path.GetFullPath("extract-output")}");
+    }
+
+    [TestMethod]
+    [DataRow(typeof(Exception))] // what TACTLib throws once every CDN server failed to download a file
+    [DataRow(typeof(IOException))]
+    [DataRow(typeof(EndOfStreamException))]
+    [DataRow(typeof(HttpRequestException))]
+    [DataRow(typeof(TimeoutException))]
+    [DataRow(typeof(InvalidDataException))]
+    public void IsRetryableException_TransientOrUnknownException_ReturnsTrue(Type exceptionType)
+    {
+        // arrange
+        Exception exception = (Exception)Activator.CreateInstance(exceptionType)!;
+
+        // act
+        bool result = CASCExtractService.IsRetryableException(exception);
+
+        // assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    [DataRow(typeof(OperationCanceledException))]
+    [DataRow(typeof(TaskCanceledException))]
+    [DataRow(typeof(FileNotFoundException))]
+    [DataRow(typeof(DirectoryNotFoundException))]
+    [DataRow(typeof(PathTooLongException))]
+    [DataRow(typeof(UnauthorizedAccessException))]
+    [DataRow(typeof(ArgumentException))]
+    [DataRow(typeof(ArgumentNullException))]
+    [DataRow(typeof(NotSupportedException))]
+    public void IsRetryableException_ExceptionThatFailsTheSameWayAgain_ReturnsFalse(Type exceptionType)
+    {
+        // arrange
+        Exception exception = (Exception)Activator.CreateInstance(exceptionType)!;
+
+        // act
+        bool result = CASCExtractService.IsRetryableException(exception);
+
+        // assert
+        result.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void IsRetryableException_ObjectDisposedException_ReturnsFalse()
+    {
+        // act
+        bool result = CASCExtractService.IsRetryableException(new ObjectDisposedException("storage"));
+
+        // assert
+        result.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task RootDirectoryExtract_CancelledWhileGettingVersion_ReturnsFalseAndDisplaysCancelled()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+        await cancellationTokenSource.CancelAsync();
+
+        CASCStorageConfig cascConfig = HeroesLoader.GetOnlineCASCConfig(false);
+        _cascStorageService.GetCASCConfig(Arg.Any<StorageLoadOptions>()).Returns(cascConfig);
+        _cascStorageService.GetVersion(cascConfig, cancellationTokenSource.Token)
+            .Returns(Task.FromException<HeroesDataVersion?>(new OperationCanceledException(cancellationTokenSource.Token)));
+
+        CASCExtractService service = CreateService(new CASCExtractOptions());
+
+        // act
+        bool result = await service.RootDirectoryExtract(cancellationTokenSource.Token);
+
+        // assert
+        result.Should().BeFalse();
+        _console.Output.Should().Contain("Extraction cancelled");
+        await _cascStorageService.DidNotReceive().Open(Arg.Any<CASCStorageConfig>(), Arg.Any<CancellationToken>());
+    }
+
+    [TestMethod]
+    public async Task RootDirectoryExtract_CancelledWhileOpeningStorage_PassesTokenAndReturnsFalse()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+
+        CASCStorageConfig cascConfig = HeroesLoader.GetOnlineCASCConfig(false);
+        _cascStorageService.GetCASCConfig(Arg.Any<StorageLoadOptions>()).Returns(cascConfig);
+        _cascStorageService.GetVersion(cascConfig, cancellationTokenSource.Token).Returns(new HeroesDataVersion(2, 57, 1, 98858, false));
+        _cascStorageService.Open(cascConfig, cancellationTokenSource.Token).Returns(_ =>
+        {
+            cancellationTokenSource.Cancel();
+            return Task.FromException<CASCStorage>(new OperationCanceledException(cancellationTokenSource.Token));
+        });
+
+        CASCExtractService service = CreateService(new CASCExtractOptions());
+
+        // act
+        bool result = await service.RootDirectoryExtract(cancellationTokenSource.Token);
+
+        // assert
+        result.Should().BeFalse();
+        _console.Output.Should().Contain("Version: 2.57.1.98858").And.Contain("Extraction cancelled");
+        await _cascStorageService.Received(1).GetVersion(cascConfig, cancellationTokenSource.Token);
+        await _cascStorageService.Received(1).Open(cascConfig, cancellationTokenSource.Token);
+    }
+
+    [TestMethod]
+    public async Task RootDirectoryExtract_OperationCanceledExceptionWithoutCancellation_IsNotTreatedAsCancelled()
+    {
+        // arrange
+        CASCStorageConfig cascConfig = HeroesLoader.GetOnlineCASCConfig(false);
+        _cascStorageService.GetCASCConfig(Arg.Any<StorageLoadOptions>()).Returns(cascConfig);
+        _cascStorageService.GetVersion(cascConfig, Arg.Any<CancellationToken>()).Returns(Task.FromException<HeroesDataVersion?>(new TaskCanceledException("timed out")));
+
+        CASCExtractService service = CreateService(new CASCExtractOptions());
+
+        // act
+        Func<Task> act = () => service.RootDirectoryExtract(TestContext.CancellationToken);
+
+        // assert
+        await act.Should().ThrowAsync<TaskCanceledException>().WithMessage("timed out");
+        _console.Output.Should().NotContain("Extraction cancelled");
     }
 
     private CASCExtractService CreateService(CASCExtractOptions options)
