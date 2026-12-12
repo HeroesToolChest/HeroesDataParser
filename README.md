@@ -200,7 +200,7 @@ Map specific JSON files will be created in the `maps` subdirectory of the `data`
 `boost` - extracts boosts  
 `lootchest` - extracts loot chests  
 `typedescription` - extracts type description data  
-`abillink` - extracts ability links
+`abillink` - extracts ability links  
 `map` - extracts map data  
 
 Example selecting multiple data extractors along with spray images:
@@ -418,6 +418,8 @@ If the `storage-type` argument is set to `online`, the downloaded files are kept
 - `--cdn-cache-max-size <MB>` - the least recently used files are deleted until the cache is under this many megabytes. Default is `1024`.
 
 Set either to `0` for no limit.
+
+The cache is pruned after the run, so if one run uses more files than `--cdn-cache-max-size` allows, some of the files it just used are deleted and the next run downloads them again. A data parse stays well under the default, but an online [`casc-extract`](#casc-extract) with a broad `-i, --include-filter` (such as `**/*` or `**/*.dds`) can use several gigabytes. Raise `--cdn-cache-max-size` for such runs, or set it to `0`, to keep their files.
 
 `--no-cdn-cache` disables the cache, so every file is downloaded again each run and nothing is kept. The `cdn-cache` directory is left as it is and is not pruned. It cannot be used with the other two options.
 
