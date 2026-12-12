@@ -1,4 +1,5 @@
-﻿using Spectre.Console;
+using Spectre.Console;
+using System.Globalization;
 
 namespace HeroesDataParser.Cli.Commands.Tests;
 
@@ -8,6 +9,7 @@ public class RootCommandTests
     private readonly ILogger<RootCommand> _logger;
     private readonly IOptions<RootOptions> _options;
     private readonly IOptions<HttpClientOptions> _httpClientOptions;
+    private readonly IOptions<CDNCacheOptions> _cdnCacheOptions;
     private readonly IAnsiConsole _console;
     private readonly IPreLoaderService _preLoaderService;
     private readonly IMainService _mainService;
@@ -19,6 +21,7 @@ public class RootCommandTests
         _logger = Substitute.For<ILogger<RootCommand>>();
         _options = Substitute.For<IOptions<RootOptions>>();
         _httpClientOptions = Substitute.For<IOptions<HttpClientOptions>>();
+        _cdnCacheOptions = Substitute.For<IOptions<CDNCacheOptions>>();
         _console = Substitute.For<IAnsiConsole>();
         _preLoaderService = Substitute.For<IPreLoaderService>();
         _mainService = Substitute.For<IMainService>();
@@ -1037,12 +1040,166 @@ public class RootCommandTests
         _resultSummaryService.DidNotReceive().PrintSummary();
     }
 
+    [TestMethod]
+    [DataRow("--no-cdn-cache")]
+    [DataRow("--cdn-cache-max-size", "100")]
+    [DataRow("--cdn-cache-max-unused-days", "10")]
+    public void RootCommand_CDNCacheOptionForGameStorage_ReturnsError(string option, string? value = null)
+    {
+        // arrange
+        CommandAppTester app = new();
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = app.Run(
+        [
+            "game", "--storage-path", "TestXmlFiles",
+            option,
+            .. value is null ? Array.Empty<string>() : [value],
+        ]);
+
+        // assert
+        result.ExitCode.Should().Be(-1);
+        result.Output.Should().Contain($"{option} is only valid when storage-type is 'online'");
+    }
+
+    [TestMethod]
+    [DataRow("--cdn-cache-max-size")]
+    [DataRow("--cdn-cache-max-unused-days")]
+    public void RootCommand_NegativeCDNCacheLimit_ReturnsError(string option)
+    {
+        // arrange
+        CommandAppTester app = new();
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = app.Run(
+        [
+            "online",
+            option, "-1",
+        ]);
+
+        // assert
+        result.ExitCode.Should().Be(-1);
+        result.Output.Should().Contain($"{option} must be 0 or a positive integer");
+    }
+
+    [TestMethod]
+    [DataRow("--cdn-cache-max-size")]
+    [DataRow("--cdn-cache-max-unused-days")]
+    public void RootCommand_CDNCacheLimitWithNoCDNCache_ReturnsError(string option)
+    {
+        // arrange
+        CommandAppTester app = new();
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = app.Run(
+        [
+            "online",
+            "--no-cdn-cache",
+            option, "100",
+        ]);
+
+        // assert
+        result.ExitCode.Should().Be(-1);
+        result.Output.Should().Contain($"{option} cannot be used with --no-cdn-cache");
+    }
+
+    [TestMethod]
+    public async Task RootCommand_NoCDNCacheOption_DisablesCDNCache()
+    {
+        // arrange
+        CDNCacheOptions cdnCacheOptions = new();
+        _cdnCacheOptions.Value.Returns(cdnCacheOptions);
+        _options.Value.Returns(new RootOptions());
+        _httpClientOptions.Value.Returns(new HttpClientOptions());
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            "online",
+            "--no-cdn-cache",
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        await AssertCommandSuccessful(result);
+
+        cdnCacheOptions.Enabled.Should().BeFalse();
+    }
+
+    [TestMethod]
+    [DataRow(0, 0)]
+    [DataRow(512, 7)]
+    public async Task RootCommand_CDNCacheLimitOptions_SetsCDNCacheLimits(int maxSizeMB, int maxUnusedDays)
+    {
+        // arrange
+        CDNCacheOptions cdnCacheOptions = new();
+        _cdnCacheOptions.Value.Returns(cdnCacheOptions);
+        _options.Value.Returns(new RootOptions());
+        _httpClientOptions.Value.Returns(new HttpClientOptions());
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            "online",
+            "--cdn-cache-max-size", maxSizeMB.ToString(CultureInfo.InvariantCulture),
+            "--cdn-cache-max-unused-days", maxUnusedDays.ToString(CultureInfo.InvariantCulture),
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        await AssertCommandSuccessful(result);
+
+        cdnCacheOptions.Enabled.Should().BeTrue();
+        cdnCacheOptions.MaxSizeMB.Should().Be(maxSizeMB);
+        cdnCacheOptions.MaxUnusedDays.Should().Be(maxUnusedDays);
+    }
+
+    [TestMethod]
+    public async Task RootCommand_NoCDNCacheOptions_KeepsDefaults()
+    {
+        // arrange
+        CDNCacheOptions cdnCacheOptions = new();
+        _cdnCacheOptions.Value.Returns(cdnCacheOptions);
+        _options.Value.Returns(new RootOptions());
+        _httpClientOptions.Value.Returns(new HttpClientOptions());
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            "online",
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        await AssertCommandSuccessful(result);
+
+        cdnCacheOptions.Enabled.Should().BeTrue();
+        cdnCacheOptions.MaxSizeMB.Should().Be(1024);
+        cdnCacheOptions.MaxUnusedDays.Should().Be(30);
+    }
+
     private ServiceCollection GetServiceCollection()
     {
         ServiceCollection services = new();
         services.AddSingleton(_logger);
         services.AddSingleton(_options);
         services.AddSingleton(_httpClientOptions);
+        services.AddSingleton(_cdnCacheOptions);
         services.AddSingleton(_console);
         services.AddSingleton(_preLoaderService);
         services.AddSingleton(_mainService);

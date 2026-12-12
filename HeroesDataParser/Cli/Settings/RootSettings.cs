@@ -2,7 +2,7 @@ using System.ComponentModel;
 
 namespace HeroesDataParser.Cli.Settings;
 
-public class RootSettings : CommandSettings
+public class RootSettings : CommandSettings, ICDNCacheSettings
 {
     [CommandArgument(0, "<storage-type>")]
     [Description("Storage type to load from (mods, game, or online)")]
@@ -87,6 +87,18 @@ public class RootSettings : CommandSettings
     [DefaultValue(Constants.HttpClientTimeoutSeconds)]
     public int HttpTimeout { get; init; }
 
+    [CommandOption(CDNCacheSettingsHelpers.NoCDNCacheOption)]
+    [Description("Disable keeping downloaded files in the cdn-cache directory, so every file is downloaded again (online storage-type only)")]
+    public bool DisableCDNCache { get; init; }
+
+    [CommandOption(CDNCacheSettingsHelpers.CDNCacheMaxSizeOption + " <MB>")]
+    [Description("Most megabytes the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit (online storage-type only)")]
+    public long? CDNCacheMaxSizeMB { get; init; }
+
+    [CommandOption(CDNCacheSettingsHelpers.CDNCacheMaxUnusedDaysOption + " <DAYS>")]
+    [Description("Days a file in the cdn-cache directory can go unused before it is deleted, 0 for no limit (online storage-type only)")]
+    public int? CDNCacheMaxUnusedDays { get; init; }
+
     [CommandOption("-o|--output-path <PATH>")]
     [Description("Output directory for created files (defaults to current directory)")]
     public DirectoryInfo? OutputDirectory { get; init; }
@@ -115,6 +127,10 @@ public class RootSettings : CommandSettings
 
         if (IsPtr && StorageType != StorageType.Online)
             return ValidationResult.Error("--download-ptr is only valid when storage-type is 'online'");
+
+        ValidationResult cdnCacheResult = CDNCacheSettingsHelpers.Validate(this);
+        if (!cdnCacheResult.Successful)
+            return cdnCacheResult;
 
         if (ShowHeroesVersion)
             return ValidationResult.Success();

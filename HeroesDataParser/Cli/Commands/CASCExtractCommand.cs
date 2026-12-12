@@ -8,17 +8,20 @@ public class CASCExtractCommand : AsyncCommand<CASCExtractSettings>
     private readonly ILogger<CASCExtractCommand> _logger;
     private readonly CASCExtractOptions _options;
     private readonly HttpClientOptions _httpClientOptions;
+    private readonly CDNCacheOptions _cdnCacheOptions;
     private readonly ICASCExtractService _cascExtractService;
 
     public CASCExtractCommand(
         ILogger<CASCExtractCommand> logger,
         IOptions<CASCExtractOptions> options,
         IOptions<HttpClientOptions> httpClientOptions,
+        IOptions<CDNCacheOptions> cdnCacheOptions,
         ICASCExtractService cascExtractService)
     {
         _logger = logger;
         _options = options.Value;
         _httpClientOptions = httpClientOptions.Value;
+        _cdnCacheOptions = cdnCacheOptions.Value;
         _cascExtractService = cascExtractService;
     }
 
@@ -71,5 +74,7 @@ public class CASCExtractCommand : AsyncCommand<CASCExtractSettings>
             _options.OutputDirectory = settings.OutputDirectory.FullName;
 
         _httpClientOptions.TimeoutSeconds = settings.HttpTimeout;
+
+        CDNCacheSettingsHelpers.SetOptions(settings, _cdnCacheOptions);
     }
 }

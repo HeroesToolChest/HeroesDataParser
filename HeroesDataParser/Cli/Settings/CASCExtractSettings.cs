@@ -1,8 +1,8 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 
 namespace HeroesDataParser.Cli.Settings;
 
-public class CASCExtractSettings : CommandSettings
+public class CASCExtractSettings : CommandSettings, ICDNCacheSettings
 {
     public const string AllIncludePattern = "**/*";
 
@@ -46,6 +46,18 @@ public class CASCExtractSettings : CommandSettings
     [DefaultValue(Constants.HttpClientTimeoutSeconds)]
     public int HttpTimeout { get; init; }
 
+    [CommandOption(CDNCacheSettingsHelpers.NoCDNCacheOption)]
+    [Description("Disable keeping downloaded files in the cdn-cache directory, so every file is downloaded again (online storage-type only)")]
+    public bool DisableCDNCache { get; init; }
+
+    [CommandOption(CDNCacheSettingsHelpers.CDNCacheMaxSizeOption + " <MB>")]
+    [Description("Most megabytes the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit (online storage-type only)")]
+    public long? CDNCacheMaxSizeMB { get; init; }
+
+    [CommandOption(CDNCacheSettingsHelpers.CDNCacheMaxUnusedDaysOption + " <DAYS>")]
+    [Description("Days a file in the cdn-cache directory can go unused before it is deleted, 0 for no limit (online storage-type only)")]
+    public int? CDNCacheMaxUnusedDays { get; init; }
+
     [CommandOption("-o|--output-path <PATH>")]
     [Description("Output directory for extracted files (defaults to current directory)")]
     public DirectoryInfo? OutputDirectory { get; init; }
@@ -69,6 +81,10 @@ public class CASCExtractSettings : CommandSettings
 
         if (IsPtr && StorageType != StorageType.Online)
             return ValidationResult.Error("--download-ptr is only valid when storage-type is 'online'");
+
+        ValidationResult cdnCacheResult = CDNCacheSettingsHelpers.Validate(this);
+        if (!cdnCacheResult.Successful)
+            return cdnCacheResult;
 
         if (DuplicateHandling is not null && !Flatten)
             return ValidationResult.Error("--duplicates is only valid when --flatten is specified");

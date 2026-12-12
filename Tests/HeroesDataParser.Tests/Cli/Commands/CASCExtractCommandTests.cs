@@ -1,4 +1,5 @@
 ﻿using HeroesDataParser.Cli.Settings;
+using System.Globalization;
 
 namespace HeroesDataParser.Cli.Commands.Tests;
 
@@ -8,6 +9,7 @@ public class CASCExtractCommandTests
     private readonly ILogger<CASCExtractCommand> _logger;
     private readonly IOptions<CASCExtractOptions> _options;
     private readonly IOptions<HttpClientOptions> _httpClientOptions;
+    private readonly IOptions<CDNCacheOptions> _cdnCacheOptions;
     private readonly ICASCExtractService _cascExtractorService;
 
     public CASCExtractCommandTests()
@@ -15,6 +17,7 @@ public class CASCExtractCommandTests
         _logger = Substitute.For<ILogger<CASCExtractCommand>>();
         _options = Substitute.For<IOptions<CASCExtractOptions>>();
         _httpClientOptions = Substitute.For<IOptions<HttpClientOptions>>();
+        _cdnCacheOptions = Substitute.For<IOptions<CDNCacheOptions>>();
         _cascExtractorService = Substitute.For<ICASCExtractService>();
 
         _cascExtractorService.RootDirectoryExtract().Returns(Task.FromResult(true));
@@ -637,12 +640,166 @@ public class CASCExtractCommandTests
         await _cascExtractorService.Received(1).RootDirectoryExtract();
     }
 
+    [TestMethod]
+    [DataRow("--no-cdn-cache")]
+    [DataRow("--cdn-cache-max-size", "100")]
+    [DataRow("--cdn-cache-max-unused-days", "10")]
+    public void CASCExtractCommand_CDNCacheOptionForGameStorage_ReturnsError(string option, string? value = null)
+    {
+        // arrange
+        CommandAppTester app = new();
+        app.SetDefaultCommand<CASCExtractCommand>();
+
+        // act
+        CommandAppResult result = app.Run(
+        [
+            "game", "--storage-path", "TestXmlFiles",
+            option,
+            .. value is null ? Array.Empty<string>() : [value],
+        ]);
+
+        // assert
+        result.ExitCode.Should().Be(-1);
+        result.Output.Should().Contain($"{option} is only valid when storage-type is 'online'");
+    }
+
+    [TestMethod]
+    [DataRow("--cdn-cache-max-size")]
+    [DataRow("--cdn-cache-max-unused-days")]
+    public void CASCExtractCommand_NegativeCDNCacheLimit_ReturnsError(string option)
+    {
+        // arrange
+        CommandAppTester app = new();
+        app.SetDefaultCommand<CASCExtractCommand>();
+
+        // act
+        CommandAppResult result = app.Run(
+        [
+            "online",
+            option, "-1",
+        ]);
+
+        // assert
+        result.ExitCode.Should().Be(-1);
+        result.Output.Should().Contain($"{option} must be 0 or a positive integer");
+    }
+
+    [TestMethod]
+    [DataRow("--cdn-cache-max-size")]
+    [DataRow("--cdn-cache-max-unused-days")]
+    public void CASCExtractCommand_CDNCacheLimitWithNoCDNCache_ReturnsError(string option)
+    {
+        // arrange
+        CommandAppTester app = new();
+        app.SetDefaultCommand<CASCExtractCommand>();
+
+        // act
+        CommandAppResult result = app.Run(
+        [
+            "online",
+            "--no-cdn-cache",
+            option, "100",
+        ]);
+
+        // assert
+        result.ExitCode.Should().Be(-1);
+        result.Output.Should().Contain($"{option} cannot be used with --no-cdn-cache");
+    }
+
+    [TestMethod]
+    public async Task CASCExtractCommand_NoCDNCacheOption_DisablesCDNCache()
+    {
+        // arrange
+        CDNCacheOptions cdnCacheOptions = new();
+        _cdnCacheOptions.Value.Returns(cdnCacheOptions);
+        _options.Value.Returns(new CASCExtractOptions());
+        _httpClientOptions.Value.Returns(new HttpClientOptions());
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<CASCExtractCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            "online",
+            "--no-cdn-cache",
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        await AssertCommandSuccessful(result);
+
+        cdnCacheOptions.Enabled.Should().BeFalse();
+    }
+
+    [TestMethod]
+    [DataRow(0, 0)]
+    [DataRow(512, 7)]
+    public async Task CASCExtractCommand_CDNCacheLimitOptions_SetsCDNCacheLimits(int maxSizeMB, int maxUnusedDays)
+    {
+        // arrange
+        CDNCacheOptions cdnCacheOptions = new();
+        _cdnCacheOptions.Value.Returns(cdnCacheOptions);
+        _options.Value.Returns(new CASCExtractOptions());
+        _httpClientOptions.Value.Returns(new HttpClientOptions());
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<CASCExtractCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            "online",
+            "--cdn-cache-max-size", maxSizeMB.ToString(CultureInfo.InvariantCulture),
+            "--cdn-cache-max-unused-days", maxUnusedDays.ToString(CultureInfo.InvariantCulture),
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        await AssertCommandSuccessful(result);
+
+        cdnCacheOptions.Enabled.Should().BeTrue();
+        cdnCacheOptions.MaxSizeMB.Should().Be(maxSizeMB);
+        cdnCacheOptions.MaxUnusedDays.Should().Be(maxUnusedDays);
+    }
+
+    [TestMethod]
+    public async Task CASCExtractCommand_NoCDNCacheOptions_KeepsDefaults()
+    {
+        // arrange
+        CDNCacheOptions cdnCacheOptions = new();
+        _cdnCacheOptions.Value.Returns(cdnCacheOptions);
+        _options.Value.Returns(new CASCExtractOptions());
+        _httpClientOptions.Value.Returns(new HttpClientOptions());
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<CASCExtractCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            "online",
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        await AssertCommandSuccessful(result);
+
+        cdnCacheOptions.Enabled.Should().BeTrue();
+        cdnCacheOptions.MaxSizeMB.Should().Be(1024);
+        cdnCacheOptions.MaxUnusedDays.Should().Be(30);
+    }
+
     private ServiceCollection GetServiceCollection()
     {
         ServiceCollection services = new();
         services.AddSingleton(_logger);
         services.AddSingleton(_options);
         services.AddSingleton(_httpClientOptions);
+        services.AddSingleton(_cdnCacheOptions);
         services.AddSingleton(_cascExtractorService);
 
         return services;

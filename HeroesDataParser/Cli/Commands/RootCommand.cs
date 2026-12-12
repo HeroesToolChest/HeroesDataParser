@@ -5,6 +5,7 @@ public class RootCommand : AsyncCommand<RootSettings>
     private readonly ILogger<RootCommand> _logger;
     private readonly RootOptions _options;
     private readonly HttpClientOptions _httpClientOptions;
+    private readonly CDNCacheOptions _cdnCacheOptions;
     private readonly IAnsiConsole _console;
     private readonly IPreLoaderService _preLoaderService;
     private readonly IMainService _mainService;
@@ -15,6 +16,7 @@ public class RootCommand : AsyncCommand<RootSettings>
         ILogger<RootCommand> logger,
         IOptions<RootOptions> options,
         IOptions<HttpClientOptions> httpClientOptions,
+        IOptions<CDNCacheOptions> cdnCacheOptions,
         IAnsiConsole console,
         IPreLoaderService preLoaderService,
         IMainService mainService,
@@ -24,6 +26,7 @@ public class RootCommand : AsyncCommand<RootSettings>
         _logger = logger;
         _options = options.Value;
         _httpClientOptions = httpClientOptions.Value;
+        _cdnCacheOptions = cdnCacheOptions.Value;
         _console = console;
         _preLoaderService = preLoaderService;
         _mainService = mainService;
@@ -38,6 +41,8 @@ public class RootCommand : AsyncCommand<RootSettings>
         SetOptions(settings);
 
         _httpClientOptions.TimeoutSeconds = settings.HttpTimeout;
+
+        CDNCacheSettingsHelpers.SetOptions(settings, _cdnCacheOptions);
 
         if (_options.ShowHeroesVersion)
         {

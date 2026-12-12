@@ -9,13 +9,15 @@ public class CASCStorageService : ICASCStorageService
     private readonly ILogger _tactLibLogger;
     private readonly IAnsiConsole _console;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly CDNCacheOptions _cdnCacheOptions;
 
-    public CASCStorageService(ILogger<CASCStorageService> logger, ILoggerFactory loggerFactory, IAnsiConsole console, IHttpClientFactory httpClientFactory)
+    public CASCStorageService(ILogger<CASCStorageService> logger, ILoggerFactory loggerFactory, IAnsiConsole console, IHttpClientFactory httpClientFactory, IOptions<CDNCacheOptions> cdnCacheOptions)
     {
         _logger = logger;
         _tactLibLogger = loggerFactory.CreateLogger(TACTLibLogCategory);
         _console = console;
         _httpClientFactory = httpClientFactory;
+        _cdnCacheOptions = cdnCacheOptions.Value;
     }
 
     public CASCStorageConfig GetCASCConfig(StorageLoadOptions storageLoadOptions)
@@ -29,7 +31,16 @@ public class CASCStorageService : ICASCStorageService
 
         cascConfig.LogFilePath = Path.Combine(SerilogLogging.LogDirectoryPath, TACTLibLogFileName);
         cascConfig.LogLevels = GetTACTLibLogLevels();
-        cascConfig.CacheDirectory = AppPaths.GetDirectory(Constants.CDNCacheDirectory);
+
+        // with no cache directory the downloaded files are not kept; the directory is not created then
+        if (_cdnCacheOptions.Enabled)
+        {
+            cascConfig.CacheDirectory = AppPaths.GetDirectory(Constants.CDNCacheDirectory);
+
+            // pruned when the storage is disposed
+            cascConfig.CacheMaxSize = _cdnCacheOptions.MaxSizeBytes;
+            cascConfig.CacheMaxUnusedAge = _cdnCacheOptions.MaxUnusedAge;
+        }
 
         return cascConfig;
     }
