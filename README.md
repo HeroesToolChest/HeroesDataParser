@@ -104,30 +104,33 @@ ARGUMENTS:
     <storage-type>    Storage type to load from (mods, game, or online)
 
 OPTIONS:
-                                             DEFAULT
-    -h, --help                                          Prints help information
-    -v, --version                                       Prints version information
-    -s, --storage-path <PATH>                           Path to the Heroes of the Storm directory or an already extracted mods directory
-        --download-ptr                                  Download from the PTR server instead of live (online storage-type only)
-    -e, --extractor <EXTRACTOR>              Hero       Extractors to enable, add :i or :images to enable image extraction (can be specified multiple times)
-    -l, --localization <LOCALE>              enUS       Locales for gamestrings to process (can be specified multiple times)
-    -g, --gamestring-text <FORMAT>           RawText    Format of the gamestrings
-        --gs-replace-constant-vars                      Replace constant variables in gamestrings with color hex values
-        --gs-replace-style-vars                         Replace font style variables in gamestrings with color hex values
-        --gs-preserve-constant-vars                     Preserve constant variables in gamestrings
-        --gs-preserve-style-vars                        Preserve style variables in gamestrings
-        --localized-text <OPTION>            None       Action for gamestring property extraction
-        --no-map-specific                               Disable map-specific JSON file creation when map extractor is specified
-        --map-specific-json-output <TYPE>    Patch      Action to handle map-specific JSON file creation
-        --map-specific-empty-patch                      Allow map-specific patch files without item changes to be created
-        --map-specific-empty-directories                Allow empty map-specific directories to be created
-        --custom-configs                                Display loaded custom config files
-        --no-indent                                     Disable indentation in output JSON files
-    -t, --threads <NUMBER>                   -1         Number of threads for data parsing and image writing (defaults to max processors)
-        --http-timeout <SECONDS>             15         Timeout in seconds for HTTP requests, 0 for infinite timeout
-    -o, --output-path <PATH>                            Output directory for created files (defaults to current directory)
-        --set-heroes-version <VERSION>                  Manually set the Heroes of the Storm version as major.minor.revision.build[_ptr] (e.g. 1.2.3.4 or 1.2.3.4_ptr)
-        --heroes-version                                Display the Heroes of the Storm version
+                                              DEFAULT
+    -h, --help                                           Prints help information
+    -v, --version                                        Prints version information
+    -s, --storage-path <PATH>                            Path to the Heroes of the Storm directory or an already extracted mods directory
+        --download-ptr                                   Download from the PTR server instead of live (online storage-type only)
+    -e, --extractor <EXTRACTOR>               Hero       Extractors to enable, add :i or :images to enable image extraction (can be specified multiple times)
+    -l, --localization <LOCALE>               enUS       Locales for gamestrings to process (can be specified multiple times)
+    -g, --gamestring-text <FORMAT>            RawText    Format of the gamestrings
+        --gs-replace-constant-vars                       Replace constant variables in gamestrings with color hex values
+        --gs-replace-style-vars                          Replace font style variables in gamestrings with color hex values
+        --gs-preserve-constant-vars                      Preserve constant variables in gamestrings
+        --gs-preserve-style-vars                         Preserve style variables in gamestrings
+        --localized-text <OPTION>             None       Action for gamestring property extraction
+        --no-map-specific                                Disable map-specific JSON file creation when map extractor is specified
+        --map-specific-json-output <TYPE>     Patch      Action to handle map-specific JSON file creation
+        --map-specific-empty-patch                       Allow map-specific patch files without item changes to be created
+        --map-specific-empty-directories                 Allow empty map-specific directories to be created
+        --custom-configs                                 Display loaded custom config files
+        --no-indent                                      Disable indentation in output JSON files
+    -t, --threads <NUMBER>                    -1         Number of threads for data parsing and image writing (defaults to max processors)
+        --http-timeout <SECONDS>              15         Timeout in seconds for HTTP requests, 0 for infinite timeout
+        --no-cdn-cache                                   Disable keeping downloaded files in the cdn-cache directory, so every file is downloaded again (online storage-type only)
+        --cdn-cache-max-size <MB>                        Most megabytes the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit (online storage-type only)
+        --cdn-cache-max-unused-days <DAYS>               Days a file in the cdn-cache directory can go unused before it is deleted, 0 for no limit (online storage-type only)
+    -o, --output-path <PATH>                             Output directory for created files (defaults to current directory)
+        --set-heroes-version <VERSION>                   Manually set the Heroes of the Storm version as major.minor.revision.build[_ptr] (e.g. 1.2.3.4 or 1.2.3.4_ptr)
+        --heroes-version                                 Display the Heroes of the Storm version
 
 COMMANDS:
     casc-extract <storage-type>    Extract data files from a Heroes of the Storm directory or from online
@@ -407,6 +410,24 @@ The map patch files contain the differences between the base files and the map-s
 
 The command [`json-patch apply`](#json-patch-apply) can be used to apply the patch files.
 
+***
+
+### --no-cdn-cache, --cdn-cache-max-size, --cdn-cache-max-unused-days
+If the `storage-type` argument is set to `online`, the downloaded files are kept in the `cdn-cache` directory (see [Logs and CDN Cache](#logs-and-cdn-cache)), so later runs only download the files they do not already have. Once each run is done, the cache is pruned:
+- `--cdn-cache-max-unused-days <DAYS>` - files that have not been used for this many days are deleted. Default is `30`.
+- `--cdn-cache-max-size <MB>` - the least recently used files are deleted until the cache is under this many megabytes. Default is `1024`.
+
+Set either to `0` for no limit.
+
+`--no-cdn-cache` disables the cache, so every file is downloaded again each run and nothing is kept. The `cdn-cache` directory is left as it is and is not pruned. It cannot be used with the other two options.
+
+These options can only be used with the `online` storage type.
+
+Example command that keeps the cache under 2 GB:
+```
+online -e hero --cdn-cache-max-size 2048
+```
+
 ## Commands
 ### casc-extract
 ```
@@ -420,21 +441,26 @@ ARGUMENTS:
     <storage-type>    Storage type to load from (game or online)
 
 OPTIONS:
-                                      DEFAULT
-    -h, --help                                   Prints help information
-    -s, --storage-path <PATH>                    Path to the Heroes of the Storm directory
-        --download-ptr                           Download from the PTR server instead of live (online storage-type only)
-    -i, --include-filter <PATTERN>    **/*       Glob pattern to include file paths for extraction (can be specified multiple times)
-    -e, --exclude-filter <PATTERN>               Glob pattern to exclude file paths from extraction (can be specified multiple times)
-        --flatten                                Extract all files into a single directory instead of preserving the directory structure
-        --duplicates <MODE>                      How to handle duplicate file names (--flatten option only, defaults to error)
-    -t, --threads <NUMBER>            -1         Number of threads for file extraction (defaults to max processors)
-        --http-timeout <SECONDS>      15         Timeout in seconds for HTTP requests, 0 for infinite timeout
-    -o, --output-path <PATH>                     Output directory for extracted files (defaults to current directory)
+                                              DEFAULT
+    -h, --help                                           Prints help information
+    -s, --storage-path <PATH>                            Path to the Heroes of the Storm directory
+        --download-ptr                                   Download from the PTR server instead of live (online storage-type only)
+    -i, --include-filter <PATTERN>            **/*       Glob pattern to include file paths for extraction (can be specified multiple times)
+    -e, --exclude-filter <PATTERN>                       Glob pattern to exclude file paths from extraction (can be specified multiple times)
+        --flatten                                        Extract all files into a single directory instead of preserving the directory structure
+        --duplicates <MODE>                              How to handle duplicate file names (--flatten option only, defaults to error)
+    -t, --threads <NUMBER>                    -1         Number of threads for file extraction (defaults to max processors)
+        --http-timeout <SECONDS>              15         Timeout in seconds for HTTP requests, 0 for infinite timeout
+        --no-cdn-cache                                   Disable keeping downloaded files in the cdn-cache directory, so every file is downloaded again (online storage-type only)
+        --cdn-cache-max-size <MB>                        Most megabytes the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit (online storage-type only)
+        --cdn-cache-max-unused-days <DAYS>               Days a file in the cdn-cache directory can go unused before it is deleted, 0 for no limit (online storage-type only)
+    -o, --output-path <PATH>                             Output directory for extracted files (defaults to current directory)
 ```
 `-s, --storage-path` is required if the `storage-type` argument is set to `game`.
 
 When `storage-type` is set to `online`, the `--download-ptr` option downloads from the PTR server instead of the live server.
+
+The `--no-cdn-cache`, `--cdn-cache-max-size`, and `--cdn-cache-max-unused-days` options are the same as the root command's options of the same names (see [--no-cdn-cache, --cdn-cache-max-size, --cdn-cache-max-unused-days](#--no-cdn-cache---cdn-cache-max-size---cdn-cache-max-unused-days)), and can only be used when `storage-type` is set to `online`.
 
 For the `-i, --include-filter` and `-e, --exclude-filter` options, glob patterns can be used to filter specific files for extraction. See the Microsoft [pattern-formats documentation](https://learn.microsoft.com/en-us/dotnet/core/extensions/file-globbing#pattern-formats) on file globbing for more information.  
 Use `:hdp:` as a shorthand to include the following patterns:
@@ -836,8 +862,8 @@ portrait extract-auto "path\to\rewardportraitdata_96477_enus.json" -c "path\to\b
 Instead of directly modifying `appsettings.json`, create a file named `appsettings.release.json` in the same directory to override these settings.
 
 
-## Logs and CASC Cache
-Logs and the CASC cache are stored in the following locations depending on the installation type:
+## Logs and CDN Cache
+Logs and the CDN cache are stored in the following locations depending on the installation type:
 - .NET tool installation: Local application data directory
   - Windows: `%LOCALAPPDATA%/HeroesDataParser/`
   - macOS: `~/Library/Application Support/HeroesDataParser/`
