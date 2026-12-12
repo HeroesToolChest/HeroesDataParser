@@ -325,7 +325,7 @@ public class CASCExtractService : ICASCExtractService
         {
             _logger.LogError("Root directory not found in storage: {RootDirectory}", RootDirectory);
             _console.MarkupLineInterpolated($"[red]Error: Root directory not found in storage: {RootDirectory}[/]");
-            return [];
+            return null;
         }
 
         Matcher matcher = new(StringComparison.OrdinalIgnoreCase);
