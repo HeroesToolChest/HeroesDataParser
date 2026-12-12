@@ -419,7 +419,7 @@ If the `storage-type` argument is set to `online`, the downloaded files are kept
 
 Set either to `0` for no limit.
 
-The cache is pruned after the run, so if one run uses more files than `--cdn-cache-max-size` allows, some of the files it just used are deleted and the next run downloads them again. A data parse stays well under the default, but an online [`casc-extract`](#casc-extract) with a broad `-i, --include-filter` (such as `**/*` or `**/*.dds`) can use several gigabytes. Raise `--cdn-cache-max-size` for such runs, or set it to `0`, to keep their files.
+The cache is pruned after the run, so if one run uses more files than `--cdn-cache-max-size` allows, some of the files it just used are deleted and the next run downloads them again. A normal parse stays under the default (a parse with every extractor and images uses about 600 MB), but an online [`casc-extract`](#casc-extract) with a broad `-i, --include-filter` (such as `**/*` or `**/*.dds`) can use well over 5 GB. Raise `--cdn-cache-max-size` for such runs, or set it to `0`, to keep their files.
 
 `--no-cdn-cache` disables the cache, so every file is downloaded again each run and nothing is kept. The `cdn-cache` directory is left as it is and is not pruned. It cannot be used with the other two options.
 
