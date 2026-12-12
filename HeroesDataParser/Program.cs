@@ -1,4 +1,4 @@
-﻿using Serilog;
+using Serilog;
 using System.Text;
 
 Console.OutputEncoding = Encoding.UTF8;
@@ -22,6 +22,23 @@ Log.Logger = new LoggerConfiguration()
     .CreateLogger();
 
 int exitCode = 0;
+
+using CancellationTokenSource cancellationTokenSource = new();
+
+void CancelKeyPressHandler(object? o, ConsoleCancelEventArgs e)
+{
+    if (cancellationTokenSource.IsCancellationRequested)
+        return;
+
+    e.Cancel = true;
+
+    Log.Warning("Cancellation requested");
+    AnsiConsole.MarkupLine("[yellow]Cancelling... press Ctrl+C again to exit immediately[/]");
+
+    cancellationTokenSource.Cancel();
+}
+
+Console.CancelKeyPress += CancelKeyPressHandler;
 
 try
 {
@@ -121,7 +138,7 @@ try
         });
     });
 
-    exitCode = await app.RunAsync(args);
+    exitCode = await app.RunAsync(args, cancellationTokenSource.Token);
 }
 catch (CommandParseException ex)
 {
@@ -162,6 +179,9 @@ catch (Exception ex)
 }
 finally
 {
+    // removed before the token source is disposed
+    Console.CancelKeyPress -= CancelKeyPressHandler;
+
     Log.Information("HPD done");
 
     RunLogRententionPolicy();
