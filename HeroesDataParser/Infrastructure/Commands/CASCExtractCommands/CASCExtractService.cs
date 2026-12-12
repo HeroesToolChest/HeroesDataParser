@@ -57,7 +57,7 @@ public class CASCExtractService : ICASCExtractService
         return await ExtractFiles(cascStorage, heroesLoader);
     }
 
-    private static string NormalizePath(ReadOnlySpan<char> filePath)
+    internal static string NormalizePath(ReadOnlySpan<char> filePath)
     {
         if (filePath.IsEmpty || filePath.IsWhiteSpace())
             return string.Empty;
@@ -70,21 +70,7 @@ public class CASCExtractService : ICASCExtractService
         return buffer.ToString();
     }
 
-    private static void NormalizePath(Span<char> filePath)
-    {
-        if (filePath.IsEmpty)
-            return;
-
-        for (int i = 0; i < filePath.Length; i++)
-        {
-            if (filePath[i] is '/' or '\\')
-                filePath[i] = Path.DirectorySeparatorChar;
-            else
-                filePath[i] = char.ToLowerInvariant(filePath[i]);
-        }
-    }
-
-    private static string GetAppendedName(string fileName, Dictionary<string, string> originalFilePathByFileName, Dictionary<string, int> suffixCounterByFileName)
+    internal static string GetAppendedName(string fileName, Dictionary<string, string> originalFilePathByFileName, Dictionary<string, int> suffixCounterByFileName)
     {
         string nameWithoutExtension = Path.GetFileNameWithoutExtension(fileName);
         string extension = Path.GetExtension(fileName);
@@ -103,7 +89,26 @@ public class CASCExtractService : ICASCExtractService
         }
     }
 
-    private static Dictionary<string, string> GetOutputPaths(IEnumerable<string> filteredFiles)
+    // 1024-based
+    internal static string FormatFileSize(long bytes)
+    {
+        string[] units = ["bytes", "KB", "MB", "GB", "TB"];
+
+        double size = bytes;
+        int unitIndex = 0;
+
+        // compared after rounding to the 2 decimals shown, so a size that would show as 1024 (e.g. 1023.999 KB) moves up to the next unit (1 MB).
+        // the format rounds midpoints away from zero, so this does too
+        while (Math.Round(size, 2, MidpointRounding.AwayFromZero) >= 1024 && unitIndex < units.Length - 1)
+        {
+            size /= 1024;
+            unitIndex++;
+        }
+
+        return unitIndex == 0 ? $"{bytes:N0} {units[0]}" : $"{size:0.##} {units[unitIndex]}";
+    }
+
+    internal static Dictionary<string, string> GetOutputPaths(IEnumerable<string> filteredFiles)
     {
         Dictionary<string, string> outputPathByOriginalFilePath = new(StringComparer.OrdinalIgnoreCase);
 
@@ -115,81 +120,7 @@ public class CASCExtractService : ICASCExtractService
         return outputPathByOriginalFilePath;
     }
 
-    private async Task<bool> ExtractFiles(CASCStorage cascStorage, HeroesLoader heroesLoader)
-    {
-        _stopwatch.Restart();
-
-        // filtered files to extract based on include/exclude filters
-        Dictionary<string, string>? outputPathByOriginalFilePath = GetFilePaths(cascStorage);
-
-        if (outputPathByOriginalFilePath is null)
-            return false;
-
-        int totalFiles = outputPathByOriginalFilePath.Count;
-
-        ProgressTask progressTask = null!;
-
-        await _console.Progress()
-            .Columns(
-            [
-                new TaskDescriptionColumn(),
-                new ProgressBarColumn(),
-                new ItemsProgressColumn(),
-            ])
-            .StartAsync(async ctx =>
-            {
-                progressTask = ctx.AddTask("Extracting", maxValue: totalFiles);
-
-                ParallelOptions parallelOptions = new()
-                {
-                    MaxDegreeOfParallelism = _options.Threads,
-                };
-
-                await Parallel.ForEachAsync(outputPathByOriginalFilePath, parallelOptions, async (entry, cancellationToken) =>
-                {
-                    try
-                    {
-                        await _pipeline.ExecuteAsync(
-                            async (_) =>
-                            {
-                                await CreateFile(heroesLoader, entry.Key, entry.Value, cancellationToken);
-
-                                progressTask.Increment(1);
-                            },
-                            cancellationToken);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError(ex, "Failed to extract file: {FilePath}", entry.Key);
-                    }
-                });
-            });
-
-        _stopwatch.Stop();
-
-        int success = (int)progressTask.Value;
-
-        if (success < totalFiles)
-        {
-            int failedCount = totalFiles - success;
-
-            _console.MarkupLineInterpolated($"[yellow]Failed to extract {failedCount} file(s)[/]");
-            _logger.LogWarning("Failed to extract {FailedCount} file(s)", failedCount);
-        }
-
-        if (success > 0 && !_options.Flatten)
-            await CreateInfoFile();
-
-        _console.MarkupLineInterpolated($"Total files extracted: {success}");
-        _console.MarkupLineInterpolated($"Extraction completed in {_stopwatch.Elapsed.TotalSeconds:0.####} seconds");
-
-        _logger.LogInformation("Extraction completed in {ElapsedSeconds} seconds", _stopwatch.Elapsed.TotalSeconds);
-        _logger.LogInformation("Total files extracted: {success}", success);
-
-        return true;
-    }
-
-    private void DisplayHeroesVersion(HeroesDataVersion? heroesDataVersion)
+    internal void DisplayHeroesVersion(HeroesDataVersion? heroesDataVersion)
     {
         if (heroesDataVersion is null)
         {
@@ -208,7 +139,7 @@ public class CASCExtractService : ICASCExtractService
         }
     }
 
-    private void DisplayStorageType()
+    internal void DisplayStorageType()
     {
         if (_options.StorageLoad.Type == StorageType.Game)
         {
@@ -224,7 +155,7 @@ public class CASCExtractService : ICASCExtractService
         }
     }
 
-    private void DisplayFileFilters()
+    internal void DisplayFileFilters()
     {
         if (_options.IncludeFilters.Count == 1 && _options.IncludeFilters.First() == CASCExtractSettings.AllIncludePattern)
         {
@@ -240,7 +171,7 @@ public class CASCExtractService : ICASCExtractService
         }
     }
 
-    private void DisplayOutputDirectory()
+    internal void DisplayOutputDirectory()
     {
         string fullOutputDirectory = Path.GetFullPath(_options.OutputDirectory);
 
@@ -248,46 +179,7 @@ public class CASCExtractService : ICASCExtractService
         _console.MarkupLineInterpolated($"[aqua]Output Directory: {fullOutputDirectory}[/]");
     }
 
-    private Dictionary<string, string>? GetFilePaths(CASCStorage cascStorage)
-    {
-        _console.WriteLine("Gettings files for extraction...");
-
-        if (!cascStorage.DirectoryExists(RootDirectory))
-        {
-            _logger.LogError("Root directory not found in storage: {RootDirectory}", RootDirectory);
-            _console.MarkupLineInterpolated($"[red]Error: Root directory not found in storage: {RootDirectory}[/]");
-            return [];
-        }
-
-        Matcher matcher = new(StringComparison.OrdinalIgnoreCase);
-        matcher.AddIncludePatterns(_options.IncludeFilters);
-        matcher.AddExcludePatterns(_options.ExcludeFilters);
-
-        // the paths use '/' as the separator
-        IEnumerable<string> enumeratedFiles = cascStorage.EnumerateFiles(RootDirectory)
-            .Where(filePath => matcher.Match(filePath).HasMatches);
-
-        Dictionary<string, string> outputPathByOriginalFilePath;
-
-        if (_options.Flatten)
-        {
-            Dictionary<string, string>? outputPaths = GetFlattenedOutputPaths(enumeratedFiles);
-            if (outputPaths is null)
-                return null;
-
-            outputPathByOriginalFilePath = outputPaths;
-        }
-        else
-        {
-            outputPathByOriginalFilePath = GetOutputPaths(enumeratedFiles);
-        }
-
-        _console.WriteLine($"Total files to extract: {outputPathByOriginalFilePath.Count}");
-
-        return outputPathByOriginalFilePath;
-    }
-
-    private Dictionary<string, string>? GetFlattenedOutputPaths(IEnumerable<string> filteredFiles)
+    internal Dictionary<string, string>? GetFlattenedOutputPaths(IEnumerable<string> filteredFiles)
     {
         // for final output paths, key is original file path (casc), value is output path (to extract)
         Dictionary<string, string> outputPathByOriginalFilePath = new(StringComparer.OrdinalIgnoreCase);
@@ -335,9 +227,157 @@ public class CASCExtractService : ICASCExtractService
         return outputPathByOriginalFilePath;
     }
 
+    private static void NormalizePath(Span<char> filePath)
+    {
+        if (filePath.IsEmpty)
+            return;
+
+        for (int i = 0; i < filePath.Length; i++)
+        {
+            if (filePath[i] is '/' or '\\')
+                filePath[i] = Path.DirectorySeparatorChar;
+            else
+                filePath[i] = char.ToLowerInvariant(filePath[i]);
+        }
+    }
+
+    private async Task<bool> ExtractFiles(CASCStorage cascStorage, HeroesLoader heroesLoader)
+    {
+        _stopwatch.Restart();
+
+        // filtered files to extract based on include/exclude filters
+        Dictionary<string, string>? outputPathByOriginalFilePath = GetFilePaths(cascStorage);
+
+        if (outputPathByOriginalFilePath is null)
+            return false;
+
+        int totalFiles = outputPathByOriginalFilePath.Count;
+        long totalExtractedSize = 0;
+
+        ProgressTask progressTask = null!;
+
+        await _console.Progress()
+            .Columns(
+            [
+                new TaskDescriptionColumn(),
+                new ProgressBarColumn(),
+                new ItemsProgressColumn(),
+            ])
+            .StartAsync(async ctx =>
+            {
+                progressTask = ctx.AddTask("Extracting", maxValue: totalFiles);
+
+                ParallelOptions parallelOptions = new()
+                {
+                    MaxDegreeOfParallelism = _options.Threads,
+                };
+
+                await Parallel.ForEachAsync(outputPathByOriginalFilePath, parallelOptions, async (entry, cancellationToken) =>
+                {
+                    try
+                    {
+                        await _pipeline.ExecuteAsync(
+                            async (_) =>
+                            {
+                                long bytesWritten = await CreateFile(heroesLoader, entry.Key, entry.Value, cancellationToken);
+
+                                Interlocked.Add(ref totalExtractedSize, bytesWritten);
+                                progressTask.Increment(1);
+                            },
+                            cancellationToken);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Failed to extract file: {FilePath}", entry.Key);
+                    }
+                });
+            });
+
+        _stopwatch.Stop();
+
+        int success = (int)progressTask.Value;
+
+        if (success < totalFiles)
+        {
+            int failedCount = totalFiles - success;
+
+            _console.MarkupLineInterpolated($"[yellow]Failed to extract {failedCount} file(s)[/]");
+            _logger.LogWarning("Failed to extract {FailedCount} file(s)", failedCount);
+        }
+
+        if (success > 0 && !_options.Flatten)
+            await CreateInfoFile();
+
+        _console.MarkupLineInterpolated($"Total files extracted: {success} ({FormatFileSize(totalExtractedSize)})");
+        _console.MarkupLineInterpolated($"Extraction completed in {_stopwatch.Elapsed.TotalSeconds:0.####} seconds");
+
+        _logger.LogInformation("Extraction completed in {ElapsedSeconds} seconds", _stopwatch.Elapsed.TotalSeconds);
+        _logger.LogInformation("Total files extracted: {success} ({TotalSize} bytes)", success, totalExtractedSize);
+
+        return true;
+    }
+
+    private Dictionary<string, string>? GetFilePaths(CASCStorage cascStorage)
+    {
+        _console.WriteLine("Gettings files for extraction...");
+
+        if (!cascStorage.DirectoryExists(RootDirectory))
+        {
+            _logger.LogError("Root directory not found in storage: {RootDirectory}", RootDirectory);
+            _console.MarkupLineInterpolated($"[red]Error: Root directory not found in storage: {RootDirectory}[/]");
+            return [];
+        }
+
+        Matcher matcher = new(StringComparison.OrdinalIgnoreCase);
+        matcher.AddIncludePatterns(_options.IncludeFilters);
+        matcher.AddExcludePatterns(_options.ExcludeFilters);
+
+        // the paths use '/' as the separator
+        IEnumerable<string> enumeratedFiles = cascStorage.EnumerateFiles(RootDirectory)
+            .Where(filePath => matcher.Match(filePath).HasMatches);
+
+        Dictionary<string, string> outputPathByOriginalFilePath;
+
+        if (_options.Flatten)
+        {
+            Dictionary<string, string>? outputPaths = GetFlattenedOutputPaths(enumeratedFiles);
+            if (outputPaths is null)
+                return null;
+
+            outputPathByOriginalFilePath = outputPaths;
+        }
+        else
+        {
+            outputPathByOriginalFilePath = GetOutputPaths(enumeratedFiles);
+        }
+
+        long totalSize = GetTotalFileSize(cascStorage, outputPathByOriginalFilePath.Keys);
+
+        _console.WriteLine($"Total files to extract: {outputPathByOriginalFilePath.Count} ({FormatFileSize(totalSize)})");
+        _logger.LogInformation("Total files to extract: {FileCount} ({TotalSize} bytes)", outputPathByOriginalFilePath.Count, totalSize);
+
+        return outputPathByOriginalFilePath;
+    }
+
+    private long GetTotalFileSize(CASCStorage cascStorage, IEnumerable<string> filePaths)
+    {
+        long totalSize = 0;
+
+        foreach (string filePath in filePaths)
+        {
+            if (cascStorage.TryGetFileSize(filePath, out long size))
+                totalSize += size;
+            else
+                _logger.LogDebug("Could not get the file size of {FilePath}", filePath);
+        }
+
+        return totalSize;
+    }
+
     // originalFilePath: the path of the file in the CASC storage
     // extractFilePath: the path of the file to be created in the output directory
-    private async Task<bool> CreateFile(HeroesLoader heroesLoader, string originalFilePath, string extractFilePath, CancellationToken cancellationToken = default)
+    // returns the number of bytes written, 0 if the file was skipped
+    private async Task<long> CreateFile(HeroesLoader heroesLoader, string originalFilePath, string extractFilePath, CancellationToken cancellationToken = default)
     {
         string outputFilePath = Path.Combine(_options.OutputDirectory, extractFilePath);
 
@@ -348,7 +388,7 @@ public class CASCExtractService : ICASCExtractService
         if (!fullOutputFile.StartsWith(fullOutputRoot, StringComparison.OrdinalIgnoreCase))
         {
             _logger.LogWarning("Skipping file with path outside output directory: {FilePath}", originalFilePath);
-            return false;
+            return 0;
         }
 
         string? directoryPath = Path.GetDirectoryName(outputFilePath);
@@ -362,7 +402,7 @@ public class CASCExtractService : ICASCExtractService
 
         await heroesFile.CopyToAsync(fileStream, cancellationToken);
 
-        return true;
+        return fileStream.Length;
     }
 
     private async Task CreateInfoFile()
