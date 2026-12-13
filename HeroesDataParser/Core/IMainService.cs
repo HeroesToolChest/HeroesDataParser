@@ -2,5 +2,5 @@
 
 public interface IMainService
 {
-    Task Start();
+    Task Start(CancellationToken cancellationToken = default);
 }

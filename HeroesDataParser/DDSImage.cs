@@ -40,7 +40,7 @@ public sealed class DDSImage : IDisposable
     /// </summary>
     /// <param name="file">The file path the image will be written to. The file extension determine to conversion to perform.</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
-    /// <exception cref="Exception">Thrown when the pixel format is unsupported.</exception>
+    /// <exception cref="NotSupportedException">Thrown when the pixel format is unsupported.</exception>
     public Task Save(string file)
     {
         if (_ddsImageFile.Format == ImageFormat.Rgba32)
@@ -75,11 +75,11 @@ public sealed class DDSImage : IDisposable
         }
         else if (_ddsImageFile.Format == ImageFormat.Rgb8)
         {
-            throw new Exception($"Unsupported pixel format ({_ddsImageFile.Format})");
+            throw new NotSupportedException($"Unsupported pixel format ({_ddsImageFile.Format})");
         }
         else
         {
-            throw new Exception($"Unsupported pixel format ({_ddsImageFile.Format})");
+            throw new NotSupportedException($"Unsupported pixel format ({_ddsImageFile.Format})");
         }
     }
 
@@ -90,7 +90,7 @@ public sealed class DDSImage : IDisposable
     /// <param name="point">The coordinates where the image will be cropped from.</param>
     /// <param name="size">The size of the new image.</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
-    /// <exception cref="Exception">Thrown when the pixel format is unsupported.</exception>
+    /// <exception cref="NotSupportedException">Thrown when the pixel format is unsupported.</exception>
     public Task Save(string file, Point point, Size size)
     {
         if (_ddsImageFile.Format == ImageFormat.Rgba32)
@@ -125,11 +125,11 @@ public sealed class DDSImage : IDisposable
         }
         else if (_ddsImageFile.Format == ImageFormat.Rgb8)
         {
-            throw new Exception($"Unsupported pixel format ({_ddsImageFile.Format})");
+            throw new NotSupportedException($"Unsupported pixel format ({_ddsImageFile.Format})");
         }
         else
         {
-            throw new Exception($"Unsupported pixel format ({_ddsImageFile.Format})");
+            throw new NotSupportedException($"Unsupported pixel format ({_ddsImageFile.Format})");
         }
     }
 
@@ -142,11 +142,12 @@ public sealed class DDSImage : IDisposable
     /// <param name="frames">The amount of frames.</param>
     /// <param name="frameDelay">The delay of each frame.</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
-    /// <exception cref="Exception">Thrown when the pixel format is unsupported.</exception>
+    /// <exception cref="NotSupportedException">Thrown when the pixel format is unsupported.</exception>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="file"/> is not a .gif file.</exception>
     public Task SaveAsGif(string file, Size size, Size innerSize, int frames, int frameDelay)
     {
         if (Path.GetExtension(file) != ".gif")
-            throw new Exception("File is not a gif");
+            throw new ArgumentException("File is not a gif", nameof(file));
 
         if (_ddsImageFile.Format == ImageFormat.Rgba32)
         {
@@ -180,11 +181,11 @@ public sealed class DDSImage : IDisposable
         }
         else if (_ddsImageFile.Format == ImageFormat.Rgb8)
         {
-            throw new Exception($"Unsupported pixel format ({_ddsImageFile.Format})");
+            throw new NotSupportedException($"Unsupported pixel format ({_ddsImageFile.Format})");
         }
         else
         {
-            throw new Exception($"Unsupported pixel format ({_ddsImageFile.Format})");
+            throw new NotSupportedException($"Unsupported pixel format ({_ddsImageFile.Format})");
         }
     }
 
@@ -197,7 +198,7 @@ public sealed class DDSImage : IDisposable
     /// <param name="frames">The amount of frames.</param>
     /// <param name="frameDelay">The delay of each frame.</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
-    /// <exception cref="Exception">Thrown when the pixel format is unsupported.</exception>
+    /// <exception cref="NotSupportedException">Thrown when the pixel format is unsupported.</exception>
     public Task SaveAsAPNG(string file, Size size, Size innerSize, int frames, int frameDelay)
     {
         if (_ddsImageFile.Format == ImageFormat.Rgba32)
@@ -232,11 +233,11 @@ public sealed class DDSImage : IDisposable
         }
         else if (_ddsImageFile.Format == ImageFormat.Rgb8)
         {
-            throw new Exception($"Unsupported pixel format ({_ddsImageFile.Format})");
+            throw new NotSupportedException($"Unsupported pixel format ({_ddsImageFile.Format})");
         }
         else
         {
-            throw new Exception($"Unsupported pixel format ({_ddsImageFile.Format})");
+            throw new NotSupportedException($"Unsupported pixel format ({_ddsImageFile.Format})");
         }
     }
 
@@ -246,7 +247,7 @@ public sealed class DDSImage : IDisposable
     /// <param name="point">The top-left coordinates where the area will be checked.</param>
     /// <param name="size">The size of the area to check.</param>
     /// <returns><see langword="true"/> if the area is a solid color, otherwise <see langword="false"/>.</returns>
-    /// <exception cref="Exception">Thrown when the pixel format is unsupported.</exception>
+    /// <exception cref="NotSupportedException">Thrown when the pixel format is unsupported.</exception>
     public bool IsSolidColor(Point point, Size size)
     {
         if (_ddsImageFile.Format == ImageFormat.Rgba32)
@@ -281,7 +282,7 @@ public sealed class DDSImage : IDisposable
         }
         else
         {
-            throw new Exception($"Unsupported pixel format ({_ddsImageFile.Format})");
+            throw new NotSupportedException($"Unsupported pixel format ({_ddsImageFile.Format})");
         }
     }
 
@@ -305,7 +306,7 @@ public sealed class DDSImage : IDisposable
         }
         else
         {
-            throw new Exception($"Unsupported file extension ({extension})");
+            throw new NotSupportedException($"Unsupported file extension ({extension})");
         }
     }
 
@@ -330,17 +331,18 @@ public sealed class DDSImage : IDisposable
         return SaveNewFile(file, image);
     }
 
-    private Task Save<T>(string file, Point point, Size size)
+    // the cloned images in these methods are awaited before the using disposes them, so they are not disposed while still being saved
+    private async Task Save<T>(string file, Point point, Size size)
         where T : unmanaged, IPixel<T>
     {
         Image<T> image = GetDecodedImage<T>();
 
         using Image<T> cropped = image.Clone(x => x.Crop(new Rectangle(point, size)));
 
-        return SaveNewFile(file, cropped);
+        await SaveNewFile(file, cropped);
     }
 
-    private Task SaveAsGif<T>(string file, Size size, Size innerSize, int frames, int frameDelay)
+    private async Task SaveAsGif<T>(string file, Size size, Size innerSize, int frames, int frameDelay)
         where T : unmanaged, IPixel<T>
     {
         int gifFrameDelay = frameDelay / 10;
@@ -375,10 +377,10 @@ public sealed class DDSImage : IDisposable
             gif.Frames.AddFrame(imagePart.Frames.RootFrame);
         }
 
-        return gif.SaveAsync(file, new GifEncoder());
+        await gif.SaveAsync(file, new GifEncoder());
     }
 
-    private Task SaveAsAPNG<T>(string file, Size size, Size innerSize, int frames, int frameDelay)
+    private async Task SaveAsAPNG<T>(string file, Size size, Size innerSize, int frames, int frameDelay)
         where T : unmanaged, IPixel<T>
     {
         Rational apngFrameDelay = new((uint)frameDelay, 1000, false);
@@ -415,7 +417,7 @@ public sealed class DDSImage : IDisposable
             apng.Frames.AddFrame(imagePart.Frames.RootFrame);
         }
 
-        return apng.SaveAsync(file, new PngEncoder()
+        await apng.SaveAsync(file, new PngEncoder()
         {
             ColorType = PngColorType.RgbWithAlpha,
             CompressionLevel = PngCompressionLevel.DefaultCompression,

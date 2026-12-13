@@ -1,4 +1,4 @@
-﻿namespace HeroesDataParser.Infrastructure;
+namespace HeroesDataParser.Infrastructure;
 
 public class ImageWriterService : IImageWriterService
 {
@@ -29,7 +29,7 @@ public class ImageWriterService : IImageWriterService
         _outputImagePaths.UnionWith(imagePaths);
     }
 
-    public async Task Write()
+    public async Task Write(CancellationToken cancellationToken = default)
     {
         if (_outputImagePaths.Count < 1)
         {
@@ -45,76 +45,160 @@ public class ImageWriterService : IImageWriterService
 
         _console.MarkupLine("Creating image files...");
 
-        var imagePathsBySubDirectoryGroups = _outputImagePaths.GroupBy(x => x.SubDirectoryPath);
-        List<(ProgressTask ProgressTask, IGrouping<string, ImageWriterFile> ImagePathsBySubDirectory)> progressTasks = [];
+        IEnumerable<IGrouping<string, ImageWriterFile>> imagePathsBySubDirectoryGroups = _outputImagePaths.GroupBy(x => x.SubDirectoryPath);
+        List<ImageDirectory> imageDirectories = [];
+        bool isCancelled = false;
 
-        await _console.Progress()
-            .Columns(
-            [
-                new TaskDescriptionPathsColumn(),
-                new ProgressBarColumn(),
-                new ItemsProgressColumn(),
-            ])
-            .StartAsync(async ctx =>
-            {
-                foreach (IGrouping<string, ImageWriterFile> imagePathsBySubDirectoryGroup in imagePathsBySubDirectoryGroups)
+        try
+        {
+            await _console.Progress()
+                .Columns(
+                [
+                    new TaskDescriptionPathsColumn(),
+                    new ProgressBarColumn(),
+                    new ItemsProgressColumn(),
+                ])
+                .StartAsync(async ctx =>
                 {
-                    // Create a progress task for each sub-directory
-                    progressTasks.Add((ctx.AddTask(Path.Join(Constants.ImagesDirectory, imagePathsBySubDirectoryGroup.Key), maxValue: imagePathsBySubDirectoryGroup.Count()), imagePathsBySubDirectoryGroup));
-                }
+                    foreach (IGrouping<string, ImageWriterFile> imagePathsBySubDirectoryGroup in imagePathsBySubDirectoryGroups)
+                    {
+                        // Create a progress task for each sub-directory
+                        List<ImageWriterFile> files = [.. imagePathsBySubDirectoryGroup];
+                        ProgressTask progressTask = ctx.AddTask(Path.Join(Constants.ImagesDirectory, imagePathsBySubDirectoryGroup.Key), autoStart: false, maxValue: files.Count);
 
-                await RunImageWriter(progressTasks);
-            });
+                        imageDirectories.Add(new ImageDirectory(imagePathsBySubDirectoryGroup.Key, Path.Combine(_options.OutputDirectory, Constants.ImagesDirectory, imagePathsBySubDirectoryGroup.Key), progressTask, files));
+                    }
+
+                    await RunImageWriter(imageDirectories, cancellationToken);
+                });
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            isCancelled = true;
+        }
 
         // result
-        foreach (var progressTask in progressTasks)
+        foreach (ImageDirectory imageDirectory in imageDirectories)
         {
-            int success = (int)progressTask.ProgressTask.Value;
-            int total = (int)progressTask.ProgressTask.MaxValue;
+            int success = (int)imageDirectory.ProgressTask.Value;
+            int total = (int)imageDirectory.ProgressTask.MaxValue;
 
-            _resultSummaryService.AddSummaryImageItem(progressTask.ImagePathsBySubDirectory.Key, success, total);
+            _resultSummaryService.AddSummaryImageItem(imageDirectory.SubDirectory, success, total);
             _resultSummaryService.ImageFilesWritten += success;
             _resultSummaryService.ImageFilesTotal += total;
         }
 
         _outputImagePaths.Clear();
+
+        if (isCancelled)
+        {
+            _logger.LogWarning("Image writing cancelled");
+            _console.MarkupLine("[yellow]Image writing cancelled[/]");
+        }
     }
 
-    private async Task RunImageWriter(List<(ProgressTask ProgressTask, IGrouping<string, ImageWriterFile> ImagePathsBySubDirectory)> progressTasks)
+    // whether an image whose writing threw this is tried again. These fail the same way every time, so retrying only holds up the other images.
+    // anything else is retried: a locked output file, or a failed download from an online storage, where TACTLib throws a plain Exception once every CDN server has failed
+    internal static bool IsRetryableException(Exception exception) =>
+        exception is not (OperationCanceledException
+            or FileNotFoundException
+            or DirectoryNotFoundException
+            or PathTooLongException
+            or UnauthorizedAccessException
+            or ArgumentException
+            or NotSupportedException
+            or ObjectDisposedException
+            or SixLabors.ImageSharp.ImageFormatException);
+
+    private async Task RunImageWriter(List<ImageDirectory> imageDirectories, CancellationToken cancellationToken)
     {
+        List<(ImageDirectory ImageDirectory, ImageWriterFile ImageWriterFile)> workItems = [];
+
+        foreach (ImageDirectory imageDirectory in imageDirectories)
+        {
+            try
+            {
+                Directory.CreateDirectory(imageDirectory.DirectoryPath);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // none of this directory's images can be written, but the other directories still can
+                _logger.LogError(ex, "Error creating image directory {DirectoryPath}", imageDirectory.DirectoryPath);
+                continue;
+            }
+
+            imageDirectory.ProgressTask.StartTask();
+
+            foreach (ImageWriterFile imageWriterFile in imageDirectory.Files)
+            {
+                workItems.Add((imageDirectory, imageWriterFile));
+            }
+        }
+
         ParallelOptions parallelOptions = new()
         {
             MaxDegreeOfParallelism = _options.Threads,
+            CancellationToken = cancellationToken,
         };
 
-        await Parallel.ForEachAsync(progressTasks, parallelOptions, async (progressTask, cts) =>
+        // one loop over every image, so the thread count is the total number of images written at once, whichever directories they are in
+        await Parallel.ForEachAsync(workItems, parallelOptions, async (workItem, loopCancellationToken) =>
         {
-            progressTask.ProgressTask.StartTask();
+            (ImageDirectory imageDirectory, ImageWriterFile imageWriterFile) = workItem;
 
-            string directoryPath = Path.Combine(_options.OutputDirectory, Constants.ImagesDirectory, progressTask.ImagePathsBySubDirectory.Key);
-            Directory.CreateDirectory(directoryPath);
-
-            await Parallel.ForEachAsync(progressTask.ImagePathsBySubDirectory, parallelOptions, async (imageWriterFile, cts) =>
+            try
             {
-                try
-                {
-                    // there is a very small chance an exception could be thrown, so we handle it via the pipeline for a retry
-                    await _pipeline.ExecuteAsync(
-                        async (_) =>
-                        {
-                            await imageWriterFile.ProcessImageFile(directoryPath);
+                // there is a very small chance an exception could be thrown, so we handle it via the pipeline for a retry
+                await _pipeline.ExecuteAsync(
+                    async (_) =>
+                    {
+                        await imageWriterFile.ProcessImageFile(imageDirectory.DirectoryPath);
 
-                            progressTask.ProgressTask.Increment(1);
-                        },
-                        cts);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "Error writing image file {FileName} to directory {SubDirectory}", imageWriterFile.FileName, directoryPath);
-                }
-            });
+                        imageDirectory.ProgressTask.Increment(1);
+                    },
+                    loopCancellationToken);
+            }
+            catch (OperationCanceledException) when (loopCancellationToken.IsCancellationRequested)
+            {
+                // not a failure of this file; ends the loop
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error writing image file {FileName} to directory {SubDirectory}", imageWriterFile.FileName, imageDirectory.DirectoryPath);
+            }
 
-            progressTask.ProgressTask.StopTask();
+            if (imageDirectory.CompleteFile())
+                imageDirectory.ProgressTask.StopTask();
         });
+    }
+
+    private sealed class ImageDirectory
+    {
+        private int _remainingCount;
+
+        public ImageDirectory(string subDirectory, string directoryPath, ProgressTask progressTask, List<ImageWriterFile> files)
+        {
+            SubDirectory = subDirectory;
+            DirectoryPath = directoryPath;
+            ProgressTask = progressTask;
+            Files = files;
+
+            _remainingCount = files.Count;
+        }
+
+        public string SubDirectory { get; }
+
+        public string DirectoryPath { get; }
+
+        public ProgressTask ProgressTask { get; }
+
+        public List<ImageWriterFile> Files { get; }
+
+        /// <summary>
+        /// Counts one of the directory's files as done, whether it was written or not.
+        /// </summary>
+        /// <returns><see langword="true"/> if it was the directory's last file.</returns>
+        public bool CompleteFile() => Interlocked.Decrement(ref _remainingCount) == 0;
     }
 }

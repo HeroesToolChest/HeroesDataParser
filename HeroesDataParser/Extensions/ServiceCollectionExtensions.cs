@@ -119,6 +119,7 @@ public static class ServiceCollectionExtensions
                     MaxRetryAttempts = 3,
                     Delay = TimeSpan.FromSeconds(1),
                     BackoffType = DelayBackoffType.Constant,
+                    ShouldHandle = args => ValueTask.FromResult(args.Outcome.Exception is not null && ImageWriterService.IsRetryableException(args.Outcome.Exception)),
                 });
             });
             services.AddResiliencePipeline(Constants.CASCFileExtractorPipeline, pipeline =>

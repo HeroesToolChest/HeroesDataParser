@@ -30,7 +30,7 @@ public class MainService : IMainService
         _heroesStormLoaderService = heroesStormLoaderService;
     }
 
-    public async Task Start()
+    public async Task Start(CancellationToken cancellationToken = default)
     {
         int count = 1;
 
@@ -58,7 +58,7 @@ public class MainService : IMainService
         }
 
         // write out all images
-        await _imageWriterService.Write();
+        await _imageWriterService.Write(cancellationToken);
     }
 
     private void LoadGameStrings()

@@ -129,4 +129,165 @@ public class ImageWriterServiceTests
         _ = _resultSummaryService.Received(3).ImageFilesWritten;
         _ = _resultSummaryService.Received(3).ImageFilesTotal;
     }
+
+    [TestMethod]
+    public async Task Write_ManyImagesInManyDirectories_WritesNoMoreThanThreadsAtOnce()
+    {
+        // arrange
+        _pipelineProvider
+            .GetPipeline(Constants.ImageWriterPipeline)
+            .Returns(ResiliencePipeline.Empty);
+
+        _options.Value.Returns(CreateOptions("ImageWriterServiceTests_Threads", threads: 2));
+
+        int current = 0;
+        int max = 0;
+
+        HashSet<ImageWriterFile> imageWriterFiles = [];
+        for (int directory = 0; directory < 4; directory++)
+        {
+            for (int file = 0; file < 5; file++)
+            {
+                imageWriterFiles.Add(new ImageWriterFile
+                {
+                    ElementId = "element",
+                    SubDirectoryPath = $"directory{directory}",
+                    FileName = $"image{file}.png",
+                    ProcessImageFile = async (outputPath) =>
+                    {
+                        int now = Interlocked.Increment(ref current);
+                        InterlockedMax(ref max, now);
+
+                        await Task.Delay(10);
+
+                        Interlocked.Decrement(ref current);
+                    },
+                });
+            }
+        }
+
+        ImageWriterService imageWriterService = new(_logger, _options, _console, _resultSummaryService, _pipelineProvider);
+        imageWriterService.Save(imageWriterFiles);
+
+        // act
+        await imageWriterService.Write();
+
+        // assert
+        max.Should().BeLessThanOrEqualTo(2);
+        _resultSummaryService.Received(1).AddSummaryImageItem("directory0", 5, 5);
+        _resultSummaryService.Received(1).AddSummaryImageItem("directory3", 5, 5);
+    }
+
+    [TestMethod]
+    public async Task Write_Cancelled_StopsWritingAndRecordsWrittenImages()
+    {
+        // arrange
+        _pipelineProvider
+            .GetPipeline(Constants.ImageWriterPipeline)
+            .Returns(ResiliencePipeline.Empty);
+
+        _options.Value.Returns(CreateOptions("ImageWriterServiceTests_Cancelled", threads: 1));
+
+        using CancellationTokenSource cancellationTokenSource = new();
+
+        HashSet<ImageWriterFile> imageWriterFiles = [];
+        for (int file = 0; file < 10; file++)
+        {
+            imageWriterFiles.Add(new ImageWriterFile
+            {
+                ElementId = "element",
+                SubDirectoryPath = "heroes",
+                FileName = $"image{file}.png",
+                ProcessImageFile = async (outputPath) =>
+                {
+                    // the first image written asks for the cancellation
+                    await cancellationTokenSource.CancelAsync();
+                },
+            });
+        }
+
+        ImageWriterService imageWriterService = new(_logger, _options, _console, _resultSummaryService, _pipelineProvider);
+        imageWriterService.Save(imageWriterFiles);
+
+        // act
+        Func<Task> act = () => imageWriterService.Write(cancellationTokenSource.Token);
+
+        // assert
+        await act.Should().NotThrowAsync();
+        _resultSummaryService.Received(1).AddSummaryImageItem("heroes", 1, 10);
+    }
+
+    [TestMethod]
+    public void IsRetryableException_TransientFailures_ReturnsTrue()
+    {
+        // arrange
+        List<Exception> exceptions =
+        [
+            new IOException("The process cannot access the file because it is being used by another process."),
+            new HttpRequestException("No such host is known."),
+
+            // TACTLib throws a plain Exception once every CDN server has failed
+            new Exception("Failed to download file from any CDN server."),
+        ];
+
+        // act / assert
+        foreach (Exception exception in exceptions)
+        {
+            ImageWriterService.IsRetryableException(exception).Should().BeTrue(exception.GetType().Name);
+        }
+    }
+
+    [TestMethod]
+    public void IsRetryableException_PermanentFailures_ReturnsFalse()
+    {
+        // arrange
+        List<Exception> exceptions =
+        [
+            new FileNotFoundException("Image file not found."),
+            new DirectoryNotFoundException(),
+            new PathTooLongException(),
+            new UnauthorizedAccessException(),
+            new ArgumentException("File is not a gif", "file"),
+            new NotSupportedException("Unsupported pixel format (Rgb8)"),
+            new ObjectDisposedException("stream"),
+            new SixLabors.ImageSharp.UnknownImageFormatException("Image cannot be loaded."),
+            new OperationCanceledException(),
+            new TaskCanceledException(),
+        ];
+
+        // act / assert
+        foreach (Exception exception in exceptions)
+        {
+            ImageWriterService.IsRetryableException(exception).Should().BeFalse(exception.GetType().Name);
+        }
+    }
+
+    private static RootOptions CreateOptions(string outputDirectory, int threads) => new()
+    {
+        Extractors = new Dictionary<ExtractDataOptions, ExtractorOptions>()
+        {
+            {
+                ExtractDataOptions.AnnouncerPack,
+                new ExtractorOptions()
+                {
+                    IsEnabled = true,
+                    Images = true,
+                }
+            },
+        },
+        OutputDirectory = outputDirectory,
+        Threads = threads,
+    };
+
+    private static void InterlockedMax(ref int location, int value)
+    {
+        int initial;
+        do
+        {
+            initial = location;
+            if (value <= initial)
+                return;
+        }
+        while (Interlocked.CompareExchange(ref location, value, initial) != initial);
+    }
 }

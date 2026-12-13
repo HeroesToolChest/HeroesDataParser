@@ -1002,7 +1002,7 @@ public class RootCommandTests
         result.ExitCode.Should().Be(0);
         result.Output.Should().Contain("2.55.3.90045");
         await _preLoaderService.DidNotReceive().Load();
-        await _mainService.DidNotReceive().Start();
+        await _mainService.DidNotReceive().Start(Arg.Any<CancellationToken>());
         _postCleanupService.DidNotReceive().Start();
         _resultSummaryService.DidNotReceive().PrintSummary();
     }
@@ -1035,7 +1035,7 @@ public class RootCommandTests
         result.ExitCode.Should().Be(0);
         result.Output.Should().Contain("2.55.3.90045");
         await _preLoaderService.DidNotReceive().Load();
-        await _mainService.DidNotReceive().Start();
+        await _mainService.DidNotReceive().Start(Arg.Any<CancellationToken>());
         _postCleanupService.DidNotReceive().Start();
         _resultSummaryService.DidNotReceive().PrintSummary();
     }
@@ -1213,7 +1213,7 @@ public class RootCommandTests
     {
         result.ExitCode.Should().Be(0);
         await _preLoaderService.Received(1).Load();
-        await _mainService.Received(1).Start();
+        await _mainService.Received(1).Start(Arg.Any<CancellationToken>());
         _postCleanupService.Received(1).Start();
         _resultSummaryService.Received(1).PrintSummary();
     }

@@ -113,7 +113,7 @@ public abstract class ImageParserBase<TElement> : IImageParser<TElement>
     /// <returns>A <see cref="Task"/>.</returns>
     private protected Task ProcessStaticImage(string imageName, ImagePath imagePath, string directoryPath)
     {
-        return ProcessImageInternal(imageName, imagePath, directoryPath, (filePath, stream) =>
+        return ProcessImageInternal(imageName, imagePath, directoryPath, async (filePath, stream) =>
         {
             string pathToImage = imagePath.IsMpqEntry ? imagePath.MpqEntryPath : imagePath.FilePath;
 
@@ -121,13 +121,13 @@ public abstract class ImageParserBase<TElement> : IImageParser<TElement>
             {
                 using DDSImage ddsImage = new(stream);
 
-                return ddsImage.Save(filePath);
+                await ddsImage.Save(filePath);
             }
             else
             {
                 using Image image = Image.Load(stream);
 
-                return image.SaveAsync(filePath);
+                await image.SaveAsync(filePath);
             }
         });
     }
@@ -142,15 +142,16 @@ public abstract class ImageParserBase<TElement> : IImageParser<TElement>
     /// <returns>A <see cref="Task"/>.</returns>
     private protected Task ProcessImage(string imageName, ImagePath imagePath, string directoryPath, Func<DDSImage, string, Task> processImage)
     {
-        return ProcessImageInternal(imageName, imagePath, directoryPath, (outputFilePath, stream) =>
+        return ProcessImageInternal(imageName, imagePath, directoryPath, async (outputFilePath, stream) =>
         {
             using DDSImage ddsImage = new(stream);
 
-            return processImage.Invoke(ddsImage, outputFilePath);
+            await processImage.Invoke(ddsImage, outputFilePath);
         });
     }
 
-    private Task ProcessImageInternal(string imageName, ImagePath imagePath, string directoryPath, Func<string, Stream, Task> processImage)
+    // the stream and images are awaited before their using disposes them, so they are not disposed while the image is still being saved
+    private async Task ProcessImageInternal(string imageName, ImagePath imagePath, string directoryPath, Func<string, Stream, Task> processImage)
     {
         VerifyFileExists(imagePath);
 
@@ -160,6 +161,6 @@ public abstract class ImageParserBase<TElement> : IImageParser<TElement>
 
         _logger.LogTrace("Writing image file {@ImagePath} to {OutputFilePath}", imagePath, filePath);
 
-        return processImage.Invoke(filePath, stream);
+        await processImage.Invoke(filePath, stream);
     }
 }

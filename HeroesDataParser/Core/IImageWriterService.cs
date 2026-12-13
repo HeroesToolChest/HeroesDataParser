@@ -4,5 +4,5 @@ public interface IImageWriterService
 {
     void Save(HashSet<ImageWriterFile> imagePaths);
 
-    Task Write();
+    Task Write(CancellationToken cancellationToken = default);
 }

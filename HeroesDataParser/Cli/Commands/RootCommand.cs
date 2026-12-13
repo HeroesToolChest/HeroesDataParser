@@ -58,11 +58,12 @@ public class RootCommand : AsyncCommand<RootSettings>
 
         await _preLoaderService.Load();
 
-        await _mainService.Start();
+        await _mainService.Start(cancellationToken);
         _postCleanupService.Start();
         _resultSummaryService.PrintSummary();
 
-        return 0;
+        // a cancelled run did not write all of its images
+        return cancellationToken.IsCancellationRequested ? 1 : 0;
     }
 
     private void SetOptions(RootSettings settings)
