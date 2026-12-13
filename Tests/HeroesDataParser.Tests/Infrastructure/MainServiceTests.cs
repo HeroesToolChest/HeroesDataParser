@@ -12,6 +12,7 @@ public class MainServiceTests
     private readonly IMainLocaleProcessor _mainLocaleProcess;
     private readonly IImageWriterService _imageWriterService;
     private readonly IHeroesStormLoaderService _heroesStormLoaderService;
+    private readonly IResultSummaryService _resultSummaryService;
 
     private readonly RootOptions _rootOptions;
 
@@ -24,6 +25,7 @@ public class MainServiceTests
         _mainLocaleProcess = Substitute.For<IMainLocaleProcessor>();
         _imageWriterService = Substitute.For<IImageWriterService>();
         _heroesStormLoaderService = Substitute.For<IHeroesStormLoaderService>();
+        _resultSummaryService = Substitute.For<IResultSummaryService>();
 
         _rootOptions = new RootOptions();
         _options.Value.Returns(_rootOptions);
@@ -63,6 +65,7 @@ public class MainServiceTests
         await _mainLocaleProcess.Received(1).Run();
         await _imageWriterService.Received(1).Write();
         _rootOptions.CurrentLocale.Should().Be(StormLocale.ENUS);
+        _resultSummaryService.DidNotReceive().IsCancelled = true;
     }
 
     [TestMethod]
@@ -144,6 +147,7 @@ public class MainServiceTests
         await _mainLocaleProcess.DidNotReceive().Run(Arg.Any<CancellationToken>());
         await _imageWriterService.DidNotReceive().Write(Arg.Any<CancellationToken>());
         ((TestConsole)_console).Output.Should().Contain("Data parsing cancelled");
+        _resultSummaryService.Received(1).IsCancelled = true;
     }
 
     [TestMethod]
@@ -171,6 +175,7 @@ public class MainServiceTests
         _rootOptions.CurrentLocale.Should().Be(StormLocale.ENUS);
         await _imageWriterService.DidNotReceive().Write(Arg.Any<CancellationToken>());
         ((TestConsole)_console).Output.Should().Contain("Data parsing cancelled");
+        _resultSummaryService.Received(1).IsCancelled = true;
     }
 
     [TestMethod]
@@ -198,5 +203,6 @@ public class MainServiceTests
         _mainLocalePreProcess,
         _mainLocaleProcess,
         _imageWriterService,
-        _heroesStormLoaderService);
+        _heroesStormLoaderService,
+        _resultSummaryService);
 }

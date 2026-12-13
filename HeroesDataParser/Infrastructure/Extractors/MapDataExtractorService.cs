@@ -47,60 +47,66 @@ public class MapDataExtractorService : IMapDataExtractorService
 
         int totalCount = 0;
 
-        foreach (string mapTitle in mapTitles)
+        try
         {
-            // loading a map can't be cancelled (for an online storage it downloads the map), so a cancel is acted on before the next one is loaded
-            cancellationToken.ThrowIfCancellationRequested();
-
-            totalCount++;
-
-            using (LogContext.PushProperty("MapId", mapTitle))
+            foreach (string mapTitle in mapTitles)
             {
-                _console.MarkupLineInterpolated($"[DarkSeaGreen2]{(_options.StorageLoad.Type == StorageType.Online ? "Downloading" : "Loading")} '{mapTitle}' mod[/]...");
+                // loading a map can't be cancelled (for an online storage it downloads the map), so a cancel is acted on before the next one is loaded
+                cancellationToken.ThrowIfCancellationRequested();
 
-                _heroesStormLoaderService.HeroesLoader.LoadMapMod(mapTitle);
+                totalCount++;
 
-                _console.MarkupLineInterpolated($"{_heroesStormLoaderService.HeroesLoader.GetCountOfXmlDataFiles() - currentXmlCount,6} xml files loaded");
-                _console.MarkupLineInterpolated($"{_heroesStormLoaderService.HeroesLoader.GetCountOfFontStyleFiles() - currentFontStyleCount,6} storm style files loaded");
-                _console.MarkupLineInterpolated($"{_heroesStormLoaderService.HeroesLoader.GetCountOfGameStringsFiles() - currentGameStringCount,6} gamestring files loaded");
-
-                Map? map = null;
-
-                try
+                using (LogContext.PushProperty("MapId", mapTitle))
                 {
-                    map = _mapDataParser.Parse(mapTitle);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "Error parsing map title {MapTitle}", mapTitle);
-                    continue;
-                }
+                    _console.MarkupLineInterpolated($"[DarkSeaGreen2]{(_options.StorageLoad.Type == StorageType.Online ? "Downloading" : "Loading")} '{mapTitle}' mod[/]...");
 
-                if (map is not null)
-                {
-                    parsedMaps.Add(mapTitle, map);
+                    _heroesStormLoaderService.HeroesLoader.LoadMapMod(mapTitle);
 
-                    if (_options.DisableMapSpecificJson)
+                    _console.MarkupLineInterpolated($"{_heroesStormLoaderService.HeroesLoader.GetCountOfXmlDataFiles() - currentXmlCount,6} xml files loaded");
+                    _console.MarkupLineInterpolated($"{_heroesStormLoaderService.HeroesLoader.GetCountOfFontStyleFiles() - currentFontStyleCount,6} storm style files loaded");
+                    _console.MarkupLineInterpolated($"{_heroesStormLoaderService.HeroesLoader.GetCountOfGameStringsFiles() - currentGameStringCount,6} gamestring files loaded");
+
+                    Map? map = null;
+
+                    try
                     {
-                        _logger.LogWarning("Map specific JSON generation is disabled, skipping data processors for {MapId}", mapTitle);
+                        map = _mapDataParser.Parse(mapTitle);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Error parsing map title {MapTitle}", mapTitle);
                         continue;
                     }
 
-                    _logger.LogDebug("Running data processors for {MapId}", mapTitle);
+                    if (map is not null)
+                    {
+                        parsedMaps.Add(mapTitle, map);
 
-                    await dataParsers.Invoke(map);
+                        if (_options.DisableMapSpecificJson)
+                        {
+                            _logger.LogWarning("Map specific JSON generation is disabled, skipping data processors for {MapId}", mapTitle);
+                            continue;
+                        }
 
-                    _logger.LogDebug("Completed data processors for {MapId}", mapTitle);
-                }
-                else
-                {
-                    totalCount--;
-                    _logger.LogTrace("Return is null, map title {MapTitle} not adding", mapTitle);
+                        _logger.LogDebug("Running data processors for {MapId}", mapTitle);
+
+                        await dataParsers.Invoke(map);
+
+                        _logger.LogDebug("Completed data processors for {MapId}", mapTitle);
+                    }
+                    else
+                    {
+                        totalCount--;
+                        _logger.LogTrace("Return is null, map title {MapTitle} not adding", mapTitle);
+                    }
                 }
             }
         }
-
-        _heroesStormLoaderService.HeroesLoader.UnloadMapMod();
+        finally
+        {
+            // also when a cancel or an error ends the loop early, so the last map's data does not stay loaded over the base data
+            _heroesStormLoaderService.HeroesLoader.UnloadMapMod();
+        }
 
         _stopwatch.Stop();
         _logger.LogDebug("Map data extractor complete for data object type {DataObjectType}", _mapDataParser.DataObjectType);

@@ -30,19 +30,30 @@ public class ProcessorService : IProcessorService
     {
         IEnumerable<ExtractDataOptions> associatedExtractDataParsers = _xmlDataParserProcessor.GetAssociatedExtractDataParsers();
 
+        int parsedCount = 0;
+
         foreach (ExtractDataOptions option in associatedExtractDataParsers)
         {
             if (!_options.ExtractDataOptions.HasFlag(option))
                 continue;
 
-            cancellationToken.ThrowIfCancellationRequested();
+            // a cancel stops the parsing of the remaining data types; the ones already parsed are still written below, so their parsing is not thrown away
+            if (cancellationToken.IsCancellationRequested)
+                break;
 
             _xmlDataParserProcessor.ExecuteDataParser(option, map);
+            parsedCount++;
         }
 
-        // cancellation token is not checked again here: once every data type is parsed, its files are written, so the parsing is not thrown away
+        // cancelled before anything was parsed, so there is nothing to write
+        if (parsedCount == 0)
+            cancellationToken.ThrowIfCancellationRequested();
+
         // write out the files (data and then gamestrings)
         await _xmlDataParserProcessor.ExecuteJsonDataFileWriteTasks();
         await _jsonGameStringFileWriterProcessor.WriteGameStringFile(map);
+
+        // the files of the parsed data types are written, now the cancel stops the run
+        cancellationToken.ThrowIfCancellationRequested();
     }
 }

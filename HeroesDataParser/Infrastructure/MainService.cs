@@ -9,6 +9,7 @@ public class MainService : IMainService
     private readonly IMainLocaleProcessor _mainLocaleProcess;
     private readonly IImageWriterService _imageWriterService;
     private readonly IHeroesStormLoaderService _heroesStormLoaderService;
+    private readonly IResultSummaryService _resultSummaryService;
 
     private readonly Stopwatch _stopwatch = new();
 
@@ -19,7 +20,8 @@ public class MainService : IMainService
         IMainLocalePreProcessor mainLocalePreProcess,
         IMainLocaleProcessor mainLocaleProcess,
         IImageWriterService imageWriterService,
-        IHeroesStormLoaderService heroesStormLoaderService)
+        IHeroesStormLoaderService heroesStormLoaderService,
+        IResultSummaryService resultSummaryService)
     {
         _logger = logger;
         _options = options.Value;
@@ -28,6 +30,7 @@ public class MainService : IMainService
         _mainLocaleProcess = mainLocaleProcess;
         _imageWriterService = imageWriterService;
         _heroesStormLoaderService = heroesStormLoaderService;
+        _resultSummaryService = resultSummaryService;
     }
 
     public async Task Start(CancellationToken cancellationToken = default)
@@ -67,6 +70,8 @@ public class MainService : IMainService
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             // the files already written are kept; the images are not written, since their data was not all parsed
+            _resultSummaryService.IsCancelled = true;
+
             _logger.LogWarning("Data parsing cancelled");
             _console.WriteLine();
             _console.MarkupLine("[yellow]Data parsing cancelled[/]");

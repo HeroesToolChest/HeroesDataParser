@@ -238,7 +238,7 @@ public class ProcessorServiceTests
     }
 
     [TestMethod]
-    public async Task Start_CancelledDuringParser_StopsBeforeNextParserAndWritesNothing()
+    public async Task Start_CancelledDuringParser_StopsBeforeNextParserAndWritesParsedData()
     {
         // arrange
         using CancellationTokenSource cancellationTokenSource = new();
@@ -268,8 +268,9 @@ public class ProcessorServiceTests
         _xmlDataParserProcessor.Received(1).ExecuteDataParser(ExtractDataOptions.Hero, null);
         _xmlDataParserProcessor.DidNotReceive().ExecuteDataParser(ExtractDataOptions.Unit, Arg.Any<Map?>());
 
-        await _xmlDataParserProcessor.DidNotReceive().ExecuteJsonDataFileWriteTasks();
-        await _jsonGameStringFileWriterProcessor.DidNotReceive().WriteGameStringFile(Arg.Any<Map?>());
+        // the hero data was parsed, so it is still written
+        await _xmlDataParserProcessor.Received(1).ExecuteJsonDataFileWriteTasks();
+        await _jsonGameStringFileWriterProcessor.Received(1).WriteGameStringFile(null);
     }
 
     [TestMethod]
@@ -300,11 +301,12 @@ public class ProcessorServiceTests
         await act.Should().ThrowAsync<OperationCanceledException>();
 
         _xmlDataParserProcessor.DidNotReceive().ExecuteDataParser(Arg.Any<ExtractDataOptions>(), Arg.Any<Map?>());
+        await _xmlDataParserProcessor.DidNotReceive().ExecuteJsonDataFileWriteTasks();
         await _jsonGameStringFileWriterProcessor.DidNotReceive().WriteGameStringFile(Arg.Any<Map?>());
     }
 
     [TestMethod]
-    public async Task Start_CancelledAfterLastParser_StillWritesFiles()
+    public async Task Start_CancelledAfterLastParser_WritesFilesThenThrows()
     {
         // arrange
         using CancellationTokenSource cancellationTokenSource = new();
@@ -325,9 +327,10 @@ public class ProcessorServiceTests
         ProcessorService service = new(_options, _xmlDataParserProcessor, _jsonGameStringFileWriterProcessor);
 
         // act
-        await service.Start(cancellationTokenSource.Token);
+        Func<Task> act = () => service.Start(cancellationTokenSource.Token);
 
         // assert
+        await act.Should().ThrowAsync<OperationCanceledException>();
         await _xmlDataParserProcessor.Received(1).ExecuteJsonDataFileWriteTasks();
         await _jsonGameStringFileWriterProcessor.Received(1).WriteGameStringFile(null);
     }

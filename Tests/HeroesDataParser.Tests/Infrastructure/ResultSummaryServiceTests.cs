@@ -93,7 +93,24 @@ public class ResultSummaryServiceTests
 
         // assert
         _console.Output.Should().Contain("Not all images were written");
+        _console.Output.Should().Contain("(9 skipped)");
         _console.Output.Should().NotContain("Has unsuccessful image parsing");
+    }
+
+    [TestMethod]
+    public void PrintSummary_CancelledWithFailedImages_CountsFailuresApartFromSkipped()
+    {
+        // arrange
+        ResultSummaryService service = CreateService();
+        service.AddSummaryImageItem("heroes", 148, 734, failedCount: 3);
+        service.IsCancelled = true;
+
+        // act
+        service.PrintSummary();
+
+        // assert
+        _console.Output.Should().Contain("Not all images were written");
+        _console.Output.Should().Contain("(583 skipped, 3 failed)");
     }
 
     [TestMethod]

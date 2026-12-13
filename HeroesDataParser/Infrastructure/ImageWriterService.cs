@@ -83,7 +83,7 @@ public class ImageWriterService : IImageWriterService
             int success = (int)imageDirectory.ProgressTask.Value;
             int total = (int)imageDirectory.ProgressTask.MaxValue;
 
-            _resultSummaryService.AddSummaryImageItem(imageDirectory.SubDirectory, success, total);
+            _resultSummaryService.AddSummaryImageItem(imageDirectory.SubDirectory, success, total, imageDirectory.FailedCount);
             _resultSummaryService.ImageFilesWritten += success;
             _resultSummaryService.ImageFilesTotal += total;
         }
@@ -92,6 +92,8 @@ public class ImageWriterService : IImageWriterService
 
         if (isCancelled)
         {
+            _resultSummaryService.IsCancelled = true;
+
             _logger.LogWarning("Image writing cancelled");
             _console.MarkupLine("[yellow]Image writing cancelled[/]");
         }
@@ -173,6 +175,8 @@ public class ImageWriterService : IImageWriterService
                 }
                 catch (Exception ex)
                 {
+                    imageDirectory.FailFile();
+
                     _logger.LogError(ex, "Error writing image file {FileName} to directory {SubDirectory}", imageWriterFile.FileName, imageDirectory.DirectoryPath);
                 }
 
@@ -194,6 +198,7 @@ public class ImageWriterService : IImageWriterService
     {
         private int _remainingCount;
         private int _isStarted;
+        private int _failedCount;
 
         public ImageDirectory(string subDirectory, string directoryPath, ProgressTask progressTask, List<ImageWriterFile> files)
         {
@@ -212,6 +217,16 @@ public class ImageWriterService : IImageWriterService
         public ProgressTask ProgressTask { get; }
 
         public List<ImageWriterFile> Files { get; }
+
+        /// <summary>
+        /// Gets the number of the directory's files that were tried and could not be written.
+        /// </summary>
+        public int FailedCount => Volatile.Read(ref _failedCount);
+
+        /// <summary>
+        /// Counts one of the directory's files as failed.
+        /// </summary>
+        public void FailFile() => Interlocked.Increment(ref _failedCount);
 
         /// <summary>
         /// Counts one of the directory's files as started.

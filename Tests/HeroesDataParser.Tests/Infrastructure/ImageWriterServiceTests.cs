@@ -123,11 +123,14 @@ public class ImageWriterServiceTests
         File.Exists(Path.Combine(_options.Value.OutputDirectory, "images", "maps", "mapImage3.png")).Should().BeFalse();
         File.Exists(Path.Combine(_options.Value.OutputDirectory, "images", "items", "not_a_dds_file.jpg")).Should().BeTrue();
 
-        _resultSummaryService.Received(1).AddSummaryImageItem("heroes", 1, 1);
-        _resultSummaryService.Received(1).AddSummaryImageItem("maps", 2, 3);
-        _resultSummaryService.Received(1).AddSummaryImageItem("items", 1, 1);
+        _resultSummaryService.Received(1).AddSummaryImageItem("heroes", 1, 1, 0);
+        _resultSummaryService.Received(1).AddSummaryImageItem("maps", 2, 3, 1);
+        _resultSummaryService.Received(1).AddSummaryImageItem("items", 1, 1, 0);
         _ = _resultSummaryService.Received(3).ImageFilesWritten;
         _ = _resultSummaryService.Received(3).ImageFilesTotal;
+
+        // a failure is not a cancel
+        _resultSummaryService.DidNotReceive().IsCancelled = true;
     }
 
     [TestMethod]
@@ -214,7 +217,8 @@ public class ImageWriterServiceTests
 
         // assert
         await act.Should().NotThrowAsync();
-        _resultSummaryService.Received(1).AddSummaryImageItem("heroes", 1, 10);
+        _resultSummaryService.Received(1).AddSummaryImageItem("heroes", 1, 10, 0);
+        _resultSummaryService.Received(1).IsCancelled = true;
     }
 
     [TestMethod]

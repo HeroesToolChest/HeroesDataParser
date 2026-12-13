@@ -1294,7 +1294,7 @@ public class RootCommandTests
     }
 
     [TestMethod]
-    public async Task RootCommand_CancelledWhileParsing_SummaryShowsCancelledAndReturnsError()
+    public async Task RootCommand_StoppedByCancel_PrintsSummaryAndReturnsError()
     {
         // arrange
         using CancellationTokenSource cancellationTokenSource = new();
@@ -1303,10 +1303,11 @@ public class RootCommandTests
         _httpClientOptions.Value.Returns(new HttpClientOptions());
         _cdnCacheOptions.Value.Returns(new CDNCacheOptions());
 
-        // MainService handles the cancel itself and returns
+        // MainService handles the cancel itself, records it, and returns
         _mainService.Start(cancellationTokenSource.Token).Returns(_ =>
         {
             cancellationTokenSource.Cancel();
+            _resultSummaryService.IsCancelled.Returns(true);
             return Task.CompletedTask;
         });
 
@@ -1323,17 +1324,22 @@ public class RootCommandTests
 
         // assert
         result.ExitCode.Should().Be(1);
-        _resultSummaryService.Received(1).IsCancelled = true;
+        _postCleanupService.Received(1).Start();
         _resultSummaryService.Received(1).PrintSummary();
     }
 
     [TestMethod]
-    public async Task RootCommand_NotCancelled_SummaryIsNotCancelled()
+    public async Task RootCommand_CancelledAfterAllWorkWasDone_ReturnsSuccess()
     {
         // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+
         _options.Value.Returns(new RootOptions());
         _httpClientOptions.Value.Returns(new HttpClientOptions());
         _cdnCacheOptions.Value.Returns(new CDNCacheOptions());
+
+        // the cancel comes after everything was written, so no service stopped early
+        _postCleanupService.When(x => x.Start()).Do(_ => cancellationTokenSource.Cancel());
 
         TypeRegistrar registrar = new(GetServiceCollection());
         CommandAppTester app = new(registrar);
@@ -1344,11 +1350,10 @@ public class RootCommandTests
         [
             "online",
         ],
-        TestContext.CancellationToken);
+        cancellationTokenSource.Token);
 
         // assert
         await AssertCommandSuccessful(result);
-        _resultSummaryService.Received(1).IsCancelled = false;
     }
 
     private ServiceCollection GetServiceCollection()

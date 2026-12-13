@@ -47,12 +47,13 @@ public class ResultSummaryService : IResultSummaryService
         _summaryDataItems.Add(item);
     }
 
-    public void AddSummaryImageItem(string dataType, int parsedCount, int totalCount)
+    public void AddSummaryImageItem(string dataType, int parsedCount, int totalCount, int failedCount = 0)
     {
         SummaryImageItem item = new()
         {
             Name = dataType,
             ParseCount = (parsedCount, totalCount),
+            FailedCount = failedCount,
         };
 
         _logger.LogDebug("Adding summary image item: {@SummaryItem}", item);
@@ -117,9 +118,9 @@ public class ResultSummaryService : IResultSummaryService
         }
         else if (IsCancelled)
         {
-            // the images that were not written include the ones the cancel stopped, not only failures
+            // the images that were not written include the ones the cancel stopped, so the failures are counted apart from them
             renderables.Add(new Markup($"{Environment.NewLine}[bold yellow]Not all images were written[/]"));
-            renderables.Add(ImagePrintSummary(warningImageItems));
+            renderables.Add(CancelledImagePrintSummary(warningImageItems));
         }
         else
         {
@@ -193,6 +194,33 @@ public class ResultSummaryService : IResultSummaryService
             columns[0] = new Text($"{item.Name}");
             columns[1] = new Text($"{item.ParseCount.Parsed,6} / {item.ParseCount.Total}");
             columns[2] = new Text($"({item.ParseCount.Total - item.ParseCount.Parsed})").Centered();
+
+            grid.AddRow(columns);
+        }
+
+        return grid;
+    }
+
+    private Grid CancelledImagePrintSummary(IEnumerable<SummaryImageItem> warningImageItems)
+    {
+        _logger.LogDebug("Preparing cancelled image summary grid for items: {@WarningImageItems}", warningImageItems);
+
+        Grid grid = new();
+        grid.AddColumns(3);
+
+        foreach (SummaryImageItem item in warningImageItems)
+        {
+            int skippedCount = item.ParseCount.Total - item.ParseCount.Parsed - item.FailedCount;
+
+            string notWritten = item.FailedCount > 0
+                ? $"({skippedCount} skipped, {item.FailedCount} failed)"
+                : $"({skippedCount} skipped)";
+
+            Text[] columns = new Text[grid.Columns.Count];
+
+            columns[0] = new Text($"{item.Name}");
+            columns[1] = new Text($"{item.ParseCount.Parsed,6} / {item.ParseCount.Total}");
+            columns[2] = new Text(notWritten);
 
             grid.AddRow(columns);
         }
