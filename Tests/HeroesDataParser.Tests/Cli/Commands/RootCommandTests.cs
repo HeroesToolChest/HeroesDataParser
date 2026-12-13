@@ -1293,6 +1293,64 @@ public class RootCommandTests
         await _mainService.DidNotReceive().Start(Arg.Any<CancellationToken>());
     }
 
+    [TestMethod]
+    public async Task RootCommand_CancelledWhileParsing_SummaryShowsCancelledAndReturnsError()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+
+        _options.Value.Returns(new RootOptions());
+        _httpClientOptions.Value.Returns(new HttpClientOptions());
+        _cdnCacheOptions.Value.Returns(new CDNCacheOptions());
+
+        // MainService handles the cancel itself and returns
+        _mainService.Start(cancellationTokenSource.Token).Returns(_ =>
+        {
+            cancellationTokenSource.Cancel();
+            return Task.CompletedTask;
+        });
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            "online",
+        ],
+        cancellationTokenSource.Token);
+
+        // assert
+        result.ExitCode.Should().Be(1);
+        _resultSummaryService.Received(1).IsCancelled = true;
+        _resultSummaryService.Received(1).PrintSummary();
+    }
+
+    [TestMethod]
+    public async Task RootCommand_NotCancelled_SummaryIsNotCancelled()
+    {
+        // arrange
+        _options.Value.Returns(new RootOptions());
+        _httpClientOptions.Value.Returns(new HttpClientOptions());
+        _cdnCacheOptions.Value.Returns(new CDNCacheOptions());
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            "online",
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        await AssertCommandSuccessful(result);
+        _resultSummaryService.Received(1).IsCancelled = false;
+    }
+
     private ServiceCollection GetServiceCollection()
     {
         ServiceCollection services = new();

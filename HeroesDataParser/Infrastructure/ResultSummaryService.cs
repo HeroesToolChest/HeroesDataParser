@@ -30,6 +30,8 @@ public class ResultSummaryService : IResultSummaryService
 
     public int GameStringFilesTotal { get; set; }
 
+    public bool IsCancelled { get; set; }
+
     public void AddSummaryDataItem(string dataType, int parsedCount, int totalCount, StormLocale stormLocale, string? mapName = null)
     {
         SummaryDataItem item = new()
@@ -62,6 +64,9 @@ public class ResultSummaryService : IResultSummaryService
     {
         List<IRenderable> renderables = [];
 
+        if (IsCancelled)
+            renderables.Add(new Markup("[bold yellow]:warning:  Cancelled, the run did not finish[/]"));
+
         RenderDataSummary(renderables);
         RenderImageSummary(renderables);
         FileCountWrittenSummary(renderables);
@@ -86,7 +91,11 @@ public class ResultSummaryService : IResultSummaryService
 
         if (warningDataItems.Count == 0)
         {
-            renderables.Add(new Markup("[bold green]All data parsed successfully[/]"));
+            // a cancelled run did not parse all the data, but what it did parse succeeded
+            if (IsCancelled)
+                renderables.Add(new Markup("[green]The data parsed before the cancel was successful[/]"));
+            else
+                renderables.Add(new Markup("[bold green]All data parsed successfully[/]"));
         }
         else
         {
@@ -105,6 +114,12 @@ public class ResultSummaryService : IResultSummaryService
         if (warningImageItems.Count == 0)
         {
             renderables.Add(new Markup($"{Environment.NewLine}[bold green]All images parsed successfully[/]"));
+        }
+        else if (IsCancelled)
+        {
+            // the images that were not written include the ones the cancel stopped, not only failures
+            renderables.Add(new Markup($"{Environment.NewLine}[bold yellow]Not all images were written[/]"));
+            renderables.Add(ImagePrintSummary(warningImageItems));
         }
         else
         {

@@ -71,10 +71,14 @@ public class RootCommand : AsyncCommand<RootSettings>
 
         await _mainService.Start(cancellationToken);
         _postCleanupService.Start();
+
+        // a cancelled run did not write all of its data or images; read once, so the summary and the exit code agree
+        bool isCancelled = cancellationToken.IsCancellationRequested;
+
+        _resultSummaryService.IsCancelled = isCancelled;
         _resultSummaryService.PrintSummary();
 
-        // a cancelled run did not write all of its data or images
-        return cancellationToken.IsCancellationRequested ? 1 : 0;
+        return isCancelled ? 1 : 0;
     }
 
     private void SetOptions(RootSettings settings)

@@ -14,6 +14,9 @@ public interface IResultSummaryService
 
     int GameStringFilesTotal { get; set; }
 
+    // the run was cancelled, so the summary only covers what was done before it stopped
+    bool IsCancelled { get; set; }
+
     void AddSummaryDataItem(string dataType, int parsedCount, int totalCount, StormLocale stormLocale, string? mapName = null);
 
     void AddSummaryImageItem(string dataType, int parsedCount, int totalCount);
