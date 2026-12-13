@@ -101,25 +101,6 @@ public class CASCExtractService : ICASCExtractService
         }
     }
 
-    // 1024-based
-    internal static string FormatFileSize(long bytes)
-    {
-        string[] units = ["bytes", "KB", "MB", "GB", "TB"];
-
-        double size = bytes;
-        int unitIndex = 0;
-
-        // compared after rounding to the 2 decimals shown, so a size that would show as 1024 (e.g. 1023.999 KB) moves up to the next unit (1 MB).
-        // the format rounds midpoints away from zero, so this does too
-        while (Math.Round(size, 2, MidpointRounding.AwayFromZero) >= 1024 && unitIndex < units.Length - 1)
-        {
-            size /= 1024;
-            unitIndex++;
-        }
-
-        return unitIndex == 0 ? $"{bytes:N0} {units[0]}" : $"{size:0.##} {units[unitIndex]}";
-    }
-
     // whether a file whose extraction threw this is tried again. These fail the same way every time, so retrying only delays the other files.
     // a failed download is retried: TACTLib throws a plain Exception once every CDN server has failed, so it can't be told apart by its type
     internal static bool IsRetryableException(Exception exception) =>
@@ -280,13 +261,29 @@ public class CASCExtractService : ICASCExtractService
     {
         _stopwatch.Restart();
 
-        // filtered files to extract based on include/exclude filters
-        Dictionary<string, string>? outputPathByOriginalFilePath = GetFilePaths(cascStorage, cancellationToken);
+        _logger.LogInformation("Getting files for extraction");
+
+        // listing every file of the storage and adding up their sizes takes a few seconds, so a spinner shows it is working
+        (Dictionary<string, string>? outputPathByOriginalFilePath, long totalSize) = _console.Status()
+            .Spinner(Spinner.Known.Default)
+            .SpinnerStyle(Style.Parse("yellow bold"))
+            .Start("[yellow bold]Getting files for extraction...[/]", _ =>
+            {
+                // filtered files to extract based on include/exclude filters
+                Dictionary<string, string>? filePaths = GetFilePaths(cascStorage, cancellationToken);
+
+                return filePaths is null
+                    ? (null, 0L)
+                    : (filePaths, GetTotalFileSize(cascStorage, filePaths.Keys, cancellationToken));
+            });
 
         if (outputPathByOriginalFilePath is null)
             return false;
 
         int totalFiles = outputPathByOriginalFilePath.Count;
+
+        _console.WriteLine($"Total files to extract: {totalFiles} ({FileSizeFormatter.Format(totalSize)})");
+        _logger.LogInformation("Total files to extract: {FileCount} ({TotalSize} bytes)", totalFiles, totalSize);
 
         if (totalFiles == 0)
         {
@@ -310,12 +307,15 @@ public class CASCExtractService : ICASCExtractService
                 [
                     new TaskDescriptionColumn(),
                     new ProgressBarColumn(),
-                    new ItemsProgressColumn(),
+                    new FilesProgressColumn(),
+                    new ProgressSizeColumn(),
                 ])
                 .StartAsync(async ctx =>
                 {
-                    // counts the extracted files only, so a skipped or failed file leaves the bar short of the end
-                    ProgressTask progressTask = ctx.AddTask("Extracting", maxValue: totalFiles);
+                    // the bar counts the bytes of the extracted files, so a skipped or failed file leaves the bar short of the end.
+                    // the files are counted in the task's state. At least 1, so a total that is not known still has a bar
+                    ProgressTask progressTask = ctx.AddTask("Extracting", maxValue: Math.Max(totalSize, 1));
+                    progressTask.State.Update<int>(FilesProgressColumn.TotalFilesKey, _ => totalFiles);
 
                     ParallelOptions parallelOptions = new()
                     {
@@ -332,6 +332,10 @@ public class CASCExtractService : ICASCExtractService
                     }
                     finally
                     {
+                        // the sizes are read from the storage ahead of time, so they may not add up to what was written; a complete extraction fills the bar
+                        if (counts.Extracted == totalFiles)
+                            progressTask.Value = progressTask.MaxValue;
+
                         // marks the task as finished even when it did not reach the end, so it is shown as incomplete
                         progressTask.StopTask();
                     }
@@ -365,7 +369,7 @@ public class CASCExtractService : ICASCExtractService
         if (counts.Extracted > 0 && !_options.Flatten && !isCancelled)
             await CreateInfoFile();
 
-        _console.MarkupLineInterpolated($"Total files extracted: {counts.Extracted} ({FormatFileSize(counts.ExtractedSize)})");
+        _console.MarkupLineInterpolated($"Total files extracted: {counts.Extracted} ({FileSizeFormatter.Format(counts.ExtractedSize)})");
 
         if (isCancelled)
         {
@@ -399,7 +403,8 @@ public class CASCExtractService : ICASCExtractService
             }
 
             counts.AddExtracted(bytesWritten.Value);
-            progressTask.Increment(1);
+            progressTask.Increment(bytesWritten.Value);
+            progressTask.State.Update<int>(FilesProgressColumn.CompletedFilesKey, completedFiles => completedFiles + 1);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -437,8 +442,6 @@ public class CASCExtractService : ICASCExtractService
 
     private Dictionary<string, string>? GetFilePaths(CASCStorage cascStorage, CancellationToken cancellationToken)
     {
-        _console.WriteLine("Gettings files for extraction...");
-
         if (!cascStorage.DirectoryExists(RootDirectory))
         {
             _logger.LogError("Root directory not found in storage: {RootDirectory}", RootDirectory);
@@ -474,11 +477,6 @@ public class CASCExtractService : ICASCExtractService
         {
             outputPathByOriginalFilePath = GetOutputPaths(enumeratedFiles);
         }
-
-        long totalSize = GetTotalFileSize(cascStorage, outputPathByOriginalFilePath.Keys, cancellationToken);
-
-        _console.WriteLine($"Total files to extract: {outputPathByOriginalFilePath.Count} ({FormatFileSize(totalSize)})");
-        _logger.LogInformation("Total files to extract: {FileCount} ({TotalSize} bytes)", outputPathByOriginalFilePath.Count, totalSize);
 
         return outputPathByOriginalFilePath;
     }

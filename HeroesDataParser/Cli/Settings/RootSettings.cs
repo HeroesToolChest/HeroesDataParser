@@ -91,8 +91,8 @@ public class RootSettings : CommandSettings, ICDNCacheSettings
     [Description("Disable keeping downloaded files in the cdn-cache directory, so every file is downloaded again (online storage-type only)")]
     public bool DisableCDNCache { get; init; }
 
-    [CommandOption(CDNCacheSettingsHelpers.CDNCacheMaxSizeOption + " <MB>")]
-    [Description("Most megabytes the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit (online storage-type only)")]
+    [CommandOption(CDNCacheSettingsHelpers.CDNCacheMaxSizeOption + " <SIZE>")]
+    [Description("Most MiB (1024 x 1024 bytes) the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit (online storage-type only)")]
     public long? CDNCacheMaxSizeMB { get; init; }
 
     [CommandOption(CDNCacheSettingsHelpers.CDNCacheMaxUnusedDaysOption + " <DAYS>")]

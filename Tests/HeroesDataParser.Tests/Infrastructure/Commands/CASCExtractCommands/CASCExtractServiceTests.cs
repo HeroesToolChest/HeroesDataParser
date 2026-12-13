@@ -2,7 +2,6 @@
 using HeroesDataParser.Cli.Settings;
 using Polly;
 using Polly.Registry;
-using System.Globalization;
 
 namespace HeroesDataParser.Infrastructure.Commands.CASCExtractCommands.Tests;
 
@@ -32,43 +31,6 @@ public class CASCExtractServiceTests
     }
 
     public TestContext TestContext { get; set; } = null!;
-
-    [TestMethod]
-    [DataRow(0L, "0 bytes")]
-    [DataRow(1L, "1 bytes")]
-    [DataRow(1023L, "1,023 bytes")]
-    [DataRow(1024L, "1 KB")]
-    [DataRow(1536L, "1.5 KB")]
-    [DataRow(459625L, "448.85 KB")]
-    [DataRow(1048064L, "1023.5 KB")]
-    [DataRow(1048570L, "1023.99 KB")] // 1023.994 KB
-    [DataRow(1048571L, "1 MB")] // 1023.995 KB, which rounds to 1024
-    [DataRow(1048575L, "1 MB")] // 1023.999 KB
-    [DataRow(1048576L, "1 MB")]
-    [DataRow(1073741823L, "1 GB")] // 1023.999 MB
-    [DataRow(1073741824L, "1 GB")]
-    [DataRow(1099511627776L, "1 TB")]
-    [DataRow(1125899906842623L, "1024 TB")] // TB is the largest unit
-    [DataRow(1125899906842624L, "1024 TB")]
-    public void FormatFileSize_Bytes_ReturnsSizeInLargestUnit(long bytes, string expected)
-    {
-        // arrange
-        CultureInfo culture = CultureInfo.CurrentCulture;
-        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-
-        try
-        {
-            // act
-            string result = CASCExtractService.FormatFileSize(bytes);
-
-            // assert
-            result.Should().Be(expected);
-        }
-        finally
-        {
-            CultureInfo.CurrentCulture = culture;
-        }
-    }
 
     [TestMethod]
     [DataRow("mods/Core.StormMod/Base.StormData/GameData.xml")]
