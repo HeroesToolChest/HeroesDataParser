@@ -154,18 +154,27 @@ catch (CommandRuntimeException ex)
 
     exitCode = -1;
 }
-catch (Exception ex) when (FindTaskCanceled(ex) is { } canceledEx)
+catch (Exception ex) when (FindCanceled(ex) is { } canceledEx)
 {
-    bool isTimeout = canceledEx.InnerException is TimeoutException;
-
-    Log.Error(ex, isTimeout ? "Task was canceled due to a timeout" : "Task was canceled");
-
-    for (Exception? current = ex; current is not null; current = current.InnerException)
+    // the commands handle their own cancellation, so this is only reached by a cancel that was not plumbed through
+    if (cancellationTokenSource.IsCancellationRequested)
     {
-        AnsiConsole.MarkupLineInterpolated($"[red]{current.Message}[/]");
+        Log.Warning(ex, "Cancelled");
+        AnsiConsole.MarkupLine("[yellow]Cancelled[/]");
+    }
+    else if (canceledEx.InnerException is TimeoutException)
+    {
+        // HttpClient.Timeout. TACTLib tries the next CDN host when a download times out, so in practice this is a request to the version server
+        Log.Error(ex, "A request to Blizzard's servers timed out");
 
-        if (current == canceledEx)
-            break;
+        WriteMessages(ex, canceledEx);
+        AnsiConsole.MarkupLine("[yellow]A request to Blizzard's servers timed out. Try again, or use a larger --http-timeout (0 for no timeout).[/]");
+    }
+    else
+    {
+        Log.Error(ex, "Task was canceled");
+
+        WriteMessages(ex, canceledEx);
     }
 
     exitCode = 1;
@@ -198,15 +207,28 @@ static void SetAppCulture()
     CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
 }
 
-static TaskCanceledException? FindTaskCanceled(Exception ex)
+// the first OperationCanceledException (TaskCanceledException included) in the exception or its inner exceptions
+static OperationCanceledException? FindCanceled(Exception ex)
 {
     for (Exception? current = ex; current is not null; current = current.InnerException)
     {
-        if (current is TaskCanceledException canceledEx)
+        if (current is OperationCanceledException canceledEx)
             return canceledEx;
     }
 
     return null;
+}
+
+// the messages of the exception and its inner exceptions, down to and including the last one
+static void WriteMessages(Exception ex, Exception last)
+{
+    for (Exception? current = ex; current is not null; current = current.InnerException)
+    {
+        AnsiConsole.MarkupLineInterpolated($"[red]{current.Message}[/]");
+
+        if (current == last)
+            break;
+    }
 }
 
 static void RunLogRententionPolicy()
