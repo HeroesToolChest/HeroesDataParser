@@ -129,6 +129,9 @@ public class ImageWriterService : IImageWriterService
 
             imageDirectory.ProgressTask.StartTask();
 
+            // the images are written about one directory at a time, so a directory shows as waiting until its first image is started
+            imageDirectory.ProgressTask.IsIndeterminate = true;
+
             foreach (ImageWriterFile imageWriterFile in imageDirectory.Files)
             {
                 workItems.Add((imageDirectory, imageWriterFile));
@@ -141,41 +144,56 @@ public class ImageWriterService : IImageWriterService
             CancellationToken = cancellationToken,
         };
 
-        // one loop over every image, so the thread count is the total number of images written at once, whichever directories they are in
-        await Parallel.ForEachAsync(workItems, parallelOptions, async (workItem, loopCancellationToken) =>
+        try
         {
-            (ImageDirectory imageDirectory, ImageWriterFile imageWriterFile) = workItem;
-
-            try
+            // one loop over every image, so the thread count is the total number of images written at once, whichever directories they are in
+            await Parallel.ForEachAsync(workItems, parallelOptions, async (workItem, loopCancellationToken) =>
             {
-                // there is a very small chance an exception could be thrown, so we handle it via the pipeline for a retry
-                await _pipeline.ExecuteAsync(
-                    async (_) =>
-                    {
-                        await imageWriterFile.ProcessImageFile(imageDirectory.DirectoryPath);
+                (ImageDirectory imageDirectory, ImageWriterFile imageWriterFile) = workItem;
 
-                        imageDirectory.ProgressTask.Increment(1);
-                    },
-                    loopCancellationToken);
-            }
-            catch (OperationCanceledException) when (loopCancellationToken.IsCancellationRequested)
-            {
-                // not a failure of this file; ends the loop
-                throw;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error writing image file {FileName} to directory {SubDirectory}", imageWriterFile.FileName, imageDirectory.DirectoryPath);
-            }
+                if (imageDirectory.BeginFile())
+                    imageDirectory.ProgressTask.IsIndeterminate = false;
 
-            if (imageDirectory.CompleteFile())
-                imageDirectory.ProgressTask.StopTask();
-        });
+                try
+                {
+                    // there is a very small chance an exception could be thrown, so we handle it via the pipeline for a retry
+                    await _pipeline.ExecuteAsync(
+                        async (_) =>
+                        {
+                            await imageWriterFile.ProcessImageFile(imageDirectory.DirectoryPath);
+
+                            imageDirectory.ProgressTask.Increment(1);
+                        },
+                        loopCancellationToken);
+                }
+                catch (OperationCanceledException) when (loopCancellationToken.IsCancellationRequested)
+                {
+                    // not a failure of this file; ends the loop
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error writing image file {FileName} to directory {SubDirectory}", imageWriterFile.FileName, imageDirectory.DirectoryPath);
+                }
+
+                if (imageDirectory.CompleteFile())
+                    imageDirectory.ProgressTask.StopTask();
+            });
+        }
+        finally
+        {
+            // a cancelled run leaves directories that were never started; their final display shows the count written (none) rather than a waiting bar
+            foreach (ImageDirectory imageDirectory in imageDirectories)
+            {
+                imageDirectory.ProgressTask.IsIndeterminate = false;
+            }
+        }
     }
 
     private sealed class ImageDirectory
     {
         private int _remainingCount;
+        private int _isStarted;
 
         public ImageDirectory(string subDirectory, string directoryPath, ProgressTask progressTask, List<ImageWriterFile> files)
         {
@@ -194,6 +212,12 @@ public class ImageWriterService : IImageWriterService
         public ProgressTask ProgressTask { get; }
 
         public List<ImageWriterFile> Files { get; }
+
+        /// <summary>
+        /// Counts one of the directory's files as started.
+        /// </summary>
+        /// <returns><see langword="true"/> if it was the directory's first file.</returns>
+        public bool BeginFile() => Interlocked.Exchange(ref _isStarted, 1) == 0;
 
         /// <summary>
         /// Counts one of the directory's files as done, whether it was written or not.
