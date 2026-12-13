@@ -44,19 +44,30 @@ public class RootCommand : AsyncCommand<RootSettings>
 
         CDNCacheSettingsHelpers.SetOptions(settings, _cdnCacheOptions);
 
-        if (_options.ShowHeroesVersion)
+        try
         {
-            _console.WriteLine(await _preLoaderService.GetHeroesVersion());
-            return 0;
+            if (_options.ShowHeroesVersion)
+            {
+                _console.WriteLine(await _preLoaderService.GetHeroesVersion(cancellationToken));
+                return 0;
+            }
+
+            _console.MarkupLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+            _console.MarkupLine($"[bold]{Constants.AppName} v{AppVersion.GetAppVersion()}[/]");
+            _console.MarkupLine("  --[link]https://github.com/HeroesToolChest/HeroesDataParser[/]");
+            _console.MarkupLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+            _console.WriteLine();
+
+            await _preLoaderService.Load(cancellationToken);
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // cancelled before anything was written
+            _logger.LogWarning("Loading cancelled");
+            _console.MarkupLine("[yellow]Loading cancelled[/]");
 
-        _console.MarkupLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
-        _console.MarkupLine($"[bold]{Constants.AppName} v{AppVersion.GetAppVersion()}[/]");
-        _console.MarkupLine("  --[link]https://github.com/HeroesToolChest/HeroesDataParser[/]");
-        _console.MarkupLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
-        _console.WriteLine();
-
-        await _preLoaderService.Load();
+            return 1;
+        }
 
         await _mainService.Start(cancellationToken);
         _postCleanupService.Start();

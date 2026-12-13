@@ -1,5 +1,3 @@
-using Heroes.StormData.CASC;
-using HeroesDataParser.Infrastructure;
 using Spectre.Console;
 
 namespace HeroesDataParser.Tests.Infrastructure;

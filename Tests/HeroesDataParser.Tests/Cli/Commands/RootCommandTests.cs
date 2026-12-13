@@ -1,4 +1,5 @@
 using Spectre.Console;
+using Spectre.Console.Cli;
 using System.Globalization;
 
 namespace HeroesDataParser.Cli.Commands.Tests;
@@ -983,7 +984,7 @@ public class RootCommandTests
         HttpClientOptions httpClientOptions = new();
         _httpClientOptions.Value.Returns(httpClientOptions);
 
-        _preLoaderService.GetHeroesVersion().Returns("2.55.3.90045");
+        _preLoaderService.GetHeroesVersion(Arg.Any<CancellationToken>()).Returns("2.55.3.90045");
 
         TypeRegistrar registrar = new(GetServiceCollection());
         CommandAppTester app = new(registrar);
@@ -1001,7 +1002,7 @@ public class RootCommandTests
         // assert
         result.ExitCode.Should().Be(0);
         result.Output.Should().Contain("2.55.3.90045");
-        await _preLoaderService.DidNotReceive().Load();
+        await _preLoaderService.DidNotReceive().Load(Arg.Any<CancellationToken>());
         await _mainService.DidNotReceive().Start(Arg.Any<CancellationToken>());
         _postCleanupService.DidNotReceive().Start();
         _resultSummaryService.DidNotReceive().PrintSummary();
@@ -1017,7 +1018,7 @@ public class RootCommandTests
         HttpClientOptions httpClientOptions = new();
         _httpClientOptions.Value.Returns(httpClientOptions);
 
-        _preLoaderService.GetHeroesVersion().Returns("2.55.3.90045");
+        _preLoaderService.GetHeroesVersion(Arg.Any<CancellationToken>()).Returns("2.55.3.90045");
 
         TypeRegistrar registrar = new(GetServiceCollection());
         CommandAppTester app = new(registrar);
@@ -1034,7 +1035,7 @@ public class RootCommandTests
         // assert
         result.ExitCode.Should().Be(0);
         result.Output.Should().Contain("2.55.3.90045");
-        await _preLoaderService.DidNotReceive().Load();
+        await _preLoaderService.DidNotReceive().Load(Arg.Any<CancellationToken>());
         await _mainService.DidNotReceive().Start(Arg.Any<CancellationToken>());
         _postCleanupService.DidNotReceive().Start();
         _resultSummaryService.DidNotReceive().PrintSummary();
@@ -1193,6 +1194,105 @@ public class RootCommandTests
         cdnCacheOptions.MaxUnusedDays.Should().Be(30);
     }
 
+    [TestMethod]
+    public async Task RootCommand_CancelledWhileLoading_PassesTokenAndReturnsError()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+
+        _options.Value.Returns(new RootOptions());
+        _httpClientOptions.Value.Returns(new HttpClientOptions());
+        _cdnCacheOptions.Value.Returns(new CDNCacheOptions());
+
+        _preLoaderService.Load(cancellationTokenSource.Token).Returns(_ =>
+        {
+            cancellationTokenSource.Cancel();
+            return Task.FromException(new OperationCanceledException(cancellationTokenSource.Token));
+        });
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            "online",
+        ],
+        cancellationTokenSource.Token);
+
+        // assert
+        result.ExitCode.Should().Be(1);
+        await _preLoaderService.Received(1).Load(cancellationTokenSource.Token);
+        await _mainService.DidNotReceive().Start(Arg.Any<CancellationToken>());
+        _postCleanupService.DidNotReceive().Start();
+        _resultSummaryService.DidNotReceive().PrintSummary();
+    }
+
+    [TestMethod]
+    public async Task RootCommand_CancelledWhileGettingHeroesVersion_PassesTokenAndReturnsError()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+
+        _options.Value.Returns(new RootOptions());
+        _httpClientOptions.Value.Returns(new HttpClientOptions());
+        _cdnCacheOptions.Value.Returns(new CDNCacheOptions());
+
+        _preLoaderService.GetHeroesVersion(cancellationTokenSource.Token).Returns(_ =>
+        {
+            cancellationTokenSource.Cancel();
+            return Task.FromException<string>(new OperationCanceledException(cancellationTokenSource.Token));
+        });
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            "online",
+            "--heroes-version",
+        ],
+        cancellationTokenSource.Token);
+
+        // assert
+        result.ExitCode.Should().Be(1);
+        await _preLoaderService.Received(1).GetHeroesVersion(cancellationTokenSource.Token);
+        await _preLoaderService.DidNotReceive().Load(Arg.Any<CancellationToken>());
+    }
+
+    [TestMethod]
+    public async Task RootCommand_OperationCanceledExceptionWithoutCancellation_IsNotTreatedAsCancelled()
+    {
+        // arrange
+        _options.Value.Returns(new RootOptions());
+        _httpClientOptions.Value.Returns(new HttpClientOptions());
+        _cdnCacheOptions.Value.Returns(new CDNCacheOptions());
+
+        // a timeout is a TaskCanceledException that is not from the token
+        _preLoaderService.Load(Arg.Any<CancellationToken>()).Returns(Task.FromException(new TaskCanceledException("timed out")));
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<RootCommand>();
+
+        // as Program.cs does, so the exception reaches the caller
+        app.Configure(config => config.PropagateExceptions());
+
+        // act
+        Func<Task> act = () => app.RunAsync(
+        [
+            "online",
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        await act.Should().ThrowAsync<TaskCanceledException>().WithMessage("timed out");
+        await _mainService.DidNotReceive().Start(Arg.Any<CancellationToken>());
+    }
+
     private ServiceCollection GetServiceCollection()
     {
         ServiceCollection services = new();
@@ -1212,7 +1312,7 @@ public class RootCommandTests
     private async Task AssertCommandSuccessful(CommandAppResult result)
     {
         result.ExitCode.Should().Be(0);
-        await _preLoaderService.Received(1).Load();
+        await _preLoaderService.Received(1).Load(Arg.Any<CancellationToken>());
         await _mainService.Received(1).Start(Arg.Any<CancellationToken>());
         _postCleanupService.Received(1).Start();
         _resultSummaryService.Received(1).PrintSummary();

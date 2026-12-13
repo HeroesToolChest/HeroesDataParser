@@ -1,5 +1,3 @@
-﻿using Heroes.StormData.CASC;
-using HeroesDataParser.Cli.Settings;
 using Polly;
 using Polly.Registry;
 

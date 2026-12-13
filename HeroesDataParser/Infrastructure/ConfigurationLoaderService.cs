@@ -26,11 +26,11 @@ public class ConfigurationLoaderService : IConfigurationLoaderService
         _customConfigurationService = customConfigurationService;
     }
 
-    public async Task<LoadedConfiguration> LoadConfiguration()
+    public async Task<LoadedConfiguration> LoadConfiguration(CancellationToken cancellationToken = default)
     {
         LoadedConfiguration loadedConfiguration = new();
 
-        await HeroesVersionCheck(loadedConfiguration);
+        await HeroesVersionCheck(loadedConfiguration, cancellationToken);
         SelectedLocalizations();
         SelectedDataOptions();
         OutputDirectory();
@@ -49,11 +49,11 @@ public class ConfigurationLoaderService : IConfigurationLoaderService
         return loadedConfiguration;
     }
 
-    public async Task<string> GetHeroesVersion()
+    public async Task<string> GetHeroesVersion(CancellationToken cancellationToken = default)
     {
         LoadedConfiguration loadedConfiguration = new();
 
-        HeroesDataVersion? heroesDataVersion = await GetHeroesDataVersion(loadedConfiguration);
+        HeroesDataVersion? heroesDataVersion = await GetHeroesDataVersion(loadedConfiguration, cancellationToken);
 
         if (heroesDataVersion is null)
             return "unknown";
@@ -73,11 +73,11 @@ public class ConfigurationLoaderService : IConfigurationLoaderService
     }
 
     // check the version from the selected storage versus the user set version (if any)
-    private async Task HeroesVersionCheck(LoadedConfiguration loadedConfiguration)
+    private async Task HeroesVersionCheck(LoadedConfiguration loadedConfiguration, CancellationToken cancellationToken)
     {
         _logger.LogInformation("Load storage type {StorageType}", _options.StorageLoad.Type);
 
-        HeroesDataVersion? heroesDataVersion = await GetHeroesDataVersion(loadedConfiguration);
+        HeroesDataVersion? heroesDataVersion = await GetHeroesDataVersion(loadedConfiguration, cancellationToken);
 
         if (heroesDataVersion is null)
         {
@@ -104,7 +104,7 @@ public class ConfigurationLoaderService : IConfigurationLoaderService
         _console.MarkupLineInterpolated($"[aqua]Version: [bold]{_options.HeroesVersion.GetAsHeroesDataVersion()}[/][/]");
     }
 
-    private async Task<HeroesDataVersion?> GetHeroesDataVersion(LoadedConfiguration loadedConfiguration)
+    private async Task<HeroesDataVersion?> GetHeroesDataVersion(LoadedConfiguration loadedConfiguration, CancellationToken cancellationToken)
     {
         HeroesDataVersion? heroesDataVersion;
         if (_options.StorageLoad.Type == StorageType.Game)
@@ -112,7 +112,7 @@ public class ConfigurationLoaderService : IConfigurationLoaderService
             if (!_options.ShowHeroesVersion)
                 _console.MarkupLine("[aqua]Storage: 'Heroes of the Storm' directory[/]");
 
-            heroesDataVersion = await GetCASCVersion(loadedConfiguration);
+            heroesDataVersion = await GetCASCVersion(loadedConfiguration, cancellationToken);
         }
         else if (_options.StorageLoad.Type == StorageType.Mods)
         {
@@ -126,7 +126,7 @@ public class ConfigurationLoaderService : IConfigurationLoaderService
             if (!_options.ShowHeroesVersion)
                 _console.MarkupLine("[aqua]Storage: Online[/]");
 
-            heroesDataVersion = await GetCASCVersion(loadedConfiguration);
+            heroesDataVersion = await GetCASCVersion(loadedConfiguration, cancellationToken);
         }
         else
         {
@@ -134,17 +134,17 @@ public class ConfigurationLoaderService : IConfigurationLoaderService
                 _console.MarkupLine("[aqua]Storage: Unknown, default to Online[/]");
 
             _options.StorageLoad.Type = StorageType.Online;
-            heroesDataVersion = await GetCASCVersion(loadedConfiguration);
+            heroesDataVersion = await GetCASCVersion(loadedConfiguration, cancellationToken);
         }
 
         return heroesDataVersion;
     }
 
-    private async Task<HeroesDataVersion?> GetCASCVersion(LoadedConfiguration preloadData)
+    private async Task<HeroesDataVersion?> GetCASCVersion(LoadedConfiguration preloadData, CancellationToken cancellationToken)
     {
         preloadData.CascStorageConfig = _cascStorageService.GetCASCConfig(_options.StorageLoad);
 
-        return await _cascStorageService.GetVersion(preloadData.CascStorageConfig);
+        return await _cascStorageService.GetVersion(preloadData.CascStorageConfig, cancellationToken);
     }
 
     private HeroesDataVersion? GetModsVersion(LoadedConfiguration preloadData)

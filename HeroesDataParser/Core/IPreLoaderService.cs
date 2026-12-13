@@ -2,7 +2,7 @@ namespace HeroesDataParser.Core;
 
 public interface IPreLoaderService
 {
-    Task Load();
+    Task Load(CancellationToken cancellationToken = default);
 
-    Task<string> GetHeroesVersion();
+    Task<string> GetHeroesVersion(CancellationToken cancellationToken = default);
 }

@@ -13,15 +13,15 @@ public class PreLoaderService : IPreLoaderService
         _heroesStormLoaderService = heroesStormLoaderService;
     }
 
-    public async Task Load()
+    public async Task Load(CancellationToken cancellationToken = default)
     {
-        LoadedConfiguration loadedConfiguration = await _configurationLoaderService.LoadConfiguration();
+        LoadedConfiguration loadedConfiguration = await _configurationLoaderService.LoadConfiguration(cancellationToken);
 
-        await _heroesStormLoaderService.Load(loadedConfiguration);
+        await _heroesStormLoaderService.Load(loadedConfiguration, cancellationToken);
     }
 
-    public Task<string> GetHeroesVersion()
+    public Task<string> GetHeroesVersion(CancellationToken cancellationToken = default)
     {
-        return _configurationLoaderService.GetHeroesVersion();
+        return _configurationLoaderService.GetHeroesVersion(cancellationToken);
     }
 }

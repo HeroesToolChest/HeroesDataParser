@@ -28,7 +28,7 @@ public class HeroesStormLoaderService : IHeroesStormLoaderService, IDisposable
 
     public HeroesLoader HeroesLoader => _heroesLoader ?? throw new InvalidOperationException("The heroes data has not been loaded.");
 
-    public async Task Load(LoadedConfiguration preloadData)
+    public async Task Load(LoadedConfiguration preloadData, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Loading heroes data...");
 
@@ -40,8 +40,15 @@ public class HeroesStormLoaderService : IHeroesStormLoaderService, IDisposable
             return;
         }
 
-        await ExecuteLoader(preloadData);
+        await ExecuteLoader(preloadData, cancellationToken);
+
+        // opening the storage can finish even after a cancel, so it is checked before the much longer loading of the storm mods, which can't be cancelled
+        cancellationToken.ThrowIfCancellationRequested();
+
         await ExecuteDataLoading();
+
+        // a cancel while the storm mods were loading is acted on once they are loaded, before anything is parsed or written
+        cancellationToken.ThrowIfCancellationRequested();
 
         _console.MarkupLineInterpolated($"{HeroesLoader.GetCountOfXmlDataFiles(),6} xml files loaded");
         _console.MarkupLineInterpolated($"{HeroesLoader.GetCountOfFontStyleFiles(),6} storm style files loaded");
@@ -57,7 +64,7 @@ public class HeroesStormLoaderService : IHeroesStormLoaderService, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private async Task ExecuteLoader(LoadedConfiguration preloadData)
+    private async Task ExecuteLoader(LoadedConfiguration preloadData, CancellationToken cancellationToken)
     {
         _stopwatch.Start();
 
@@ -82,7 +89,7 @@ public class HeroesStormLoaderService : IHeroesStormLoaderService, IDisposable
             }
 
             // the storage stays open (owned by this service) as the loader reads its files from it
-            _cascStorage = await _cascStorageService.Open(preloadData.CascStorageConfig);
+            _cascStorage = await _cascStorageService.Open(preloadData.CascStorageConfig, cancellationToken);
             _heroesLoader = HeroesLoader.LoadWithCASC(_cascStorage);
         }
 

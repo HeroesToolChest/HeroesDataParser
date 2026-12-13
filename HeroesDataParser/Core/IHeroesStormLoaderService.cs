@@ -8,5 +8,5 @@ public interface IHeroesStormLoaderService
     /// <exception cref="InvalidOperationException">Nothing has been loaded yet.</exception>
     HeroesLoader HeroesLoader { get; }
 
-    Task Load(LoadedConfiguration preloadData);
+    Task Load(LoadedConfiguration preloadData, CancellationToken cancellationToken = default);
 }

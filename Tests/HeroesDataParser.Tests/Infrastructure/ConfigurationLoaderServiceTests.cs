@@ -1,4 +1,3 @@
-using HeroesDataParser.Infrastructure;
 using Spectre.Console;
 
 namespace HeroesDataParser.Tests.Infrastructure;
@@ -203,5 +202,73 @@ public class ConfigurationLoaderServiceTests
 
         // assert
         _options.Value.ExtractImageOptions.Should().Be(resultOptions);
+    }
+
+    [TestMethod]
+    public async Task LoadConfiguration_OnlineStorage_PassesTokenToGetVersion()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+
+        _options.Value.Returns(new RootOptions()
+        {
+            StorageLoad = new StorageLoadOptions()
+            {
+                Type = StorageType.Online,
+            },
+        });
+
+        CASCStorageConfig cascConfig = HeroesLoader.GetOnlineCASCConfig(false);
+        _cascStorageService.GetCASCConfig(Arg.Any<StorageLoadOptions>()).Returns(cascConfig);
+        _cascStorageService.GetVersion(cascConfig, cancellationTokenSource.Token).Returns(new HeroesDataVersion(2, 57, 1, 98858, false));
+
+        ConfigurationLoaderService configurationLoaderService = new(
+            _logger,
+            _options,
+            _console,
+            _cascStorageService,
+            _parsingConfigurationService,
+            _customConfigurationService);
+
+        // act
+        LoadedConfiguration loadedConfiguration = await configurationLoaderService.LoadConfiguration(cancellationTokenSource.Token);
+
+        // assert
+        loadedConfiguration.CascStorageConfig.Should().BeSameAs(cascConfig);
+        await _cascStorageService.Received(1).GetVersion(cascConfig, cancellationTokenSource.Token);
+    }
+
+    [TestMethod]
+    public async Task GetHeroesVersion_OnlineStorage_PassesTokenToGetVersion()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+
+        _options.Value.Returns(new RootOptions()
+        {
+            StorageLoad = new StorageLoadOptions()
+            {
+                Type = StorageType.Online,
+            },
+        });
+
+        CASCStorageConfig cascConfig = HeroesLoader.GetOnlineCASCConfig(false);
+        _cascStorageService.GetCASCConfig(Arg.Any<StorageLoadOptions>()).Returns(cascConfig);
+        _cascStorageService.GetVersion(cascConfig, cancellationTokenSource.Token).Returns(new HeroesDataVersion(2, 57, 1, 98858, false));
+
+        ConfigurationLoaderService configurationLoaderService = new(
+            _logger,
+            _options,
+            _console,
+            _cascStorageService,
+            _parsingConfigurationService,
+            _customConfigurationService);
+
+        // act
+        string version = await configurationLoaderService.GetHeroesVersion(cancellationTokenSource.Token);
+
+        // assert
+        version.Should().Be("2.57.1.98858");
+        await _cascStorageService.Received(1).GetVersion(cascConfig, cancellationTokenSource.Token);
     }
 }

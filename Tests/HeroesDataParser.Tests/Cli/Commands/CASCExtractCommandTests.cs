@@ -1,4 +1,3 @@
-﻿using HeroesDataParser.Cli.Settings;
 using System.Globalization;
 
 namespace HeroesDataParser.Cli.Commands.Tests;
