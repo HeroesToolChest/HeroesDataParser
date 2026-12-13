@@ -41,10 +41,19 @@ public class CASCExtractService : ICASCExtractService
         {
             CASCStorageConfig cascConfig = _cascStorageService.GetCASCConfig(_options.StorageLoad);
 
-            DisplayHeroesVersion(await _cascStorageService.GetVersion(cascConfig, cancellationToken));
+            HeroesDataVersion? heroesDataVersion = await _cascStorageService.GetVersion(cascConfig, cancellationToken);
+
+            DisplayHeroesVersion(heroesDataVersion);
             DisplayStorageType();
             DisplayFileFilters();
             DisplayOutputDirectory();
+
+            string fullOutputDirectory = Path.GetFullPath(_options.OutputDirectory);
+
+            // an info file from an earlier run would label the files of this one with its version if this run does not finish (cancelled, every file failed)
+            // or its version is unknown, so it is always deleted first, and a new one is only created once the extraction is done
+            if (!TryDeleteExistingInfoFile(fullOutputDirectory))
+                return false;
 
             _stopwatch.Start();
 
@@ -57,7 +66,7 @@ public class CASCExtractService : ICASCExtractService
 
             _console.MarkupLineInterpolated($"Load time: {_stopwatch.Elapsed.TotalSeconds:0.####} seconds");
 
-            return await ExtractFiles(cascStorage, cancellationToken);
+            return await ExtractFiles(cascStorage, fullOutputDirectory, heroesDataVersion, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -74,12 +83,11 @@ public class CASCExtractService : ICASCExtractService
         if (filePath.IsEmpty || filePath.IsWhiteSpace())
             return string.Empty;
 
-        Span<char> buffer = stackalloc char[filePath.Length];
-        filePath.CopyTo(buffer);
-
-        NormalizePath(buffer);
-
-        return buffer.ToString();
+        return string.Create(filePath.Length, filePath, static (buffer, path) =>
+        {
+            path.CopyTo(buffer);
+            NormalizePath(buffer);
+        });
     }
 
     internal static string GetAppendedName(string fileName, Dictionary<string, string> originalFilePathByFileName, Dictionary<string, int> suffixCounterByFileName)
@@ -124,6 +132,34 @@ public class CASCExtractService : ICASCExtractService
         return cascConfig.IsOnline ? cascConfig.PrefetchParallelism : -1;
     }
 
+    // whether a file is inside a directory (at any depth); both are full paths. Comparing the start of the paths is not enough, as C:\out2\file starts with C:\out.
+    internal static bool IsPathInDirectory(string fullDirectoryPath, string fullFilePath)
+    {
+        string relativePath = Path.GetRelativePath(fullDirectoryPath, fullFilePath);
+
+        // "." is the directory itself, and a rooted path is on another drive
+        if (relativePath == "." || Path.IsPathRooted(relativePath))
+            return false;
+
+        return relativePath != ".." && !relativePath.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal);
+    }
+
+    internal static ModsInfoFile CreateModsInfoFile(HeroesDataVersion heroesDataVersion, DateTimeOffset extractedDate)
+    {
+        // the version is written without the ptr suffix, as IsPtr is its own property
+        HeroesDataVersion versionWithoutPtr = new(heroesDataVersion.Major, heroesDataVersion.Minor, heroesDataVersion.Revision, heroesDataVersion.Build, isPtr: false);
+
+        return new ModsInfoFile()
+        {
+            Version = versionWithoutPtr.GetAsVersionString(),
+            IsPtr = heroesDataVersion.IsPtr,
+            HdpVersion = AppVersion.GetAppVersion(),
+            ExtractedDate = extractedDate,
+        };
+    }
+
+    internal static string GetInfoFilePath(string fullOutputDirectory) => Path.Combine(fullOutputDirectory, RootDirectory, HeroesLoader.ModsHdpInfoFileName);
+
     internal static Dictionary<string, string> GetOutputPaths(IEnumerable<string> filteredFiles)
     {
         Dictionary<string, string> outputPathByOriginalFilePath = new(StringComparer.OrdinalIgnoreCase);
@@ -145,13 +181,7 @@ public class CASCExtractService : ICASCExtractService
         }
         else
         {
-            _options.HeroesVersion.Major = heroesDataVersion.Major;
-            _options.HeroesVersion.Minor = heroesDataVersion.Minor;
-            _options.HeroesVersion.Revision = heroesDataVersion.Revision;
-            _options.HeroesVersion.Build = heroesDataVersion.Build;
-            _options.HeroesVersion.IsPtr = heroesDataVersion.IsPtr;
-
-            _console.MarkupLineInterpolated($"[aqua]Version: [bold]{_options.HeroesVersion.GetAsHeroesDataVersion()}[/][/]");
+            _console.MarkupLineInterpolated($"[aqua]Version: [bold]{heroesDataVersion}[/][/]");
         }
     }
 
@@ -243,6 +273,78 @@ public class CASCExtractService : ICASCExtractService
         return outputPathByOriginalFilePath;
     }
 
+    // deletes the info file of an earlier run in the mods directory, if there is one. Returns false if it could not be deleted
+    internal bool TryDeleteExistingInfoFile(string fullOutputDirectory)
+    {
+        string infoFilePath = GetInfoFilePath(fullOutputDirectory);
+
+        // false for a directory of the same name, which is left for creating the new file to report
+        if (!File.Exists(infoFilePath))
+            return true;
+
+        try
+        {
+            File.Delete(infoFilePath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogError(ex, "Could not delete the existing info file {InfoFilePath}", infoFilePath);
+            _console.MarkupLineInterpolated($"[red]Error: Could not delete the existing {HeroesLoader.ModsHdpInfoFileName} file, so the extraction did not start: {ex.Message}[/]");
+
+            return false;
+        }
+
+        _logger.LogInformation("Deleted the existing info file {InfoFilePath}", infoFilePath);
+
+        return true;
+    }
+
+    // creates the info file in the mods directory, which a later parse of the directory reads the version from.
+    // returns false if it could not be created; an unknown version is not a failure, it only leaves the file out
+    internal async Task<bool> TryCreateInfoFile(string fullOutputDirectory, HeroesDataVersion? heroesDataVersion)
+    {
+        string infoFilePath = GetInfoFilePath(fullOutputDirectory);
+
+        // a version of 0.0.0.0 would be read back as a real version when the mods directory is parsed, while no file leaves it unknown
+        if (heroesDataVersion is null)
+        {
+            _logger.LogWarning("The version is unknown, so no {InfoFileName} file was created", HeroesLoader.ModsHdpInfoFileName);
+            _console.MarkupLineInterpolated($"[yellow]The version is unknown, so no {HeroesLoader.ModsHdpInfoFileName} file was created[/]");
+
+            return true;
+        }
+
+        FileStream fileStream;
+
+        try
+        {
+            fileStream = File.Create(infoFilePath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            DisplayInfoFileError(ex, infoFilePath);
+            return false;
+        }
+
+        try
+        {
+            await using (fileStream)
+            {
+                await JsonSerializer.SerializeAsync(fileStream, CreateModsInfoFile(heroesDataVersion, DateTimeOffset.UtcNow), _jsonSerializerOptions);
+            }
+
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // a partly written file could not be read back when the mods directory is parsed
+            TryDeleteFile(infoFilePath);
+
+            DisplayInfoFileError(ex, infoFilePath);
+            return false;
+        }
+    }
+
     private static void NormalizePath(Span<char> filePath)
     {
         if (filePath.IsEmpty)
@@ -257,7 +359,7 @@ public class CASCExtractService : ICASCExtractService
         }
     }
 
-    private async Task<bool> ExtractFiles(CASCStorage cascStorage, CancellationToken cancellationToken)
+    private async Task<bool> ExtractFiles(CASCStorage cascStorage, string fullOutputDirectory, HeroesDataVersion? heroesDataVersion, CancellationToken cancellationToken)
     {
         _stopwatch.Restart();
 
@@ -276,6 +378,9 @@ public class CASCExtractService : ICASCExtractService
                     ? (null, 0L)
                     : (filePaths, GetTotalFileSize(cascStorage, filePaths.Keys, cancellationToken));
             });
+
+        _stopwatch.Stop();
+        _logger.LogInformation("Got the files for extraction in {ElapsedSeconds} seconds", _stopwatch.Elapsed.TotalSeconds);
 
         if (outputPathByOriginalFilePath is null)
             return false;
@@ -299,6 +404,8 @@ public class CASCExtractService : ICASCExtractService
 
         ExtractionCounts counts = new();
         bool isCancelled = false;
+
+        _stopwatch.Restart();
 
         try
         {
@@ -327,7 +434,7 @@ public class CASCExtractService : ICASCExtractService
                     {
                         await Parallel.ForEachAsync(outputPathByOriginalFilePath, parallelOptions, async (entry, token) =>
                         {
-                            await ExtractFile(cascStorage, entry.Key, entry.Value, counts, progressTask, token);
+                            await ExtractFile(cascStorage, fullOutputDirectory, entry.Key, entry.Value, counts, progressTask, token);
                         });
                     }
                     finally
@@ -365,9 +472,11 @@ public class CASCExtractService : ICASCExtractService
         if (counts.Failed > 0)
             DisplayFailedFiles(counts);
 
-        // an extraction that was cancelled is not complete, so it gets no info file
+        // an extraction that was cancelled is not complete, so it gets no info file (an earlier one was deleted when the run started)
+        bool isInfoFileCreated = true;
+
         if (counts.Extracted > 0 && !_options.Flatten && !isCancelled)
-            await CreateInfoFile();
+            isInfoFileCreated = await TryCreateInfoFile(fullOutputDirectory, heroesDataVersion);
 
         _console.MarkupLineInterpolated($"Total files extracted: {counts.Extracted} ({FileSizeFormatter.Format(counts.ExtractedSize)})");
 
@@ -385,15 +494,15 @@ public class CASCExtractService : ICASCExtractService
         _logger.LogInformation("Total files extracted: {ExtractedCount} ({TotalSize} bytes)", counts.Extracted, counts.ExtractedSize);
 
         // a skipped file is not a failure: it was left out on purpose
-        return !isCancelled && counts.Failed == 0;
+        return !isCancelled && counts.Failed == 0 && isInfoFileCreated;
     }
 
-    private async Task ExtractFile(CASCStorage cascStorage, string originalFilePath, string extractFilePath, ExtractionCounts counts, ProgressTask progressTask, CancellationToken cancellationToken)
+    private async Task ExtractFile(CASCStorage cascStorage, string fullOutputDirectory, string originalFilePath, string extractFilePath, ExtractionCounts counts, ProgressTask progressTask, CancellationToken cancellationToken)
     {
         try
         {
             long? bytesWritten = await _pipeline.ExecuteAsync(
-                async token => await CreateFile(cascStorage, originalFilePath, extractFilePath, token),
+                async token => await CreateFile(cascStorage, fullOutputDirectory, originalFilePath, extractFilePath, token),
                 cancellationToken);
 
             if (bytesWritten is null)
@@ -501,15 +610,13 @@ public class CASCExtractService : ICASCExtractService
     // originalFilePath: the path of the file in the CASC storage
     // extractFilePath: the path of the file to be created in the output directory
     // returns the number of bytes written, or null if the file was skipped
-    private async Task<long?> CreateFile(CASCStorage cascStorage, string originalFilePath, string extractFilePath, CancellationToken cancellationToken = default)
+    private async Task<long?> CreateFile(CASCStorage cascStorage, string fullOutputDirectory, string originalFilePath, string extractFilePath, CancellationToken cancellationToken = default)
     {
-        string outputFilePath = Path.Combine(_options.OutputDirectory, extractFilePath);
-
-        string fullOutputRoot = Path.GetFullPath(_options.OutputDirectory);
-        string fullOutputFile = Path.GetFullPath(outputFilePath);
+        // full, so a ".." in the path is resolved before the check
+        string outputFilePath = Path.GetFullPath(Path.Combine(fullOutputDirectory, extractFilePath));
 
         // guard check
-        if (!fullOutputFile.StartsWith(fullOutputRoot, StringComparison.OrdinalIgnoreCase))
+        if (!IsPathInDirectory(fullOutputDirectory, outputFilePath))
         {
             _logger.LogWarning("Skipping file with path outside output directory: {FilePath}", originalFilePath);
             return null;
@@ -556,21 +663,10 @@ public class CASCExtractService : ICASCExtractService
         }
     }
 
-    private async Task CreateInfoFile()
+    private void DisplayInfoFileError(Exception exception, string infoFilePath)
     {
-        HeroesVersionOptions heroesVersionOptions = _options.HeroesVersion;
-        HeroesDataVersion heroesDataVersion = new(heroesVersionOptions.Major, heroesVersionOptions.Minor, heroesVersionOptions.Revision, heroesVersionOptions.Build, isPtr: false);
-
-        ModsInfoFile modsInfoFile = new()
-        {
-            Version = heroesDataVersion.GetAsVersionString(),
-            IsPtr = heroesVersionOptions.IsPtr,
-            HdpVersion = AppVersion.GetAppVersion(),
-            ExtractedDate = DateTimeOffset.UtcNow,
-        };
-
-        await using FileStream fileStream = File.Create(Path.Combine(_options.OutputDirectory, "mods", HeroesLoader.ModsHdpInfoFileName));
-        await JsonSerializer.SerializeAsync(fileStream, modsInfoFile, _jsonSerializerOptions);
+        _logger.LogError(exception, "Could not create the info file {InfoFilePath}", infoFilePath);
+        _console.MarkupLineInterpolated($"[red]Error: Could not create the {HeroesLoader.ModsHdpInfoFileName} file: {exception.Message}[/]");
     }
 
     // updated from the extraction threads

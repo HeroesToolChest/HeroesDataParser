@@ -13,6 +13,7 @@ public class CASCExtractServiceTests
     private readonly TestConsole _console;
     private readonly ICASCStorageService _cascStorageService;
     private readonly ResiliencePipelineProvider<string> _pipelineProvider;
+    private readonly List<string> _tempDirectories = [];
 
     public CASCExtractServiceTests()
     {
@@ -31,6 +32,16 @@ public class CASCExtractServiceTests
     }
 
     public TestContext TestContext { get; set; } = null!;
+
+    [TestCleanup]
+    public void Cleanup()
+    {
+        foreach (string directory in _tempDirectories)
+        {
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, recursive: true);
+        }
+    }
 
     [TestMethod]
     [DataRow("mods/Core.StormMod/Base.StormData/GameData.xml")]
@@ -317,33 +328,29 @@ public class CASCExtractServiceTests
     }
 
     [TestMethod]
-    public void DisplayHeroesVersion_Version_DisplaysVersionAndSetsHeroesVersionOptions()
+    public void DisplayHeroesVersion_Version_DisplaysVersion()
     {
         // arrange
-        CASCExtractOptions options = new();
-        CASCExtractService service = CreateService(options);
+        CASCExtractService service = CreateService(new CASCExtractOptions());
 
         // act
         service.DisplayHeroesVersion(new HeroesDataVersion(2, 57, 1, 98858, true));
 
         // assert
         _console.Output.Should().Contain("Version: 2.57.1.98858_ptr");
-        options.HeroesVersion.Should().BeEquivalentTo(new { Major = 2, Minor = 57, Revision = 1, Build = 98858, IsPtr = true });
     }
 
     [TestMethod]
-    public void DisplayHeroesVersion_NoVersion_DisplaysUnknownAndLeavesHeroesVersionOptions()
+    public void DisplayHeroesVersion_NoVersion_DisplaysUnknown()
     {
         // arrange
-        CASCExtractOptions options = new();
-        CASCExtractService service = CreateService(options);
+        CASCExtractService service = CreateService(new CASCExtractOptions());
 
         // act
         service.DisplayHeroesVersion(null);
 
         // assert
         _console.Output.Should().Contain("Version: UNKNOWN");
-        options.HeroesVersion.Should().BeEquivalentTo(new { Major = 0, Minor = 0, Revision = 0, Build = 0, IsPtr = false });
     }
 
     [TestMethod]
@@ -472,6 +479,234 @@ public class CASCExtractServiceTests
     }
 
     [TestMethod]
+    [DataRow("file.xml")]
+    [DataRow("mods/core.stormmod/gamedata.xml")]
+    [DataRow("..file.xml")] // a name that starts with two dots is not the parent directory
+    [DataRow("mods/../file.xml")] // still inside once resolved
+    public void IsPathInDirectory_PathInsideDirectory_ReturnsTrue(string relativeFilePath)
+    {
+        // arrange
+        string directory = GetTestOutputDirectory();
+
+        // act
+        bool result = CASCExtractService.IsPathInDirectory(directory, Path.GetFullPath(Path.Combine(directory, relativeFilePath)));
+
+        // assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    [DataRow(".")] // the directory itself
+    [DataRow("..")]
+    [DataRow("../file.xml")]
+    [DataRow("../out2/file.xml")] // a sibling whose name starts with the directory's name
+    [DataRow("mods/../../file.xml")]
+    public void IsPathInDirectory_PathOutsideDirectory_ReturnsFalse(string relativeFilePath)
+    {
+        // arrange
+        string directory = GetTestOutputDirectory();
+
+        // act
+        bool result = CASCExtractService.IsPathInDirectory(directory, Path.GetFullPath(Path.Combine(directory, relativeFilePath)));
+
+        // assert
+        result.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void IsPathInDirectory_DirectoryWithTrailingSeparator_ReturnsTrueForFileInside()
+    {
+        // arrange
+        string directory = GetTestOutputDirectory();
+
+        // act
+        bool result = CASCExtractService.IsPathInDirectory(directory + Path.DirectorySeparatorChar, Path.Combine(directory, "file.xml"));
+
+        // assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void IsPathInDirectory_FileOnAnotherDrive_ReturnsFalse()
+    {
+        if (!OperatingSystem.IsWindows())
+            Assert.Inconclusive("Drives are Windows only.");
+
+        // arrange
+        string directory = @"C:\out";
+
+        // act
+        bool result = CASCExtractService.IsPathInDirectory(directory, @"D:\outile.xml");
+
+        // assert
+        result.Should().BeFalse();
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void CreateModsInfoFile_Version_ReturnsVersionWithoutPtrSuffixAndPtrSeparately(bool isPtr)
+    {
+        // arrange
+        DateTimeOffset extractedDate = new(2026, 12, 12, 10, 30, 0, TimeSpan.Zero);
+
+        // act
+        ModsInfoFile result = CASCExtractService.CreateModsInfoFile(new HeroesDataVersion(2, 57, 1, 98858, isPtr), extractedDate);
+
+        // assert
+        result.Version.Should().Be("2.57.1.98858");
+        result.IsPtr.Should().Be(isPtr);
+        result.HdpVersion.Should().Be(AppVersion.GetAppVersion());
+        result.ExtractedDate.Should().Be(extractedDate);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task TryCreateInfoFile_Version_WritesInfoFileThatReadsBack(bool isPtr)
+    {
+        // arrange
+        string outputDirectory = CreateTempOutputDirectory();
+        CASCExtractService service = CreateService(new CASCExtractOptions());
+
+        // act
+        bool result = await service.TryCreateInfoFile(outputDirectory, new HeroesDataVersion(2, 57, 1, 98858, isPtr));
+
+        // assert
+        result.Should().BeTrue();
+
+        ModsInfoFile? modsInfoFile = HeroesLoader.GetModsInfoFile(Path.Combine(outputDirectory, "mods"));
+        modsInfoFile.Should().NotBeNull();
+        modsInfoFile.Version.Should().Be("2.57.1.98858");
+        modsInfoFile.IsPtr.Should().Be(isPtr);
+    }
+
+    [TestMethod]
+    public async Task TryCreateInfoFile_VersionWithExistingFile_ReplacesIt()
+    {
+        // arrange
+        string outputDirectory = CreateTempOutputDirectory();
+        CASCExtractService service = CreateService(new CASCExtractOptions());
+
+        await service.TryCreateInfoFile(outputDirectory, new HeroesDataVersion(2, 55, 0, 91000, false));
+
+        // act
+        bool result = await service.TryCreateInfoFile(outputDirectory, new HeroesDataVersion(2, 57, 1, 98858, false));
+
+        // assert
+        result.Should().BeTrue();
+        HeroesLoader.GetModsInfoFile(Path.Combine(outputDirectory, "mods"))!.Version.Should().Be("2.57.1.98858");
+    }
+
+    [TestMethod]
+    public async Task TryCreateInfoFile_UnknownVersion_CreatesNoFileAndReturnsTrue()
+    {
+        // arrange
+        string outputDirectory = CreateTempOutputDirectory();
+        CASCExtractService service = CreateService(new CASCExtractOptions());
+
+        // act
+        bool result = await service.TryCreateInfoFile(outputDirectory, null);
+
+        // assert
+        result.Should().BeTrue();
+        File.Exists(CASCExtractService.GetInfoFilePath(outputDirectory)).Should().BeFalse();
+        _console.Output.Should().Contain("The version is unknown, so no hdp.info file was created");
+    }
+
+    [TestMethod]
+    public void TryDeleteExistingInfoFile_NoFile_ReturnsTrue()
+    {
+        // arrange
+        string outputDirectory = CreateTempOutputDirectory();
+        CASCExtractService service = CreateService(new CASCExtractOptions());
+
+        // act
+        bool result = service.TryDeleteExistingInfoFile(outputDirectory);
+
+        // assert
+        result.Should().BeTrue();
+        _console.Output.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task TryDeleteExistingInfoFile_FileFromEarlierExtraction_DeletesItAndReturnsTrue()
+    {
+        // arrange
+        string outputDirectory = CreateTempOutputDirectory();
+        CASCExtractService service = CreateService(new CASCExtractOptions());
+
+        await service.TryCreateInfoFile(outputDirectory, new HeroesDataVersion(2, 55, 0, 91000, false));
+
+        // act
+        bool result = service.TryDeleteExistingInfoFile(outputDirectory);
+
+        // assert
+        result.Should().BeTrue();
+        File.Exists(CASCExtractService.GetInfoFilePath(outputDirectory)).Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task TryDeleteExistingInfoFile_FileThatCannotBeDeleted_KeepsItAndReturnsFalse()
+    {
+        if (!OperatingSystem.IsWindows())
+            Assert.Inconclusive("Only Windows refuses to delete a file that is open.");
+
+        // arrange
+        string outputDirectory = CreateTempOutputDirectory();
+        string infoFilePath = CASCExtractService.GetInfoFilePath(outputDirectory);
+        CASCExtractService service = CreateService(new CASCExtractOptions());
+
+        await service.TryCreateInfoFile(outputDirectory, new HeroesDataVersion(2, 55, 0, 91000, false));
+
+        bool result;
+
+        // act
+        using (File.Open(infoFilePath, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            result = service.TryDeleteExistingInfoFile(outputDirectory);
+        }
+
+        // assert
+        result.Should().BeFalse();
+        File.Exists(infoFilePath).Should().BeTrue();
+        _console.Output.Should().Contain("Error: Could not delete the existing hdp.info file, so the extraction did not start");
+    }
+
+    [TestMethod]
+    public void TryDeleteExistingInfoFile_DirectoryWithTheInfoFileName_LeavesItAndReturnsTrue()
+    {
+        // arrange
+        string outputDirectory = CreateTempOutputDirectory();
+        string infoFilePath = CASCExtractService.GetInfoFilePath(outputDirectory);
+        Directory.CreateDirectory(infoFilePath);
+        CASCExtractService service = CreateService(new CASCExtractOptions());
+
+        // act
+        bool result = service.TryDeleteExistingInfoFile(outputDirectory);
+
+        // assert
+        result.Should().BeTrue();
+        Directory.Exists(infoFilePath).Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task TryCreateInfoFile_InfoFilePathIsADirectory_ReturnsFalseAndDisplaysError()
+    {
+        // arrange
+        string outputDirectory = CreateTempOutputDirectory();
+        Directory.CreateDirectory(CASCExtractService.GetInfoFilePath(outputDirectory));
+        CASCExtractService service = CreateService(new CASCExtractOptions());
+
+        // act
+        bool result = await service.TryCreateInfoFile(outputDirectory, new HeroesDataVersion(2, 57, 1, 98858, false));
+
+        // assert
+        result.Should().BeFalse();
+        _console.Output.Should().Contain("Error: Could not create the hdp.info file:");
+    }
+
+    [TestMethod]
     [DataRow(typeof(Exception))] // what TACTLib throws once every CDN server failed to download a file
     [DataRow(typeof(IOException))]
     [DataRow(typeof(EndOfStreamException))]
@@ -573,6 +808,74 @@ public class CASCExtractServiceTests
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task RootDirectoryExtract_InfoFileFromEarlierRun_IsDeletedBeforeTheStorageIsOpened(bool flatten)
+    {
+        // arrange
+        string outputDirectory = CreateTempOutputDirectory();
+        string infoFilePath = CASCExtractService.GetInfoFilePath(outputDirectory);
+        CASCExtractService service = CreateService(new CASCExtractOptions() { OutputDirectory = outputDirectory, Flatten = flatten });
+
+        await service.TryCreateInfoFile(outputDirectory, new HeroesDataVersion(2, 55, 0, 91000, false));
+
+        using CancellationTokenSource cancellationTokenSource = new();
+        bool infoFileExistedWhenOpening = true;
+
+        CASCStorageConfig cascConfig = HeroesLoader.GetOnlineCASCConfig(false);
+        _cascStorageService.GetCASCConfig(Arg.Any<StorageLoadOptions>()).Returns(cascConfig);
+        _cascStorageService.GetVersion(cascConfig, cancellationTokenSource.Token).Returns(new HeroesDataVersion(2, 57, 1, 98858, false));
+        _cascStorageService.Open(cascConfig, cancellationTokenSource.Token).Returns(_ =>
+        {
+            infoFileExistedWhenOpening = File.Exists(infoFilePath);
+
+            // the run ends here, before anything is extracted
+            cancellationTokenSource.Cancel();
+            return Task.FromException<CASCStorage>(new OperationCanceledException(cancellationTokenSource.Token));
+        });
+
+        // act
+        bool result = await service.RootDirectoryExtract(cancellationTokenSource.Token);
+
+        // assert
+        result.Should().BeFalse();
+        infoFileExistedWhenOpening.Should().BeFalse();
+        File.Exists(infoFilePath).Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task RootDirectoryExtract_InfoFileThatCannotBeDeleted_ReturnsFalseWithoutOpeningTheStorage()
+    {
+        if (!OperatingSystem.IsWindows())
+            Assert.Inconclusive("Only Windows refuses to delete a file that is open.");
+
+        // arrange
+        string outputDirectory = CreateTempOutputDirectory();
+        string infoFilePath = CASCExtractService.GetInfoFilePath(outputDirectory);
+        CASCExtractService service = CreateService(new CASCExtractOptions() { OutputDirectory = outputDirectory });
+
+        await service.TryCreateInfoFile(outputDirectory, new HeroesDataVersion(2, 55, 0, 91000, false));
+
+        CASCStorageConfig cascConfig = HeroesLoader.GetOnlineCASCConfig(false);
+        _cascStorageService.GetCASCConfig(Arg.Any<StorageLoadOptions>()).Returns(cascConfig);
+        _cascStorageService.GetVersion(cascConfig, Arg.Any<CancellationToken>()).Returns(new HeroesDataVersion(2, 57, 1, 98858, false));
+
+        bool result;
+
+        // act
+        using (File.Open(infoFilePath, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            result = await service.RootDirectoryExtract();
+        }
+
+        // assert
+        result.Should().BeFalse();
+        File.Exists(infoFilePath).Should().BeTrue();
+        _console.Output.Should().Contain("Error: Could not delete the existing hdp.info file, so the extraction did not start");
+        await _cascStorageService.DidNotReceive().Open(Arg.Any<CASCStorageConfig>(), Arg.Any<CancellationToken>());
+    }
+
+    [TestMethod]
     public async Task RootDirectoryExtract_OperationCanceledExceptionWithoutCancellation_IsNotTreatedAsCancelled()
     {
         // arrange
@@ -588,6 +891,20 @@ public class CASCExtractServiceTests
         // assert
         await act.Should().ThrowAsync<TaskCanceledException>().WithMessage("timed out");
         _console.Output.Should().NotContain("Extraction cancelled");
+    }
+
+    // a full path that does not need to exist; the checks only compare paths
+    private static string GetTestOutputDirectory() => Path.GetFullPath(Path.Combine(Path.GetTempPath(), "hdp-tests", "out"));
+
+    // a new output directory with its mods directory, deleted after the test. Directly in the temp directory, so no shared parent is left behind
+    private string CreateTempOutputDirectory()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), $"hdp-tests-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(Path.Combine(directory, "mods"));
+
+        _tempDirectories.Add(directory);
+
+        return directory;
     }
 
     private CASCExtractService CreateService(CASCExtractOptions options)
