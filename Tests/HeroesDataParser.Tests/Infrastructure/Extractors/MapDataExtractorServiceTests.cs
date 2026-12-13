@@ -84,6 +84,63 @@ public class MapDataExtractorServiceTests
     }
 
     [TestMethod]
+    public async Task Extract_CancelledJustBeforeMapLoad_MapLoadStops()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+
+        // written after the loop's own check, so only the token given to the map load sees the cancel
+        CancelOnOutputConsole console = new("Loading 'Map One' mod", cancellationTokenSource);
+
+        MapDataExtractorService service = CreateService(console);
+
+        // act
+        Func<Task> act = () => service.Extract(_ => Task.CompletedTask, cancellationTokenSource.Token);
+
+        // assert
+        await act.Should().ThrowAsync<OperationCanceledException>();
+
+        console.Output.Should().NotContain("xml files loaded");
+        _mapDataParser.DidNotReceive().Parse(Arg.Any<string>());
+        _heroesLoader.LoadedMapTitle.Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task Extract_AlreadyCancelled_DepotCacheLoadStops()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+        cancellationTokenSource.Cancel();
+
+        // a mods directory whose depot cache has one file, which is not a map, so it finds no maps: only the token given to the depot cache load
+        // can stop Extract, since the loop's own check never runs
+        string modsDirectory = Path.Join(Path.GetTempPath(), $"hdp-{nameof(MapDataExtractorServiceTests)}-{Guid.NewGuid():N}");
+        string depotCacheDirectory = Path.Join(modsDirectory, "core.stormmod", "base.stormdata", "depotcache");
+        Directory.CreateDirectory(depotCacheDirectory);
+        File.WriteAllText(Path.Join(depotCacheDirectory, "notamap.s2mv"), "not a map");
+
+        try
+        {
+            HeroesLoader fileHeroesLoader = HeroesLoader.LoadWithFile(modsDirectory);
+            _heroesStormLoaderService.HeroesLoader.Returns(fileHeroesLoader);
+
+            MapDataExtractorService service = CreateService();
+
+            // act
+            Func<Task> act = () => service.Extract(_ => Task.CompletedTask, cancellationTokenSource.Token);
+
+            // assert
+            await act.Should().ThrowAsync<OperationCanceledException>();
+
+            _mapDataParser.DidNotReceive().Parse(Arg.Any<string>());
+        }
+        finally
+        {
+            Directory.Delete(modsDirectory, true);
+        }
+    }
+
+    [TestMethod]
     public async Task Extract_AlreadyCancelled_LoadsNoMap()
     {
         // arrange
@@ -125,10 +182,10 @@ public class MapDataExtractorServiceTests
         };
     }
 
-    private MapDataExtractorService CreateService() => new(
+    private MapDataExtractorService CreateService(IAnsiConsole? console = null) => new(
         _logger,
         _options,
-        _console,
+        console ?? _console,
         _heroesStormLoaderService,
         _mapDataParser,
         _resultSummaryService);

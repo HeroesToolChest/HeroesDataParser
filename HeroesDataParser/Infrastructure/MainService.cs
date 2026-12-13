@@ -55,9 +55,10 @@ public class MainService : IMainService
                     Justification = Justify.Left,
                 });
 
-                LoadGameStrings();
+                // a cancel stops the loading between files (and for an online storage, its downloads)
+                LoadGameStrings(cancellationToken);
 
-                // loading the gamestrings can't be cancelled (for an online storage it downloads them), so a cancel is acted on once they are loaded
+                // a cancel that came after the last gamestrings file is acted on here, before the locale's data is parsed
                 cancellationToken.ThrowIfCancellationRequested();
 
                 await _mainLocaleProcess.Run(cancellationToken);
@@ -83,16 +84,16 @@ public class MainService : IMainService
         await _imageWriterService.Write(cancellationToken);
     }
 
-    private void LoadGameStrings()
+    private void LoadGameStrings(CancellationToken cancellationToken)
     {
         _logger.LogDebug("Loading gamestrings...");
         _console.Write("Loading gamestrings...");
 
-        _stopwatch.Start();
-        _heroesStormLoaderService.HeroesLoader.LoadGameStrings(_options.CurrentLocale);
+        _stopwatch.Restart();
+        _heroesStormLoaderService.HeroesLoader.LoadGameStrings(_options.CurrentLocale, cancellationToken);
         _stopwatch.Stop();
 
         _logger.LogDebug("GameStrings {Locale} loaded", _options.CurrentLocale);
-        _console.WriteLine($"{_heroesStormLoaderService.HeroesLoader.GetCountOfGameStringsFiles()} text files (in {_stopwatch.Elapsed.TotalSeconds:0}s {_stopwatch.Elapsed.Milliseconds:0}ms)");
+        _console.WriteLine($"{_heroesStormLoaderService.HeroesLoader.GetCountOfGameStringsFiles()} text files (in {(int)_stopwatch.Elapsed.TotalSeconds}s {_stopwatch.Elapsed.Milliseconds:0}ms)");
     }
 }

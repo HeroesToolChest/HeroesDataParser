@@ -40,7 +40,8 @@ public class MapDataExtractorService : IMapDataExtractorService
 
         SortedDictionary<string, Map> parsedMaps = new(StringComparer.Ordinal);
 
-        IEnumerable<string> mapTitles = _heroesStormLoaderService.HeroesLoader.GetMapTitles()
+        // the first call loads the depot cache (for an online storage it downloads it), which a cancel stops
+        IEnumerable<string> mapTitles = _heroesStormLoaderService.HeroesLoader.GetMapTitles(cancellationToken)
             .OrderBy(x => x);
 
         _logger.LogDebug("Map ids: {@MapIds}", mapTitles);
@@ -51,7 +52,7 @@ public class MapDataExtractorService : IMapDataExtractorService
         {
             foreach (string mapTitle in mapTitles)
             {
-                // loading a map can't be cancelled (for an online storage it downloads the map), so a cancel is acted on before the next one is loaded
+                // a cancel during the previous map's data parsers is acted on before the next map is loaded
                 cancellationToken.ThrowIfCancellationRequested();
 
                 totalCount++;
@@ -60,7 +61,8 @@ public class MapDataExtractorService : IMapDataExtractorService
                 {
                     _console.MarkupLineInterpolated($"[DarkSeaGreen2]{(_options.StorageLoad.Type == StorageType.Online ? "Downloading" : "Loading")} '{mapTitle}' mod[/]...");
 
-                    _heroesStormLoaderService.HeroesLoader.LoadMapMod(mapTitle);
+                    // a cancel stops the loading between files (and for an online storage, its downloads)
+                    _heroesStormLoaderService.HeroesLoader.LoadMapMod(mapTitle, cancellationToken);
 
                     _console.MarkupLineInterpolated($"{_heroesStormLoaderService.HeroesLoader.GetCountOfXmlDataFiles() - currentXmlCount,6} xml files loaded");
                     _console.MarkupLineInterpolated($"{_heroesStormLoaderService.HeroesLoader.GetCountOfFontStyleFiles() - currentFontStyleCount,6} storm style files loaded");
@@ -123,7 +125,7 @@ public class MapDataExtractorService : IMapDataExtractorService
 
         _resultSummaryService.AddSummaryDataItem("MapData", parsedMaps.Count, totalCount, stormLocale: _options.CurrentLocale);
 
-        string message = $"{parsedMaps.Count} / {totalCount} ({_stopwatch.Elapsed.TotalSeconds:0}s {_stopwatch.Elapsed.Milliseconds:0}ms)";
+        string message = $"{parsedMaps.Count} / {totalCount} ({(int)_stopwatch.Elapsed.TotalSeconds}s {_stopwatch.Elapsed.Milliseconds:0}ms)";
         if (parsedMaps.Count == totalCount)
             _console.MarkupLine(message);
         else

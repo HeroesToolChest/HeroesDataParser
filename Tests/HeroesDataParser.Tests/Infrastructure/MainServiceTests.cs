@@ -151,6 +151,29 @@ public class MainServiceTests
     }
 
     [TestMethod]
+    public async Task Start_CancelledBeforeGameStringsLoad_StopsLoadingGameStrings()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+
+        _rootOptions.Localizations = [StormLocale.ENUS];
+
+        // runs after the check at the top of the locale, so only the token given to the gamestrings load sees the cancel
+        _mainLocalePreProcess.When(x => x.Run()).Do(_ => cancellationTokenSource.Cancel());
+
+        MainService service = CreateService();
+
+        // act
+        await service.Start(cancellationTokenSource.Token);
+
+        // assert
+        ((TestConsole)_console).Output.Should().Contain("Loading gamestrings...");
+        ((TestConsole)_console).Output.Should().NotContain("text files");
+        await _mainLocaleProcess.DidNotReceive().Run(Arg.Any<CancellationToken>());
+        _resultSummaryService.Received(1).IsCancelled = true;
+    }
+
+    [TestMethod]
     public async Task Start_CancelledDuringLocale_StopsBeforeNextLocaleAndWritesNoImages()
     {
         // arrange

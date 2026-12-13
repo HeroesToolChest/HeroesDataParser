@@ -138,7 +138,7 @@ public class DataExtractorService : IDataExtractorService
             else
                 _console.MarkupInterpolated($"[yellow]:warning:  {parsedItemsCount} / {totalCount}[/]");
 
-            _console.WriteLine($" (in {_stopwatch.Elapsed.TotalSeconds:0}s {_stopwatch.Elapsed.Milliseconds:0}ms)");
+            _console.WriteLine($" (in {(int)_stopwatch.Elapsed.TotalSeconds}s {_stopwatch.Elapsed.Milliseconds:0}ms)");
         }
     }
 }

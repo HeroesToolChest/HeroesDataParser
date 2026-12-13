@@ -42,12 +42,13 @@ public class HeroesStormLoaderService : IHeroesStormLoaderService, IDisposable
 
         await ExecuteLoader(preloadData, cancellationToken);
 
-        // opening the storage can finish even after a cancel, so it is checked before the much longer loading of the storm mods, which can't be cancelled
+        // opening the storage can finish even after a cancel, so it is checked before the much longer loading of the storm mods
         cancellationToken.ThrowIfCancellationRequested();
 
-        await ExecuteDataLoading();
+        // the storm mods are loaded with the token, so a cancel stops them between files (and for an online storage, its downloads)
+        await ExecuteDataLoading(cancellationToken);
 
-        // a cancel while the storm mods were loading is acted on once they are loaded, before anything is parsed or written
+        // a cancel that came after the last storm mod file is acted on here, before anything is parsed or written
         cancellationToken.ThrowIfCancellationRequested();
 
         _console.MarkupLineInterpolated($"{HeroesLoader.GetCountOfXmlDataFiles(),6} xml files loaded");
@@ -102,7 +103,7 @@ public class HeroesStormLoaderService : IHeroesStormLoaderService, IDisposable
         _console.WriteLine();
     }
 
-    private async Task ExecuteDataLoading()
+    private async Task ExecuteDataLoading(CancellationToken cancellationToken)
     {
         await _console.Status()
             .Spinner(Spinner.Known.Default)
@@ -120,8 +121,8 @@ public class HeroesStormLoaderService : IHeroesStormLoaderService, IDisposable
 
                 await Task.Run(() =>
                 {
-                    HeroesLoader.LoadStormMods();
-                    LoadCustomStormMod();
+                    HeroesLoader.LoadStormMods(cancellationToken);
+                    LoadCustomStormMod(cancellationToken);
                 });
 
                 _stopwatch.Stop();
@@ -130,7 +131,7 @@ public class HeroesStormLoaderService : IHeroesStormLoaderService, IDisposable
         _logger.LogInformation("Heroes data loaded");
     }
 
-    private void LoadCustomStormMod()
+    private void LoadCustomStormMod(CancellationToken cancellationToken)
     {
         IReadOnlyList<string> files = _customConfigurationService.SelectedCustomDataFilePaths;
 
@@ -162,6 +163,6 @@ public class HeroesStormLoaderService : IHeroesStormLoaderService, IDisposable
             manualModLoader.AddElements(xDoc.Root.Elements());
         }
 
-        HeroesLoader.LoadCustomMod(manualModLoader);
+        HeroesLoader.LoadCustomMod(manualModLoader, cancellationToken);
     }
 }
