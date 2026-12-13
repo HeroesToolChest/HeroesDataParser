@@ -8,12 +8,14 @@ public class ResultSummaryServiceTests
     private readonly ILogger<ResultSummaryService> _logger;
     private readonly IOptions<RootOptions> _options;
     private readonly TestConsole _console;
+    private readonly RootOptions _rootOptions;
 
     public ResultSummaryServiceTests()
     {
         _logger = Substitute.For<ILogger<ResultSummaryService>>();
         _options = Substitute.For<IOptions<RootOptions>>();
-        _options.Value.Returns(new RootOptions());
+        _rootOptions = new RootOptions();
+        _options.Value.Returns(_rootOptions);
         _console = new TestConsole();
         _console.Profile.Width = 120;
     }
@@ -126,6 +128,180 @@ public class ResultSummaryServiceTests
         // assert
         _console.Output.Should().Contain("Has unsuccessful image parsing");
         _console.Output.Should().NotContain("Not all images were written");
+    }
+
+    [TestMethod]
+    public void PrintSummary_NotCancelled_FileCountsShownAsComplete()
+    {
+        // arrange
+        EmitColors();
+        ResultSummaryService service = CreateService();
+        service.JsonDataFilesWritten = 2;
+        service.JsonDataFilesTotal = 2;
+
+        // act
+        service.PrintSummary();
+
+        // assert
+        _console.Output.Should().Contain("Files Written:");
+        _console.Output.Should().Contain("2/2");
+
+        // colored, so the count is not plain text right after the bracket
+        _console.Output.Should().NotContain(": [2/2]");
+    }
+
+    [TestMethod]
+    public void PrintSummary_NotCancelledWithFailedFiles_FileCountsShowWarning()
+    {
+        // arrange
+        ResultSummaryService service = CreateService();
+        service.JsonDataFilesWritten = 2;
+        service.JsonDataFilesTotal = 3;
+        service.GameStringFilesWritten = 4;
+        service.GameStringFilesTotal = 5;
+        service.AddSummaryImageItem("heroportraits", 1, 10);
+        service.ImageFilesWritten = 1;
+        service.ImageFilesTotal = 10;
+
+        // act
+        service.PrintSummary();
+
+        // assert
+        _console.Output.Should().Contain("Files Written:");
+        _console.Output.Should().Contain("data: [⚠️  2/3]");
+        _console.Output.Should().Contain("gamestrings: [⚠️  4/5]");
+        _console.Output.Should().Contain("images: [⚠️  1/10]");
+    }
+
+    [TestMethod]
+    public void PrintSummary_Cancelled_FileCountsNotShownAsComplete()
+    {
+        // arrange
+        EmitColors();
+        ResultSummaryService service = CreateService();
+        service.JsonDataFilesWritten = 2;
+        service.JsonDataFilesTotal = 2;
+        service.GameStringFilesWritten = 1;
+        service.GameStringFilesTotal = 1;
+        service.IsCancelled = true;
+
+        // act
+        service.PrintSummary();
+
+        // assert
+        _console.Output.Should().Contain("Files Written before the cancel:");
+        _console.Output.Should().Contain(": [2/2]");
+        _console.Output.Should().Contain(": [1/1]");
+    }
+
+    [TestMethod]
+    public void PrintSummary_CancelledWithFailedDataFile_StillShowsWarning()
+    {
+        // arrange
+        EmitColors();
+        ResultSummaryService service = CreateService();
+        service.JsonDataFilesWritten = 2;
+        service.JsonDataFilesTotal = 3;
+        service.IsCancelled = true;
+
+        // act
+        service.PrintSummary();
+
+        // assert
+        _console.Output.Should().Contain("2/3");
+        _console.Output.Should().NotContain(": [2/3]");
+    }
+
+    [TestMethod]
+    public void PrintSummary_CancelledBeforeImagesWithImagesSelected_ShowsImagesNotStarted()
+    {
+        // arrange
+        _rootOptions.ExtractImageOptions = ExtractImageOptions.HeroPortrait;
+        ResultSummaryService service = CreateService();
+        service.IsCancelled = true;
+
+        // act
+        service.PrintSummary();
+
+        // assert
+        _console.Output.Should().Contain("images: not started");
+        _console.Output.Should().NotContain("images: [0/0]");
+    }
+
+    [TestMethod]
+    public void PrintSummary_CancelledWithNoImagesSelected_ShowsImageCount()
+    {
+        // arrange
+        ResultSummaryService service = CreateService();
+        service.IsCancelled = true;
+
+        // act
+        service.PrintSummary();
+
+        // assert
+        _console.Output.Should().Contain("images: [0/0]");
+        _console.Output.Should().NotContain("not started");
+    }
+
+    [TestMethod]
+    public void PrintSummary_NotCancelledWithImagesSelectedAndNoImages_ShowsImageCount()
+    {
+        // arrange
+        _rootOptions.ExtractImageOptions = ExtractImageOptions.HeroPortrait;
+        ResultSummaryService service = CreateService();
+
+        // act
+        service.PrintSummary();
+
+        // assert
+        _console.Output.Should().Contain("images: [0/0]");
+        _console.Output.Should().NotContain("not started");
+    }
+
+    [TestMethod]
+    public void PrintSummary_CancelledDuringImagesWithoutFailures_ImageCountHasNoWarning()
+    {
+        // arrange
+        EmitColors();
+        _rootOptions.ExtractImageOptions = ExtractImageOptions.HeroPortrait;
+        ResultSummaryService service = CreateService();
+        service.AddSummaryImageItem("heroportraits", 148, 734);
+        service.ImageFilesWritten = 148;
+        service.ImageFilesTotal = 734;
+        service.IsCancelled = true;
+
+        // act
+        service.PrintSummary();
+
+        // assert
+        _console.Output.Should().Contain(": [148/734]");
+    }
+
+    [TestMethod]
+    public void PrintSummary_CancelledDuringImagesWithFailures_ImageCountHasWarning()
+    {
+        // arrange
+        EmitColors();
+        _rootOptions.ExtractImageOptions = ExtractImageOptions.HeroPortrait;
+        ResultSummaryService service = CreateService();
+        service.AddSummaryImageItem("heroportraits", 148, 734, failedCount: 3);
+        service.ImageFilesWritten = 148;
+        service.ImageFilesTotal = 734;
+        service.IsCancelled = true;
+
+        // act
+        service.PrintSummary();
+
+        // assert
+        _console.Output.Should().Contain("148/734");
+        _console.Output.Should().NotContain(": [148/734]");
+    }
+
+    // with colors, a colored count has an escape sequence between the bracket and the count, and a plain one does not
+    private void EmitColors()
+    {
+        _console.EmitAnsiSequences = true;
+        _console.Profile.Capabilities.ColorSystem = ColorSystem.TrueColor;
     }
 
     private ResultSummaryService CreateService() => new(_logger, _options, _console);

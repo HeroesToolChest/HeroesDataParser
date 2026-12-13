@@ -131,22 +131,39 @@ public class ResultSummaryService : IResultSummaryService
 
     private void FileCountWrittenSummary(List<IRenderable> renderables)
     {
-        renderables.Add(new Markup($"{Environment.NewLine}Files Written:"));
+        // the data and gamestrings totals only count the files whose writing was started, so in a cancelled run they are what was done before the cancel, not a whole run
+        renderables.Add(new Markup($"{Environment.NewLine}{(IsCancelled ? "Files Written before the cancel:" : "Files Written:")}"));
 
-        if (JsonDataFilesWritten < JsonDataFilesTotal)
-            renderables.Add(new Markup($"  [SteelBlue1]data[/]: [[[yellow]:warning:  {JsonDataFilesWritten}/{JsonDataFilesTotal}[/]]]"));
-        else
-            renderables.Add(new Markup($"  [SteelBlue1]data[/]: [[[green]{JsonDataFilesWritten}/{JsonDataFilesTotal}[/]]]"));
+        // a data or gamestrings file that was started and not written failed
+        renderables.Add(FileCountLine("data", JsonDataFilesWritten, JsonDataFilesTotal, JsonDataFilesWritten < JsonDataFilesTotal));
+        renderables.Add(FileCountLine("gamestrings", GameStringFilesWritten, GameStringFilesTotal, GameStringFilesWritten < GameStringFilesTotal));
 
-        if (GameStringFilesWritten < GameStringFilesTotal)
-            renderables.Add(new Markup($"  [SteelBlue1]gamestrings[/]: [[[yellow]:warning:  {GameStringFilesWritten}/{GameStringFilesTotal}[/]]]"));
+        if (IsCancelled && _options.ExtractImageOptions != ExtractImageOptions.None && _summaryImageItems.Count == 0)
+        {
+            // the image writer does not run once the data parsing is cancelled
+            renderables.Add(new Markup("  [SteelBlue1]images[/]: not started"));
+        }
         else
-            renderables.Add(new Markup($"  [SteelBlue1]gamestrings[/]: [[[green]{GameStringFilesWritten}/{GameStringFilesTotal}[/]]]"));
+        {
+            // the images total includes the images a cancel skipped, so in a cancelled run only the images that were tried and not written are failures
+            bool hasImageFailures = IsCancelled
+                ? _summaryImageItems.Any(x => x.FailedCount > 0)
+                : ImageFilesWritten < ImageFilesTotal;
 
-        if (ImageFilesWritten < ImageFilesTotal)
-            renderables.Add(new Markup($"  [SteelBlue1]images[/]: [[[yellow]:warning:  {ImageFilesWritten}/{ImageFilesTotal}[/]]]"));
-        else
-            renderables.Add(new Markup($"  [SteelBlue1]images[/]: [[[green]{ImageFilesWritten}/{ImageFilesTotal}[/]]]"));
+            renderables.Add(FileCountLine("images", ImageFilesWritten, ImageFilesTotal, hasImageFailures));
+        }
+    }
+
+    private Markup FileCountLine(string name, int written, int total, bool hasFailures)
+    {
+        if (hasFailures)
+            return new Markup($"  [SteelBlue1]{name}[/]: [[[yellow]:warning:  {written}/{total}[/]]]");
+
+        // a cancelled run's counts are not a whole run, so they are not shown in green as complete
+        if (IsCancelled)
+            return new Markup($"  [SteelBlue1]{name}[/]: [[{written}/{total}]]");
+
+        return new Markup($"  [SteelBlue1]{name}[/]: [[[green]{written}/{total}[/]]]");
     }
 
     private Grid DataPrintSummary(IEnumerable<SummaryDataItem> warningDataItems)
