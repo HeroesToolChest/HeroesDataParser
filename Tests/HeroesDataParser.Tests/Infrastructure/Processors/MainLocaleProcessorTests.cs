@@ -32,7 +32,7 @@ public class MainLocaleProcessorTests
 
         // assert
         await _processorService.Received(1).Start();
-        await _mapProcessorService.DidNotReceive().Start();
+        await _mapProcessorService.DidNotReceive().Start(Arg.Any<CancellationToken>());
     }
 
     [TestMethod]
@@ -74,6 +74,55 @@ public class MainLocaleProcessorTests
     }
 
     [TestMethod]
+    public async Task Run_WithToken_PassesTokenToBothServices()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+        CancellationToken cancellationToken = cancellationTokenSource.Token;
+
+        _options.Value.Returns(new RootOptions
+        {
+            ExtractDataOptions = ExtractDataOptions.Hero | ExtractDataOptions.Map,
+        });
+
+        MainLocaleProcessor processor = new(_logger, _options, _processorService, _mapProcessorService);
+
+        // act
+        await processor.Run(cancellationToken);
+
+        // assert
+        await _processorService.Received(1).Start(cancellationToken);
+        await _mapProcessorService.Received(1).Start(cancellationToken);
+    }
+
+    [TestMethod]
+    public async Task Run_CancelledDuringProcessorService_DoesNotStartMapProcessorService()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+
+        _options.Value.Returns(new RootOptions
+        {
+            ExtractDataOptions = ExtractDataOptions.Hero | ExtractDataOptions.Map,
+        });
+
+        _processorService.Start(Arg.Any<CancellationToken>()).Returns(_ =>
+        {
+            cancellationTokenSource.Cancel();
+            return Task.CompletedTask;
+        });
+
+        MainLocaleProcessor processor = new(_logger, _options, _processorService, _mapProcessorService);
+
+        // act
+        Func<Task> act = () => processor.Run(cancellationTokenSource.Token);
+
+        // assert
+        await act.Should().ThrowAsync<OperationCanceledException>();
+        await _mapProcessorService.DidNotReceive().Start(Arg.Any<CancellationToken>());
+    }
+
+    [TestMethod]
     public async Task Run_ExtractDataOptionsIsNone_StartsProcessorServiceOnly()
     {
         // arrange
@@ -89,6 +138,6 @@ public class MainLocaleProcessorTests
 
         // assert
         await _processorService.Received(1).Start();
-        await _mapProcessorService.DidNotReceive().Start();
+        await _mapProcessorService.DidNotReceive().Start(Arg.Any<CancellationToken>());
     }
 }

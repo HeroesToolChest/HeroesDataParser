@@ -13,9 +13,9 @@ public class MapProcessorService : IMapProcessorService
         _jsonGameStringFileWriterProcessor = jsonGameStringFileWriterProcessor;
     }
 
-    public async Task Start()
+    public async Task Start(CancellationToken cancellationToken = default)
     {
-        await _xmlMapDataParserProcessor.ExecuteMapParser();
+        await _xmlMapDataParserProcessor.ExecuteMapParser(cancellationToken);
 
         // write out the files (data and then gamestrings)
         await _xmlMapDataParserProcessor.ExecuteJsonDataFileWriteTask();

@@ -44,7 +44,7 @@ public class MainServiceTests
 
         // assert
         _mainLocalePreProcess.DidNotReceive().Run();
-        await _mainLocaleProcess.DidNotReceive().Run();
+        await _mainLocaleProcess.DidNotReceive().Run(Arg.Any<CancellationToken>());
         await _imageWriterService.Received(1).Write();
     }
 
@@ -124,6 +124,71 @@ public class MainServiceTests
 
         // assert
         _rootOptions.CurrentLocale.Should().Be(StormLocale.KOKR);
+    }
+
+    [TestMethod]
+    public async Task Start_AlreadyCancelled_ProcessesNoLocaleAndWritesNoImages()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+        cancellationTokenSource.Cancel();
+
+        _rootOptions.Localizations = [StormLocale.ENUS];
+        MainService service = CreateService();
+
+        // act
+        await service.Start(cancellationTokenSource.Token);
+
+        // assert
+        _mainLocalePreProcess.DidNotReceive().Run();
+        await _mainLocaleProcess.DidNotReceive().Run(Arg.Any<CancellationToken>());
+        await _imageWriterService.DidNotReceive().Write(Arg.Any<CancellationToken>());
+        ((TestConsole)_console).Output.Should().Contain("Data parsing cancelled");
+    }
+
+    [TestMethod]
+    public async Task Start_CancelledDuringLocale_StopsBeforeNextLocaleAndWritesNoImages()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+        CancellationToken cancellationToken = cancellationTokenSource.Token;
+
+        _rootOptions.Localizations = [StormLocale.ENUS, StormLocale.DEDE];
+
+        _mainLocaleProcess.Run(Arg.Any<CancellationToken>()).Returns(_ =>
+        {
+            cancellationTokenSource.Cancel();
+            return Task.CompletedTask;
+        });
+
+        MainService service = CreateService();
+
+        // act
+        await service.Start(cancellationToken);
+
+        // assert
+        await _mainLocaleProcess.Received(1).Run(cancellationToken);
+        _rootOptions.CurrentLocale.Should().Be(StormLocale.ENUS);
+        await _imageWriterService.DidNotReceive().Write(Arg.Any<CancellationToken>());
+        ((TestConsole)_console).Output.Should().Contain("Data parsing cancelled");
+    }
+
+    [TestMethod]
+    public async Task Start_OperationCanceledExceptionWithoutCancellation_IsNotTreatedAsCancelled()
+    {
+        // arrange
+        _rootOptions.Localizations = [StormLocale.ENUS];
+
+        _mainLocaleProcess.Run(Arg.Any<CancellationToken>()).Returns(Task.FromException(new TaskCanceledException("timed out")));
+
+        MainService service = CreateService();
+
+        // act
+        Func<Task> act = () => service.Start();
+
+        // assert
+        await act.Should().ThrowAsync<TaskCanceledException>().WithMessage("timed out");
+        await _imageWriterService.DidNotReceive().Write(Arg.Any<CancellationToken>());
     }
 
     private MainService CreateService() => new(

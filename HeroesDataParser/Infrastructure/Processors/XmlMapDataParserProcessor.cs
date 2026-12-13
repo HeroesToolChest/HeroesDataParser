@@ -19,11 +19,11 @@ public class XmlMapDataParserProcessor : IXmlMapDataParserProcessor
         _imageParserProcessor = imageParserProcessor;
     }
 
-    public async Task ExecuteMapParser()
+    public async Task ExecuteMapParser(CancellationToken cancellationToken = default)
     {
         // Extract will loop through the maps and for each one will parse the selected data types; the processor service loops through the data types
         // returned is the collection of map data
-        SortedDictionary<string, Map> mapItemsToSerialize = await _mapDataExtractorService.Extract(_processorService.StartForMapSpecific);
+        SortedDictionary<string, Map> mapItemsToSerialize = await _mapDataExtractorService.Extract(map => _processorService.StartForMapSpecific(map, cancellationToken), cancellationToken);
 
         // only for the maps
         _jsonDataFileWriterProcessor.SaveJsonDataFileWrite(mapItemsToSerialize, null);

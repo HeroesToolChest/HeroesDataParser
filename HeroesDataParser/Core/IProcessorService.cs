@@ -2,7 +2,7 @@
 
 public interface IProcessorService
 {
-    Task Start();
+    Task Start(CancellationToken cancellationToken = default);
 
-    Task StartForMapSpecific(Map map);
+    Task StartForMapSpecific(Map map, CancellationToken cancellationToken = default);
 }

@@ -2,5 +2,5 @@
 
 public interface IMapProcessorService
 {
-    Task Start();
+    Task Start(CancellationToken cancellationToken = default);
 }

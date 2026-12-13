@@ -2,5 +2,5 @@
 
 public interface IMainLocaleProcessor
 {
-    Task Run();
+    Task Run(CancellationToken cancellationToken = default);
 }

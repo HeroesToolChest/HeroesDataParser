@@ -2,7 +2,7 @@
 
 public interface IXmlMapDataParserProcessor
 {
-    Task ExecuteMapParser();
+    Task ExecuteMapParser(CancellationToken cancellationToken = default);
 
     Task ExecuteJsonDataFileWriteTask();
 }

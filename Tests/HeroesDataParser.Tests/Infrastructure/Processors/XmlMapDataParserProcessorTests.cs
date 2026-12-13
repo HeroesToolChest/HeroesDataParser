@@ -75,6 +75,34 @@ public class XmlMapDataParserProcessorTests
     }
 
     [TestMethod]
+    public async Task ExecuteMapParser_WithToken_PassesTokenToExtractAndMapSpecificParsers()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+        CancellationToken cancellationToken = cancellationTokenSource.Token;
+
+        Func<Map, Task>? capturedDelegate = null;
+
+        _mapDataExtractorService.Extract(Arg.Any<Func<Map, Task>>(), Arg.Any<CancellationToken>())
+            .Returns(callInfo =>
+            {
+                capturedDelegate = callInfo.Arg<Func<Map, Task>>();
+                return new SortedDictionary<string, Map>();
+            });
+
+        // act
+        await _processor.ExecuteMapParser(cancellationToken);
+
+        // assert
+        await _mapDataExtractorService.Received(1).Extract(Arg.Any<Func<Map, Task>>(), cancellationToken);
+
+        Map testMap = new("TestMap");
+        await capturedDelegate!(testMap);
+
+        await _processorService.Received(1).StartForMapSpecific(testMap, cancellationToken);
+    }
+
+    [TestMethod]
     public async Task ExecuteMapParser_EmptyResult_StillSavesJsonAndImages()
     {
         // arrange

@@ -28,7 +28,7 @@ public class MapDataExtractorService : IMapDataExtractorService
         _resultSummaryService = resultSummaryService;
     }
 
-    public async Task<SortedDictionary<string, Map>> Extract(Func<Map, Task> dataParsers)
+    public async Task<SortedDictionary<string, Map>> Extract(Func<Map, Task> dataParsers, CancellationToken cancellationToken = default)
     {
         _stopwatch.Restart();
 
@@ -49,6 +49,9 @@ public class MapDataExtractorService : IMapDataExtractorService
 
         foreach (string mapTitle in mapTitles)
         {
+            // loading a map can't be cancelled (for an online storage it downloads the map), so a cancel is acted on before the next one is loaded
+            cancellationToken.ThrowIfCancellationRequested();
+
             totalCount++;
 
             using (LogContext.PushProperty("MapId", mapTitle))

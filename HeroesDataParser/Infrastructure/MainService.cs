@@ -37,24 +37,41 @@ public class MainService : IMainService
         if (_options.LocalizedText == LocalizedTextOption.Extract)
             _options.IsLocalizedExtractFirstRun = true;
 
-        foreach (StormLocale locale in _options.Localizations)
+        try
         {
-            _mainLocalePreProcess.Run();
-
-            _options.CurrentLocale = locale;
-            _logger.LogDebug("Localization: {Locale}", locale);
-            _console.Write(new Rule($"[[ [DarkSeaGreen3_1]Locale: {locale}[/] ... [LightSkyBlue3_1]{count} of {_options.Localizations.Count}[/] ]]")
+            foreach (StormLocale locale in _options.Localizations)
             {
-                Justification = Justify.Left,
-            });
+                cancellationToken.ThrowIfCancellationRequested();
 
-            LoadGameStrings();
+                _mainLocalePreProcess.Run();
 
-            await _mainLocaleProcess.Run();
+                _options.CurrentLocale = locale;
+                _logger.LogDebug("Localization: {Locale}", locale);
+                _console.Write(new Rule($"[[ [DarkSeaGreen3_1]Locale: {locale}[/] ... [LightSkyBlue3_1]{count} of {_options.Localizations.Count}[/] ]]")
+                {
+                    Justification = Justify.Left,
+                });
 
-            _options.IsLocalizedExtractFirstRun = false;
+                LoadGameStrings();
 
-            count++;
+                // loading the gamestrings can't be cancelled (for an online storage it downloads them), so a cancel is acted on once they are loaded
+                cancellationToken.ThrowIfCancellationRequested();
+
+                await _mainLocaleProcess.Run(cancellationToken);
+
+                _options.IsLocalizedExtractFirstRun = false;
+
+                count++;
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // the files already written are kept; the images are not written, since their data was not all parsed
+            _logger.LogWarning("Data parsing cancelled");
+            _console.WriteLine();
+            _console.MarkupLine("[yellow]Data parsing cancelled[/]");
+
+            return;
         }
 
         // write out all images

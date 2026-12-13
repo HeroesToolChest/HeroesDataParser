@@ -73,7 +73,7 @@ public class RootCommand : AsyncCommand<RootSettings>
         _postCleanupService.Start();
         _resultSummaryService.PrintSummary();
 
-        // a cancelled run did not write all of its images
+        // a cancelled run did not write all of its data or images
         return cancellationToken.IsCancellationRequested ? 1 : 0;
     }
 

@@ -238,6 +238,101 @@ public class ProcessorServiceTests
     }
 
     [TestMethod]
+    public async Task Start_CancelledDuringParser_StopsBeforeNextParserAndWritesNothing()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+
+        _options.Value.Returns(new RootOptions()
+        {
+            ExtractDataOptions = ExtractDataOptions.Hero | ExtractDataOptions.Unit,
+        });
+
+        _xmlDataParserProcessor.GetAssociatedExtractDataParsers().Returns(
+        [
+            ExtractDataOptions.Hero,
+            ExtractDataOptions.Unit,
+        ]);
+
+        _xmlDataParserProcessor.When(x => x.ExecuteDataParser(ExtractDataOptions.Hero, Arg.Any<Map?>()))
+            .Do(_ => cancellationTokenSource.Cancel());
+
+        ProcessorService service = new(_options, _xmlDataParserProcessor, _jsonGameStringFileWriterProcessor);
+
+        // act
+        Func<Task> act = () => service.Start(cancellationTokenSource.Token);
+
+        // assert
+        await act.Should().ThrowAsync<OperationCanceledException>();
+
+        _xmlDataParserProcessor.Received(1).ExecuteDataParser(ExtractDataOptions.Hero, null);
+        _xmlDataParserProcessor.DidNotReceive().ExecuteDataParser(ExtractDataOptions.Unit, Arg.Any<Map?>());
+
+        await _xmlDataParserProcessor.DidNotReceive().ExecuteJsonDataFileWriteTasks();
+        await _jsonGameStringFileWriterProcessor.DidNotReceive().WriteGameStringFile(Arg.Any<Map?>());
+    }
+
+    [TestMethod]
+    public async Task StartForMapSpecific_AlreadyCancelled_ExecutesNoParser()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+        cancellationTokenSource.Cancel();
+
+        Map map = new("MapId1");
+
+        _options.Value.Returns(new RootOptions()
+        {
+            ExtractDataOptions = ExtractDataOptions.Hero,
+        });
+
+        _xmlDataParserProcessor.GetAssociatedExtractDataParsers().Returns(
+        [
+            ExtractDataOptions.Hero,
+        ]);
+
+        ProcessorService service = new(_options, _xmlDataParserProcessor, _jsonGameStringFileWriterProcessor);
+
+        // act
+        Func<Task> act = () => service.StartForMapSpecific(map, cancellationTokenSource.Token);
+
+        // assert
+        await act.Should().ThrowAsync<OperationCanceledException>();
+
+        _xmlDataParserProcessor.DidNotReceive().ExecuteDataParser(Arg.Any<ExtractDataOptions>(), Arg.Any<Map?>());
+        await _jsonGameStringFileWriterProcessor.DidNotReceive().WriteGameStringFile(Arg.Any<Map?>());
+    }
+
+    [TestMethod]
+    public async Task Start_CancelledAfterLastParser_StillWritesFiles()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+
+        _options.Value.Returns(new RootOptions()
+        {
+            ExtractDataOptions = ExtractDataOptions.Hero,
+        });
+
+        _xmlDataParserProcessor.GetAssociatedExtractDataParsers().Returns(
+        [
+            ExtractDataOptions.Hero,
+        ]);
+
+        _xmlDataParserProcessor.When(x => x.ExecuteDataParser(ExtractDataOptions.Hero, Arg.Any<Map?>()))
+            .Do(_ => cancellationTokenSource.Cancel());
+
+        ProcessorService service = new(_options, _xmlDataParserProcessor, _jsonGameStringFileWriterProcessor);
+
+        // act
+        await service.Start(cancellationTokenSource.Token);
+
+        // assert
+        await _xmlDataParserProcessor.Received(1).ExecuteJsonDataFileWriteTasks();
+        await _jsonGameStringFileWriterProcessor.Received(1).WriteGameStringFile(null);
+    }
+
+    [TestMethod]
     public async Task Start_ExecuteJsonDataFileWriteTasks_CalledAfterParsers()
     {
         // arrange

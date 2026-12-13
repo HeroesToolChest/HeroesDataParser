@@ -1,4 +1,4 @@
-﻿namespace HeroesDataParser.Infrastructure.Processors;
+namespace HeroesDataParser.Infrastructure.Processors;
 
 public class MainLocaleProcessor : IMainLocaleProcessor
 {
@@ -19,16 +19,19 @@ public class MainLocaleProcessor : IMainLocaleProcessor
         _mapProcessorService = mapProcessorService;
     }
 
-    public async Task Run()
+    public async Task Run(CancellationToken cancellationToken = default)
     {
         _logger.LogDebug("Starting processor service for {Locale}", _options.CurrentLocale);
 
-        await _processorService.Start();
+        await _processorService.Start(cancellationToken);
 
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.Map))
         {
+            // check before map starts
+            cancellationToken.ThrowIfCancellationRequested();
+
             _logger.LogDebug("Starting map processor service for {Locale}", _options.CurrentLocale);
-            await _mapProcessorService.Start();
+            await _mapProcessorService.Start(cancellationToken);
         }
     }
 }
