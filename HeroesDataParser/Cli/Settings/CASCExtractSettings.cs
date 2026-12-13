@@ -37,7 +37,7 @@ public class CASCExtractSettings : CommandSettings, ICDNCacheSettings
     public CascExtractDuplicateHandling? DuplicateHandling { get; init; }
 
     [CommandOption("-t|--threads <NUMBER>")]
-    [Description("Number of threads for file extraction (defaults to max processors)")]
+    [Description("Number of files extracted at a time (defaults to max processors, or 16 for online)")]
     [DefaultValue(-1)]
     public int Threads { get; init; }
 

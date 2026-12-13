@@ -464,6 +464,52 @@ public class CASCExtractServiceTests
     }
 
     [TestMethod]
+    [DataRow(1)]
+    [DataRow(8)]
+    [DataRow(64)]
+    public void GetMaxDegreeOfParallelism_ThreadsGiven_ReturnsThreadsForEitherStorage(int threads)
+    {
+        // arrange
+        CASCStorageConfig onlineConfig = HeroesLoader.GetOnlineCASCConfig(false);
+        CASCStorageConfig localConfig = HeroesLoader.GetCASCConfig("heroes");
+
+        // act
+        int onlineResult = CASCExtractService.GetMaxDegreeOfParallelism(threads, onlineConfig);
+        int localResult = CASCExtractService.GetMaxDegreeOfParallelism(threads, localConfig);
+
+        // assert
+        onlineResult.Should().Be(threads);
+        localResult.Should().Be(threads);
+    }
+
+    [TestMethod]
+    public void GetMaxDegreeOfParallelism_DefaultForOnline_ReturnsDownloadParallelism()
+    {
+        // arrange
+        CASCStorageConfig defaultConfig = HeroesLoader.GetOnlineCASCConfig(false);
+        CASCStorageConfig changedConfig = HeroesLoader.GetOnlineCASCConfig(false);
+        changedConfig.PrefetchParallelism = 32;
+
+        // act
+        int defaultResult = CASCExtractService.GetMaxDegreeOfParallelism(-1, defaultConfig);
+        int changedResult = CASCExtractService.GetMaxDegreeOfParallelism(-1, changedConfig);
+
+        // assert
+        defaultResult.Should().Be(CASCStorageConfig.DefaultPrefetchParallelism);
+        changedResult.Should().Be(32);
+    }
+
+    [TestMethod]
+    public void GetMaxDegreeOfParallelism_DefaultForLocal_ReturnsMinusOneForOnePerProcessor()
+    {
+        // act
+        int result = CASCExtractService.GetMaxDegreeOfParallelism(-1, HeroesLoader.GetCASCConfig("heroes"));
+
+        // assert
+        result.Should().Be(-1);
+    }
+
+    [TestMethod]
     [DataRow(typeof(Exception))] // what TACTLib throws once every CDN server failed to download a file
     [DataRow(typeof(IOException))]
     [DataRow(typeof(EndOfStreamException))]

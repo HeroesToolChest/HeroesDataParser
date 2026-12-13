@@ -57,9 +57,7 @@ public class CASCExtractService : ICASCExtractService
 
             _console.MarkupLineInterpolated($"Load time: {_stopwatch.Elapsed.TotalSeconds:0.####} seconds");
 
-            HeroesLoader heroesLoader = HeroesLoader.LoadWithCASC(cascStorage);
-
-            return await ExtractFiles(cascStorage, heroesLoader, cancellationToken);
+            return await ExtractFiles(cascStorage, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -133,6 +131,17 @@ public class CASCExtractService : ICASCExtractService
             or ArgumentException
             or NotSupportedException
             or ObjectDisposedException);
+
+    // the number of files extracted at a time. threads is the --threads option, -1 for the default.
+    // an online storage spends most of its time waiting on downloads, so by default it extracts as many files at a time as the storage downloads at a time.
+    // a local storage is limited by the disk and decompression, so by default it uses one per processor (-1)
+    internal static int GetMaxDegreeOfParallelism(int threads, CASCStorageConfig cascConfig)
+    {
+        if (threads > 0)
+            return threads;
+
+        return cascConfig.IsOnline ? cascConfig.PrefetchParallelism : -1;
+    }
 
     internal static Dictionary<string, string> GetOutputPaths(IEnumerable<string> filteredFiles)
     {
@@ -267,7 +276,7 @@ public class CASCExtractService : ICASCExtractService
         }
     }
 
-    private async Task<bool> ExtractFiles(CASCStorage cascStorage, HeroesLoader heroesLoader, CancellationToken cancellationToken)
+    private async Task<bool> ExtractFiles(CASCStorage cascStorage, CancellationToken cancellationToken)
     {
         _stopwatch.Restart();
 
@@ -286,6 +295,10 @@ public class CASCExtractService : ICASCExtractService
 
             return true;
         }
+
+        int maxDegreeOfParallelism = GetMaxDegreeOfParallelism(_options.Threads, cascStorage.Config);
+
+        _logger.LogInformation("Extracting with a max degree of parallelism of {MaxDegreeOfParallelism}", maxDegreeOfParallelism);
 
         ExtractionCounts counts = new();
         bool isCancelled = false;
@@ -306,7 +319,7 @@ public class CASCExtractService : ICASCExtractService
 
                     ParallelOptions parallelOptions = new()
                     {
-                        MaxDegreeOfParallelism = _options.Threads,
+                        MaxDegreeOfParallelism = maxDegreeOfParallelism,
                         CancellationToken = cancellationToken,
                     };
 
@@ -314,7 +327,7 @@ public class CASCExtractService : ICASCExtractService
                     {
                         await Parallel.ForEachAsync(outputPathByOriginalFilePath, parallelOptions, async (entry, token) =>
                         {
-                            await ExtractFile(heroesLoader, entry.Key, entry.Value, counts, progressTask, token);
+                            await ExtractFile(cascStorage, entry.Key, entry.Value, counts, progressTask, token);
                         });
                     }
                     finally
@@ -371,12 +384,12 @@ public class CASCExtractService : ICASCExtractService
         return !isCancelled && counts.Failed == 0;
     }
 
-    private async Task ExtractFile(HeroesLoader heroesLoader, string originalFilePath, string extractFilePath, ExtractionCounts counts, ProgressTask progressTask, CancellationToken cancellationToken)
+    private async Task ExtractFile(CASCStorage cascStorage, string originalFilePath, string extractFilePath, ExtractionCounts counts, ProgressTask progressTask, CancellationToken cancellationToken)
     {
         try
         {
             long? bytesWritten = await _pipeline.ExecuteAsync(
-                async token => await CreateFile(heroesLoader, originalFilePath, extractFilePath, token),
+                async token => await CreateFile(cascStorage, originalFilePath, extractFilePath, token),
                 cancellationToken);
 
             if (bytesWritten is null)
@@ -490,7 +503,7 @@ public class CASCExtractService : ICASCExtractService
     // originalFilePath: the path of the file in the CASC storage
     // extractFilePath: the path of the file to be created in the output directory
     // returns the number of bytes written, or null if the file was skipped
-    private async Task<long?> CreateFile(HeroesLoader heroesLoader, string originalFilePath, string extractFilePath, CancellationToken cancellationToken = default)
+    private async Task<long?> CreateFile(CASCStorage cascStorage, string originalFilePath, string extractFilePath, CancellationToken cancellationToken = default)
     {
         string outputFilePath = Path.Combine(_options.OutputDirectory, extractFilePath);
 
@@ -510,8 +523,8 @@ public class CASCExtractService : ICASCExtractService
 
         _logger.LogTrace("Extracting file: {OriginalFilePath} to {OutputFilePath}", originalFilePath, outputFilePath);
 
-        // read first, so a file that can't be read leaves no empty file behind
-        using Stream heroesFile = heroesLoader.GetFile(originalFilePath);
+        // read first, so a file that can't be read leaves no empty file behind. For an online storage it is downloaded without blocking a thread
+        await using Stream heroesFile = await cascStorage.OpenFileAsync(originalFilePath, cancellationToken);
 
         // created outside the try, so a file that could not be created (e.g. one in use) is not deleted
         FileStream fileStream = File.Create(outputFilePath);
