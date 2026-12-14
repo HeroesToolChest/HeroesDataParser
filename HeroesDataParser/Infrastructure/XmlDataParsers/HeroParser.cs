@@ -12,6 +12,10 @@ public class HeroParser : LoadoutItemParserBase<Hero>
     {
         _unitParser = unitParser;
         _talentParser = talentParser;
+
+        // set once here, not on every parse, since the heroes are parsed in parallel and this unit parser is shared by all of them.
+        _unitParser.AllowHiddenAbilities = Options.Hidden.AllowHeroHiddenAbilities;
+        _unitParser.AllowSpecialAbilities = Options.Hidden.AllowHeroSpecialAbilities;
     }
 
     public override string DataObjectType => "Hero";
@@ -278,8 +282,6 @@ public class HeroParser : LoadoutItemParserBase<Hero>
         string heroId = collectionObject.Id;
         collectionObject.Id = collectionObject.UnitId;
 
-        _unitParser.AllowHiddenAbilities = Options.Hidden.AllowHeroHiddenAbilities;
-        _unitParser.AllowSpecialAbilities = Options.Hidden.AllowHeroSpecialAbilities;
         _unitParser.Parse(collectionObject);
 
         // then set it back to the heroId

@@ -80,10 +80,9 @@ public class DataExtractorService : IDataExtractorService
         _logger.LogDebug("Starting data extractor for data object type {DataObjectType}", parser.DataObjectType);
         _console.Write($"Parsing '{nameOfElement}' data...");
 
-        IEnumerable<string> itemIds = _heroesStormLoaderService.HeroesLoader.StormCatalog.GetElementIds(parser.DataObjectType);
+        IEnumerable<string> elementIds = _heroesStormLoaderService.HeroesLoader.StormCatalog.GetElementIds(parser.DataObjectType);
 
-        itemIds = _parsingConfigurationService.FilterAllowedItems(nameOfElement, itemIds)
-            .OrderBy(x => x);
+        List<string> itemIds = [.. _parsingConfigurationService.FilterAllowedItems(nameOfElement, elementIds).Order(StringComparer.Ordinal)];
 
         _logger.LogDebug("Element ids: {@ItemIds}", itemIds);
 

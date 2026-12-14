@@ -76,12 +76,9 @@ public class HeroParserTests
     }
 
     [TestMethod]
-    public void Parse_HiddenOptions_OptionsReceived()
+    public void Constructor_HiddenOptions_SetOnUnitParser()
     {
         // arrange
-        string heroUnit = "HpTESTHero";
-        string unitId = "HeroHpTESTHero";
-
         _options.Value.Returns(new RootOptions()
         {
             Hidden = new HiddenOptions()
@@ -91,15 +88,8 @@ public class HeroParserTests
             },
         });
 
-        HeroParser heroParser = new(_logger, _options, _heroesStormLoaderService, _unitParser, _talentParser, _gameStringTextService);
-
-        Hero hero = new(heroUnit)
-        {
-            UnitId = unitId,
-        };
-
         // act
-        _ = heroParser.Parse(hero.Id);
+        _ = new HeroParser(_logger, _options, _heroesStormLoaderService, _unitParser, _talentParser, _gameStringTextService);
 
         // assert
         _unitParser.AllowHiddenAbilities.Should().BeTrue();
