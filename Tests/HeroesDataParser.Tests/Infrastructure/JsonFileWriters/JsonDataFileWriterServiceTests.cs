@@ -636,8 +636,10 @@ public class JsonDataFileWriterServiceTests
             JsonIndent = true,
         };
 
+        GameStringItemDictionary gameStringItemDictionary = [];
+
         _options.Value.Returns(rootOptions);
-        _extractedGameStringsService.DataGameStringItemDictionary.Returns([]);
+        _extractedGameStringsService.DataGameStringItemDictionary.Returns(gameStringItemDictionary);
 
         JsonSerializerOptionService jsonSerializerOptionService = new(new OptionsWrapper<RootOptions>(rootOptions), _extractedGameStringsService); // create real instance
         JsonDataFileWriterService service = new(_logger, _options, _console, _serializedDataStoreService, jsonSerializerOptionService, _resultSummaryService);
@@ -659,6 +661,9 @@ public class JsonDataFileWriterServiceTests
         _ = _resultSummaryService.DidNotReceive().JsonDataFilesWritten;
         _ = _resultSummaryService.DidNotReceive().JsonDataFilesTotal;
         File.Exists(expectedFilePath).Should().BeFalse();
+
+        // the file is not written, but the serialization still extracts the gamestrings for this locale
+        gameStringItemDictionary.Should().ContainKey("hero");
     }
 
     [TestMethod]

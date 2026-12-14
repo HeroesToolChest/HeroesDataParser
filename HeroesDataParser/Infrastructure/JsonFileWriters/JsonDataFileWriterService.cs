@@ -129,11 +129,14 @@ public class JsonDataFileWriterService : JsonFileWriterBase, IJsonDataFileWriter
         };
 
         // serializing triggers the custom TypeInfoResolver which handles the saving of the gamestrings
-        byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(rootDataElement, JsonSerializerOptionService.JsonSerializerDataOptions);
-
-        // this must be done after the serialization
+        // when the file is not written, the serialization is still needed for the gamestrings, but the json itself is not kept
         if (!ShouldWrite())
+        {
+            JsonSerializer.Serialize(Stream.Null, rootDataElement, JsonSerializerOptionService.JsonSerializerDataOptions);
             return;
+        }
+
+        byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(rootDataElement, JsonSerializerOptionService.JsonSerializerDataOptions);
 
         if (isMap)
             await WriteSubMapJsonFile(innerDirectory, mapName!, dataType, bytes, false);

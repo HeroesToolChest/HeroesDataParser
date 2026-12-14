@@ -8,6 +8,9 @@ public class SerializedDataStoreService : ISerializedDataStoreService
 
     private readonly Dictionary<DataType, byte[]> _serializedDataByDataType = [];
 
+    // the parsed base data, kept so each map's patch does not parse it again; creating a patch does not change it
+    private readonly Dictionary<DataType, JsonNode?> _baseJsonNodeByDataType = [];
+
     public SerializedDataStoreService(ILogger<SerializedDataStoreService> logger)
     {
         _logger = logger;
@@ -22,12 +25,21 @@ public class SerializedDataStoreService : ISerializedDataStoreService
             return null;
         }
 
-        return GetJsonPatchFromBytes(bytesToCompare, baseBytes);
+        if (!_baseJsonNodeByDataType.TryGetValue(dataType, out JsonNode? baseJson))
+        {
+            baseJson = JsonNode.Parse(baseBytes);
+            _baseJsonNodeByDataType[dataType] = baseJson;
+        }
+
+        JsonNode? newJson = JsonNode.Parse(bytesToCompare);
+
+        return baseJson.CreatePatch(newJson);
     }
 
     public void AddSerializedData(DataType dataType, byte[] bytes)
     {
         _serializedDataByDataType[dataType] = bytes;
+        _baseJsonNodeByDataType.Remove(dataType);
     }
 
     public bool TryGetSerializedData(DataType dataType, [NotNullWhen(true)] out byte[]? bytes)
@@ -38,15 +50,8 @@ public class SerializedDataStoreService : ISerializedDataStoreService
     public void ClearAllSerializedData()
     {
         _serializedDataByDataType.Clear();
+        _baseJsonNodeByDataType.Clear();
     }
 
     public IEnumerable<DataType> GetDataTypesFromData() => _serializedDataByDataType.Keys;
-
-    private static JsonPatch GetJsonPatchFromBytes(byte[] bytesToCompare, byte[] baseBytes)
-    {
-        JsonNode? baseJson = JsonNode.Parse(baseBytes);
-        JsonNode? newJson = JsonNode.Parse(bytesToCompare);
-
-        return baseJson.CreatePatch(newJson);
-    }
 }
