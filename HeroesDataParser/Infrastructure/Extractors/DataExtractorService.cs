@@ -36,7 +36,9 @@ public class DataExtractorService : IDataExtractorService
 
         int totalCount = ExtractInternal<TElement, TParser>(parser, typeof(TElement).Name, (id, element) =>
         {
-            parsedItems.TryAdd(id, element);
+            // a dropped duplicate still counts in the total, so the summary shows a warning; this says why
+            if (!parsedItems.TryAdd(id, element))
+                _logger.LogWarning("Duplicate id {ElementId} for data object type {DataObjectType}, not adding", id, parser.DataObjectType);
         });
 
         DisplayExtractionSummary(totalCount, parsedItems.Count, parser.DataObjectType, map);
@@ -88,12 +90,14 @@ public class DataExtractorService : IDataExtractorService
 
         int totalCount = 0;
 
+        // the same for every item, so it is pushed once
+        using IDisposable localeLogProperty = LogContext.PushProperty("Locale", _options.CurrentLocale);
+
         Parallel.ForEach(itemIds, new ParallelOptions() { MaxDegreeOfParallelism = _options.Threads }, id =>
         {
             Interlocked.Increment(ref totalCount);
 
             using (LogContext.PushProperty("Id", id))
-            using (LogContext.PushProperty("Locale", _options.CurrentLocale))
             {
                 try
                 {
