@@ -93,7 +93,7 @@ public class UnitParserTests
         unit.Life.LifeMaxFormula.Should().Be("scaled(685,0.0400390625)");
         unit.Life.LifeRegenerationRate.Should().Be(1.4257);
         unit.Life.LifeRegenerationRateScaling.Should().Be(0.04);
-        unit.Life.LifeRegenerationRateFormula.Should().Be("scaled(0.089111328125,0.0400390625)*16"); // 1.4257/16 is stored as 365/4096
+        unit.Life.LifeRegenerationRateFormula.Should().Be("scaled(0.089111328125,0.0400390625)*16"); // 1.4257 is stored as 5840/4096, per game loop 365/4096
         unit.Life.LifeType!.RawText.Should().Be("Health");
         unit.Energy.EnergyMax.Should().Be(0);
         unit.Energy.EnergyRegenerationRate.Should().Be(0);
@@ -151,6 +151,27 @@ public class UnitParserTests
         unit.Shield.ShieldRegenerationDelay.Should().Be(5);
         unit.Shield.ShieldType!.RawText.Should().Be("Shields");
         unit.UnitPortraits.TargetInfoPanel.Should().Be("storm_ui_ingame_partyframe_fenix.png"); // from an Image with an index
+    }
+
+    [TestMethod]
+    [DataRow("HeroDiablo", 2825, 5.8853, "scaled(2825,0.0400390625)", "scaled(0.36767578125,0.0400390625)*16")] // regen 24106/4096 per second, per game loop 1506/4096 rounding down
+    [DataRow("HeroTinker", 2375, 4.94, "scaled(2375,0.0400390625)", "scaled(0.30859375,0.0400390625)*16")] // regen 20234/4096 per second, per game loop 1264/4096 rounding down
+    public void Parse_HeroLifeRegenScales_ReturnsFormulaOfTheStoredRatePerGameLoop(string unitId, double lifeMax, double lifeRegen, string lifeMaxFormula, string lifeRegenFormula)
+    {
+        // arrange
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
+
+        // act
+        Unit? unit = unitParser.Parse(unitId);
+
+        // assert
+        unit.Should().NotBeNull();
+        unit.Life.LifeMax.Should().Be(lifeMax);
+        unit.Life.LifeMaxScaling.Should().Be(0.04);
+        unit.Life.LifeMaxFormula.Should().Be(lifeMaxFormula);
+        unit.Life.LifeRegenerationRate.Should().Be(lifeRegen);
+        unit.Life.LifeRegenerationRateScaling.Should().Be(0.04);
+        unit.Life.LifeRegenerationRateFormula.Should().Be(lifeRegenFormula);
     }
 
     [TestMethod]

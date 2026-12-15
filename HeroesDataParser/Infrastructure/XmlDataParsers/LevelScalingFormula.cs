@@ -43,6 +43,10 @@ public static class LevelScalingFormula
     /// Gets the formula of a rate per second that the game stores and scales per game loop, such as a regeneration rate,
     /// e.g. <c>scaled(0.1875,0.0400390625)*16</c> for 3 per second.
     /// </summary>
+    /// <remarks>
+    /// The game stores the rate per second in steps of 1/4096, rounded to the nearest step (halves away from zero),
+    /// then divides that number of steps by 16, rounding down to a step, to get the rate per game loop.
+    /// </remarks>
     /// <param name="ratePerSecond">The rate per second at level 0, as written in the data.</param>
     /// <param name="storedScaling">The scaling as the game stores it (<see cref="StormNumber.FixedValue"/>), e.g. 0.0400390625 for 0.04.</param>
     /// <returns>The formula, or <see langword="null"/> if the rate doesn't scale.</returns>
@@ -51,8 +55,13 @@ public static class LevelScalingFormula
         if (storedScaling == 0)
             return null;
 
-        // the rate per game loop is a number the game stores, so it is rounded to the nearest step, e.g. 2.2/16 is 0.137451171875
-        double ratePerGameLoop = Math.Round(ratePerSecond / GameLoopsPerSecond * StormFixedScale, MidpointRounding.AwayFromZero) / StormFixedScale;
+        // the rate per second is stored to the nearest step, then its steps are divided by 16 rounding down,
+        // e.g. 2.2 is 9011/4096, so per game loop it is 563/4096 (0.137451171875),
+        // and 5.8853 (Diablo) is 24106/4096, so per game loop it is 1506/4096, not the nearest step 1507/4096.
+        // rounding down is confirmed in game only for positive rates; a negative rate is rounded down too (towards negative infinity),
+        // the same as Heroes.StormData does
+        long steps = (long)Math.Round(ratePerSecond * StormFixedScale, MidpointRounding.AwayFromZero);
+        double ratePerGameLoop = (steps >> 4) / StormFixedScale; // >> 4 divides by 16 (GameLoopsPerSecond), rounding down
 
         return $"{ScaledFunctionName}({ToText(ratePerGameLoop)},{ToText(storedScaling)})*{GameLoopsPerSecond}";
     }

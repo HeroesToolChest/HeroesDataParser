@@ -1880,4 +1880,26 @@
     <LifeStart value="1100" />
     <LifeMax value="1100" />
   </CUnit>
+  <const id="$DiabloLifeMax" value="2825" />
+  <const id="$DiabloLifeRegen" value="/($DiabloLifeMax 480)" evaluateAsExpression="1" />
+  <CUnit id="HeroDiablo" parent="StormHeroMounted">
+    <LifeStart value="$DiabloLifeMax" />
+    <LifeMax value="$DiabloLifeMax" />
+    <LifeRegenRate value="$DiabloLifeRegen" />
+    <Radius value="1.1875" />
+    <InnerRadius value="0.9375" />
+  </CUnit>
+  <const id="$GazloweHeroHealth" value="2375" />
+  <const id="$GazloweHeroHealthRegen" value="4.94" />
+  <const id="$GazloweHeroMaxEnergy" value="10" />
+  <CUnit id="HeroTinker" parent="StormHeroMounted">
+    <LifeStart value="$GazloweHeroHealth" />
+    <LifeMax value="$GazloweHeroHealth" />
+    <LifeRegenRate value="$GazloweHeroHealthRegen" />
+    <Radius value="0.75" />
+    <InnerRadius value="0.75" />
+    <EnergyStart value="$GazloweHeroMaxEnergy" />
+    <EnergyMax value="$GazloweHeroMaxEnergy" />
+    <EnergyRegenRate value="0" />
+  </CUnit>
 </Unit> 

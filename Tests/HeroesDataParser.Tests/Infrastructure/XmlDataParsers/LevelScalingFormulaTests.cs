@@ -23,8 +23,11 @@ public class LevelScalingFormulaTests
     [TestMethod]
     [DataRow(3, 0.0400390625, "scaled(0.1875,0.0400390625)*16")]
     [DataRow(76, 0.0400390625, "scaled(4.75,0.0400390625)*16")]
-    [DataRow(2.2, 0.0400390625, "scaled(0.137451171875,0.0400390625)*16")] // 2.2/16 is 0.1375, stored as 563/4096
-    [DataRow(1.4257, 0.050048828125, "scaled(0.089111328125,0.050048828125)*16")] // 1.4257/16 is stored as 365/4096
+    [DataRow(2.2, 0.0400390625, "scaled(0.137451171875,0.0400390625)*16")] // 2.2 is stored as 9011/4096, per game loop 563/4096
+    [DataRow(1.4257, 0.050048828125, "scaled(0.089111328125,0.050048828125)*16")] // 1.4257 is stored as 5840/4096, per game loop 365/4096
+    [DataRow(5.8853, 0.0400390625, "scaled(0.36767578125,0.0400390625)*16")] // Diablo: 24106/4096, per game loop 1506/4096 rounding down, not the nearest 1507/4096
+    [DataRow(4.94, 0.0400390625, "scaled(0.30859375,0.0400390625)*16")] // Gazlowe: 20234/4096, per game loop 1264/4096 rounding down, not the nearest 1265/4096
+    [DataRow(-13.235, 0.0400390625, "scaled(-0.827392578125,0.0400390625)*16")] // Abathur's locust: -54211/4096, per game loop -3389/4096 rounding down (not confirmed in game)
     public void GetPerGameLoopFormula_RateScales_ReturnsFormulaOfTheStoredRatePerGameLoop(double ratePerSecond, double storedScaling, string expected)
     {
         // act
