@@ -21,13 +21,13 @@ public class LevelScalingFormulaTests
     }
 
     [TestMethod]
-    [DataRow(3, 0.0400390625, "scaled(0.1875,0.0400390625)*16")]
-    [DataRow(76, 0.0400390625, "scaled(4.75,0.0400390625)*16")]
-    [DataRow(2.2, 0.0400390625, "scaled(0.137451171875,0.0400390625)*16")] // 2.2 is stored as 9011/4096, per game loop 563/4096
-    [DataRow(1.4257, 0.050048828125, "scaled(0.089111328125,0.050048828125)*16")] // 1.4257 is stored as 5840/4096, per game loop 365/4096
-    [DataRow(5.8853, 0.0400390625, "scaled(0.36767578125,0.0400390625)*16")] // Diablo: 24106/4096, per game loop 1506/4096 rounding down, not the nearest 1507/4096
-    [DataRow(4.94, 0.0400390625, "scaled(0.30859375,0.0400390625)*16")] // Gazlowe: 20234/4096, per game loop 1264/4096 rounding down, not the nearest 1265/4096
-    [DataRow(-0.0002, 0.0400390625, "scaled(0,0.0400390625)*16")] // -1/4096 per second is 0 per game loop, rounding toward zero
+    [DataRow(3, 0.0400390625, "scaledRegen(0.1875,0.0400390625)*16")]
+    [DataRow(76, 0.0400390625, "scaledRegen(4.75,0.0400390625)*16")]
+    [DataRow(2.2, 0.0400390625, "scaledRegen(0.137451171875,0.0400390625)*16")] // 2.2 is stored as 9011/4096, per game loop 563/4096
+    [DataRow(1.4257, 0.050048828125, "scaledRegen(0.089111328125,0.050048828125)*16")] // 1.4257 is stored as 5840/4096, per game loop 365/4096
+    [DataRow(5.8853, 0.0400390625, "scaledRegen(0.36767578125,0.0400390625)*16")] // Diablo: 24106/4096, per game loop 1506/4096 rounding down, not the nearest 1507/4096
+    [DataRow(4.94, 0.0400390625, "scaledRegen(0.30859375,0.0400390625)*16")] // Gazlowe: 20234/4096, per game loop 1264/4096 rounding down, not the nearest 1265/4096
+    [DataRow(-0.0002, 0.0400390625, "scaledRegen(0,0.0400390625)*16")] // -1/4096 per second is 0 per game loop, rounding toward zero
     public void GetPerGameLoopFormula_RateScales_ReturnsFormulaOfTheStoredRatePerGameLoop(double ratePerSecond, double storedScaling, string expected)
     {
         // act
@@ -78,7 +78,7 @@ public class LevelScalingFormulaTests
             string? formula = LevelScalingFormula.GetPerGameLoopFormula(2.2, 0.0400390625);
 
             // assert
-            formula.Should().Be("scaled(0.137451171875,0.0400390625)*16");
+            formula.Should().Be("scaledRegen(0.137451171875,0.0400390625)*16");
         }
         finally
         {
