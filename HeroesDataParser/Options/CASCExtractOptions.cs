@@ -12,7 +12,7 @@ public class CASCExtractOptions
 
     public CascExtractDuplicateHandling DuplicateHandling { get; set; } = CascExtractDuplicateHandling.Error;
 
-    public int Threads { get; set; }
+    public int Concurrency { get; set; }
 
     public string OutputDirectory { get; set; } = ".";
 }

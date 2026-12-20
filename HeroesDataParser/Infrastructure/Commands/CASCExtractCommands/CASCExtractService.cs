@@ -121,13 +121,13 @@ public class CASCExtractService : ICASCExtractService
             or NotSupportedException
             or ObjectDisposedException);
 
-    // the number of files extracted at a time. threads is the --threads option, -1 for the default.
+    // the number of files extracted at a time. concurrency is the --concurrency option, -1 for the default.
     // an online storage spends most of its time waiting on downloads, so by default it extracts as many files at a time as the storage downloads at a time.
     // a local storage is limited by the disk and decompression, so by default it uses one per processor (-1)
-    internal static int GetMaxDegreeOfParallelism(int threads, CASCStorageConfig cascConfig)
+    internal static int GetMaxDegreeOfParallelism(int concurrency, CASCStorageConfig cascConfig)
     {
-        if (threads > 0)
-            return threads;
+        if (concurrency > 0)
+            return concurrency;
 
         return cascConfig.IsOnline ? cascConfig.PrefetchParallelism : -1;
     }
@@ -398,7 +398,7 @@ public class CASCExtractService : ICASCExtractService
             return true;
         }
 
-        int maxDegreeOfParallelism = GetMaxDegreeOfParallelism(_options.Threads, cascStorage.Config);
+        int maxDegreeOfParallelism = GetMaxDegreeOfParallelism(_options.Concurrency, cascStorage.Config);
 
         _logger.LogInformation("Extracting with a max degree of parallelism of {MaxDegreeOfParallelism}", maxDegreeOfParallelism);
 

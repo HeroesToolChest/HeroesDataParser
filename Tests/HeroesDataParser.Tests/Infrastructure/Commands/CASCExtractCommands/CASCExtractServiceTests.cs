@@ -434,19 +434,19 @@ public class CASCExtractServiceTests
     [DataRow(1)]
     [DataRow(8)]
     [DataRow(64)]
-    public void GetMaxDegreeOfParallelism_ThreadsGiven_ReturnsThreadsForEitherStorage(int threads)
+    public void GetMaxDegreeOfParallelism_ConcurrencyGiven_ReturnsConcurrencyForEitherStorage(int concurrency)
     {
         // arrange
         CASCStorageConfig onlineConfig = HeroesLoader.GetOnlineCASCConfig(false);
         CASCStorageConfig localConfig = HeroesLoader.GetCASCConfig("heroes");
 
         // act
-        int onlineResult = CASCExtractService.GetMaxDegreeOfParallelism(threads, onlineConfig);
-        int localResult = CASCExtractService.GetMaxDegreeOfParallelism(threads, localConfig);
+        int onlineResult = CASCExtractService.GetMaxDegreeOfParallelism(concurrency, onlineConfig);
+        int localResult = CASCExtractService.GetMaxDegreeOfParallelism(concurrency, localConfig);
 
         // assert
-        onlineResult.Should().Be(threads);
-        localResult.Should().Be(threads);
+        onlineResult.Should().Be(concurrency);
+        localResult.Should().Be(concurrency);
     }
 
     [TestMethod]
