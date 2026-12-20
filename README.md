@@ -126,7 +126,7 @@ OPTIONS:
     -t, --threads <NUMBER>                    -1         Number of threads for data parsing and image writing (defaults to max processors)
         --http-timeout <SECONDS>              15         Timeout in seconds for HTTP requests, 0 for infinite timeout
         --no-cdn-cache                                   Disable keeping downloaded files in the cdn-cache directory, so every file is downloaded again (online storage-type only)
-        --cdn-cache-max-size <MB>                        Most megabytes the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit (online storage-type only)
+        --cdn-cache-max-size <SIZE>                      Most MiB (1024 x 1024 bytes) the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit (online storage-type only)
         --cdn-cache-max-unused-days <DAYS>               Days a file in the cdn-cache directory can go unused before it is deleted, 0 for no limit (online storage-type only)
     -o, --output-path <PATH>                             Output directory for created files (defaults to current directory)
         --set-heroes-version <VERSION>                   Manually set the Heroes of the Storm version as major.minor.revision.build[_ptr] (e.g. 1.2.3.4 or 1.2.3.4_ptr)
@@ -415,17 +415,17 @@ The command [`json-patch apply`](#json-patch-apply) can be used to apply the pat
 ### --no-cdn-cache, --cdn-cache-max-size, --cdn-cache-max-unused-days
 If the `storage-type` argument is set to `online`, the downloaded files are kept in the `cdn-cache` directory (see [Logs and CDN Cache](#logs-and-cdn-cache)), so later runs only download the files they do not already have. Once each run is done, the cache is pruned:
 - `--cdn-cache-max-unused-days <DAYS>` - files that have not been used for this many days are deleted. Default is `30`.
-- `--cdn-cache-max-size <MB>` - the least recently used files are deleted until the cache is under this many megabytes. Default is `1024`.
+- `--cdn-cache-max-size <SIZE>` - the least recently used files are deleted until the cache is under this many MiB (1024 x 1024 bytes). Default is `1024` (1 GiB).
 
 Set either to `0` for no limit.
 
-The cache is pruned after the run, so if one run uses more files than `--cdn-cache-max-size` allows, some of the files it just used are deleted and the next run downloads them again. A normal parse stays under the default (a parse with every extractor and images uses about 600 MB), but an online [`casc-extract`](#casc-extract) with a broad `-i, --include-filter` (such as `**/*` or `**/*.dds`) can use well over 5 GB. Raise `--cdn-cache-max-size` for such runs, or set it to `0`, to keep their files.
+The cache is pruned after the run, so if one run uses more files than `--cdn-cache-max-size` allows, some of the files it just used are deleted and the next run downloads them again. A normal parse stays under the default (a parse with every extractor and images uses about 600 MiB), but an online [`casc-extract`](#casc-extract) with a broad `-i, --include-filter` (such as `**/*` or `**/*.dds`) can use well over 5 GiB. Raise `--cdn-cache-max-size` for such runs, or set it to `0`, to keep their files.
 
 `--no-cdn-cache` disables the cache, so every file is downloaded again each run and nothing is kept. The `cdn-cache` directory is left as it is and is not pruned. It cannot be used with the other two options.
 
 These options can only be used with the `online` storage type.
 
-Example command that keeps the cache under 2 GB:
+Example command that keeps the cache under 2 GiB:
 ```
 online -e hero --cdn-cache-max-size 2048
 ```
@@ -451,10 +451,10 @@ OPTIONS:
     -e, --exclude-filter <PATTERN>                       Glob pattern to exclude file paths from extraction (can be specified multiple times)
         --flatten                                        Extract all files into a single directory instead of preserving the directory structure
         --duplicates <MODE>                              How to handle duplicate file names (--flatten option only, defaults to error)
-    -t, --threads <NUMBER>                    -1         Number of threads for file extraction (defaults to max processors)
+    -c, --concurrency <NUMBER>                           Number of files extracted at a time (defaults to -1, which is max processors, or 16 for online)
         --http-timeout <SECONDS>              15         Timeout in seconds for HTTP requests, 0 for infinite timeout
         --no-cdn-cache                                   Disable keeping downloaded files in the cdn-cache directory, so every file is downloaded again (online storage-type only)
-        --cdn-cache-max-size <MB>                        Most megabytes the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit (online storage-type only)
+        --cdn-cache-max-size <SIZE>                      Most MiB (1024 x 1024 bytes) the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit (online storage-type only)
         --cdn-cache-max-unused-days <DAYS>               Days a file in the cdn-cache directory can go unused before it is deleted, 0 for no limit (online storage-type only)
     -o, --output-path <PATH>                             Output directory for extracted files (defaults to current directory)
 ```
