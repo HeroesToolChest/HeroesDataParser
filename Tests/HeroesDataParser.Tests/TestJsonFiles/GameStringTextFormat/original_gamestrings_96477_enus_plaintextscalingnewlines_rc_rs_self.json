@@ -9,6 +9,7 @@
     "gameStringText": {
       "locale": "ENUS",
       "textType": "PlainTextWithScalingWithNewlines",
+      "hasLevelExpressions": false,
       "constantVars": {
         "replaced": true,
         "preserved": false

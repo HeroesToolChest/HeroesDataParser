@@ -38,6 +38,7 @@ public class GameStringSerializerServiceTests
             "dataTypes": [],
             "gameStringText": {
               "locale": "ENUS",
+              "hasLevelExpressions": false,
               "constantVars": {
                 "replaced": false,
                 "preserved": false
@@ -93,6 +94,7 @@ public class GameStringSerializerServiceTests
             "dataTypes": [],
             "gameStringText": {
               "locale": "ENUS",
+              "hasLevelExpressions": false,
               "constantVars": {
                 "replaced": false,
                 "preserved": false

@@ -89,6 +89,7 @@ public class JsonGameStringFileWriterService : JsonFileWriterBase, IJsonGameStri
             {
                 Locale = Options.CurrentLocale,
                 GameStringTextType = Options.GameStringText.Type,
+                HasLevelExpressions = !Options.GameStringText.RemoveLevelExpressions,
                 ConstantVars =
                 {
                     Replaced = Options.GameStringText.ReplaceFontConstantVars,

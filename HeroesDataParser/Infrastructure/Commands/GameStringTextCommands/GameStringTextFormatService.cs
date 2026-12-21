@@ -113,6 +113,10 @@ public class GameStringTextFormatService : IGameStringTextUpdateService
 
         metaDataProperties.GameStringTextProperties!.GameStringTextType = _options.GameStringTextType;
 
+        // otherwise it stays the same, since formatting can't add the level expressions
+        if (_options.RemoveLevelExpressions)
+            metaDataProperties.GameStringTextProperties.HasLevelExpressions = false;
+
         if (_options.GameStringTextHltConstantRemoveMode != GameStringTextHltRemoveMode.None)
         {
             metaDataProperties.GameStringTextProperties.ConstantVars.Replaced = GetReplaceFontConstantVarsValue();
@@ -151,6 +155,10 @@ public class GameStringTextFormatService : IGameStringTextUpdateService
         RootJsonGameStringElement? rootJsonGameStringElement = jsonDocument.RootElement.Deserialize<RootJsonGameStringElement>(_jsonSerializerOptions)!;
 
         rootJsonGameStringElement.MetaGameStringProperties.GameStringTextProperties!.GameStringTextType = _options.GameStringTextType;
+
+        // otherwise it stays the same, since formatting can't add the level expressions
+        if (_options.RemoveLevelExpressions)
+            rootJsonGameStringElement.MetaGameStringProperties.GameStringTextProperties.HasLevelExpressions = false;
 
         if (_options.GameStringTextHltConstantRemoveMode != GameStringTextHltRemoveMode.None)
         {

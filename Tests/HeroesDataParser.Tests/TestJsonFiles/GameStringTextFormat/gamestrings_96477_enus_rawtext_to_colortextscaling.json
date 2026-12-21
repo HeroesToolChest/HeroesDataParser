@@ -9,6 +9,7 @@
     "gameStringText": {
       "locale": "ENUS",
       "textType": "ColoredTextWithScaling",
+      "hasLevelExpressions": false,
       "constantVars": {
         "replaced": false,
         "preserved": false

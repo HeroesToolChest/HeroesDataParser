@@ -112,6 +112,7 @@ public class JsonDataFileWriterService : JsonFileWriterBase, IJsonDataFileWriter
                 {
                     Locale = Options.CurrentLocale,
                     GameStringTextType = Options.GameStringText.Type,
+                    HasLevelExpressions = !Options.GameStringText.RemoveLevelExpressions,
                     ConstantVars =
                     {
                         Replaced = Options.GameStringText.ReplaceFontConstantVars,

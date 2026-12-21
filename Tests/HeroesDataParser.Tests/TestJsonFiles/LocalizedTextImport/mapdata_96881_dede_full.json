@@ -8,6 +8,7 @@
     "gameStringText": {
       "locale": "DEDE",
       "textType": "RawText",
+      "hasLevelExpressions": false,
       "constantVars": {
         "replaced": false,
         "preserved": false

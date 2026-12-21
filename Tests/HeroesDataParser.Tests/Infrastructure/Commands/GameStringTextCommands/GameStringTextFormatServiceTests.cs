@@ -634,6 +634,7 @@ public class GameStringTextFormatServiceTests
                 "gameStringText": {
                   "locale": "ENUS",
                   "textType": "RawText",
+                  "hasLevelExpressions": true,
                   "constantVars": {
                     "replaced": false,
                     "preserved": false
@@ -677,5 +678,6 @@ public class GameStringTextFormatServiceTests
         using JsonDocument jsonDocument = JsonDocument.Parse(File.ReadAllText(Path.Combine(outputFileDirectory, "gamestrings.json")));
 
         jsonDocument.RootElement.GetProperty("items").GetProperty("ability").GetProperty("fullText").GetProperty("Id|Button|Q").GetString().Should().Be(expected);
+        jsonDocument.RootElement.GetProperty("meta").GetProperty("gameStringText").GetProperty("hasLevelExpressions").GetBoolean().Should().Be(!removeLevelExpressions);
     }
 }

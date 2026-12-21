@@ -91,6 +91,7 @@ public class JsonDataFileWriterServiceTests
             "gameStringText": {
               "locale": "ENUS",
               "textType": "RawText",
+              "hasLevelExpressions": true,
               "constantVars": {
                 "replaced": false,
                 "preserved": false
@@ -227,7 +228,7 @@ public class JsonDataFileWriterServiceTests
         File.Exists(expectedFilePath).Should().BeTrue();
         File.ReadAllText(expectedFilePath).Should().Be(
         """
-        {"meta":{"heroesVersion":"2.23.2345.34566","hdpVersion":"5.0.0","itemsType":"Data","dataType":"HeroData","localizedText":"None","gameStringText":{"locale":"ENUS","textType":"RawText","constantVars":{"replaced":false,"preserved":false},"styleVars":{"replaced":false,"preserved":false}},"totalItems":2},"items":{"hero1":{"unitId":"hero1","franchise":"Starcraft","isMelee":false,"gender":"Male","radius":0,"innerRadius":0,"sight":0,"speed":0,"ratings":{"complexity":1,"damage":1,"survivability":1,"utility":1},"portraits":{"heroSelect":"","leaderboard":"","loading":"","partyPanel":"","target":"","draftScreen":"","partyFrames":[]}},"hero2":{"unitId":"hero2","franchise":"Starcraft","isMelee":false,"gender":"Male","radius":0,"innerRadius":0,"sight":0,"speed":0,"ratings":{"complexity":1,"damage":1,"survivability":1,"utility":1},"portraits":{"heroSelect":"","leaderboard":"","loading":"","partyPanel":"","target":"","draftScreen":"","partyFrames":[]},"armor":{"Hero":{"basic":10,"ability":5,"splash":2}},"summonedUnitIds":["summonedUnit1","summonedUnit2"]}}}
+        {"meta":{"heroesVersion":"2.23.2345.34566","hdpVersion":"5.0.0","itemsType":"Data","dataType":"HeroData","localizedText":"None","gameStringText":{"locale":"ENUS","textType":"RawText","hasLevelExpressions":true,"constantVars":{"replaced":false,"preserved":false},"styleVars":{"replaced":false,"preserved":false}},"totalItems":2},"items":{"hero1":{"unitId":"hero1","franchise":"Starcraft","isMelee":false,"gender":"Male","radius":0,"innerRadius":0,"sight":0,"speed":0,"ratings":{"complexity":1,"damage":1,"survivability":1,"utility":1},"portraits":{"heroSelect":"","leaderboard":"","loading":"","partyPanel":"","target":"","draftScreen":"","partyFrames":[]}},"hero2":{"unitId":"hero2","franchise":"Starcraft","isMelee":false,"gender":"Male","radius":0,"innerRadius":0,"sight":0,"speed":0,"ratings":{"complexity":1,"damage":1,"survivability":1,"utility":1},"portraits":{"heroSelect":"","leaderboard":"","loading":"","partyPanel":"","target":"","draftScreen":"","partyFrames":[]},"armor":{"Hero":{"basic":10,"ability":5,"splash":2}},"summonedUnitIds":["summonedUnit1","summonedUnit2"]}}}
         """);
     }
 
@@ -560,6 +561,7 @@ public class JsonDataFileWriterServiceTests
             "gameStringText": {
               "locale": "DEDE",
               "textType": "RawText",
+              "hasLevelExpressions": true,
               "constantVars": {
                 "replaced": false,
                 "preserved": false
@@ -825,6 +827,7 @@ public class JsonDataFileWriterServiceTests
             "gameStringText": {
               "locale": "DEDE",
               "textType": "RawText",
+              "hasLevelExpressions": true,
               "constantVars": {
                 "replaced": false,
                 "preserved": false
@@ -868,6 +871,40 @@ public class JsonDataFileWriterServiceTests
         """.ReplaceLineEndings("\n"));
     }
 
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task Write_RemoveLevelExpressions_SetsHasLevelExpressions(bool removeLevelExpressions)
+    {
+        // arrange
+        RootOptions rootOptions = new()
+        {
+            OutputDirectory = Path.Combine(TestConstants.TestDirectory, nameof(Write_RemoveLevelExpressions_SetsHasLevelExpressions), $"{removeLevelExpressions}"),
+            CurrentLocale = StormLocale.ENUS,
+            GameStringText = new GameStringTextOptions
+            {
+                RemoveLevelExpressions = removeLevelExpressions,
+            },
+            AppVersion = "6.0.0",
+        };
+
+        _options.Value.Returns(rootOptions);
+
+        JsonSerializerOptionService jsonSerializerOptionService = new(new OptionsWrapper<RootOptions>(rootOptions), _extractedGameStringsService); // create real instance
+        JsonDataFileWriterService service = new(_logger, _options, _console, _serializedDataStoreService, jsonSerializerOptionService, _resultSummaryService);
+
+        SortedDictionary<string, Hero> heroesByElementId = [];
+        heroesByElementId.Add("hero1", new Hero("hero1") { UnitId = "hero1" });
+
+        // act
+        await service.Write(heroesByElementId);
+
+        // assert
+        using JsonDocument jsonDocument = JsonDocument.Parse(File.ReadAllText(Path.Combine(rootOptions.OutputDirectory, "data", $"herodata_{rootOptions.BuildNumber}_enus.json")));
+
+        jsonDocument.RootElement.GetProperty("meta").GetProperty("gameStringText").GetProperty("hasLevelExpressions").GetBoolean().Should().Be(!removeLevelExpressions);
+    }
+
     private static void AssertMapNormal(string expectedNormalFilePath)
     {
         File.Exists(expectedNormalFilePath).Should().BeTrue();
@@ -885,6 +922,7 @@ public class JsonDataFileWriterServiceTests
             "gameStringText": {
               "locale": "ENUS",
               "textType": "RawText",
+              "hasLevelExpressions": true,
               "constantVars": {
                 "replaced": false,
                 "preserved": false

@@ -84,6 +84,9 @@
                 null
               ]
             },
+            "hasLevelExpressions": {
+              "type": "boolean"
+            },
             "constantVars": {
               "type": "object",
               "properties": {

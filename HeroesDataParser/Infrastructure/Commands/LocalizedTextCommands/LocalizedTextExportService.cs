@@ -76,6 +76,7 @@ public class LocalizedTextExportService : ILocalizedTextExportService
             {
                 Locale = meta.GameStringTextProperties!.Locale,
                 GameStringTextType = meta.GameStringTextProperties.GameStringTextType,
+                HasLevelExpressions = meta.GameStringTextProperties.HasLevelExpressions,
                 ConstantVars =
                 {
                     Replaced = meta.GameStringTextProperties.ConstantVars.Replaced,

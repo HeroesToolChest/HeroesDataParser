@@ -404,4 +404,37 @@ public class JsonGameStringFileWriterServiceTests
         _gameStringSerializerService.DidNotReceive().ClearStoredGameStrings();
         File.Exists(expectedFilePath).Should().BeTrue();
     }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task WriteBase_RemoveLevelExpressions_SetsHasLevelExpressions(bool removeLevelExpressions)
+    {
+        // arrange
+        RootOptions rootOptions = new()
+        {
+            OutputDirectory = Path.Combine("tests", nameof(WriteBase_RemoveLevelExpressions_SetsHasLevelExpressions), $"{removeLevelExpressions}"),
+            CurrentLocale = StormLocale.ENUS,
+            GameStringText = new GameStringTextOptions
+            {
+                RemoveLevelExpressions = removeLevelExpressions,
+            },
+            AppVersion = "6.0.0",
+        };
+
+        _options.Value.Returns(rootOptions);
+
+        _gameStringSerializerService.SerializeGameStrings(default!, default!)
+            .ReturnsForAnyArgs("test-serialized-data"u8.ToArray());
+
+        JsonGameStringFileWriterService jsonGameStringFileWriterService = new(_logger, _options, _console, _gameStringSerializerService, _serializedDataStoreService, _jsonSerializerOptionService, _resultSummaryService);
+
+        // act
+        await jsonGameStringFileWriterService.WriteBase();
+
+        // assert
+        _gameStringSerializerService.Received(1).SerializeGameStrings(
+            Arg.Is<MetaGameStringProperties>(x => x.GameStringTextProperties.HasLevelExpressions == !removeLevelExpressions),
+            Arg.Any<JsonSerializerOptions>());
+    }
 }

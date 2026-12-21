@@ -11,6 +11,7 @@
     "gameStringText": {
       "locale": "ENUS",
       "textType": "RawText",
+      "hasLevelExpressions": false,
       "constantVars": {
         "replaced": false,
         "preserved": false

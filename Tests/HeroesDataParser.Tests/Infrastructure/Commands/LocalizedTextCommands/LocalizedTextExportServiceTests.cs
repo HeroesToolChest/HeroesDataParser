@@ -1,4 +1,6 @@
-﻿namespace HeroesDataParser.Infrastructure.Commands.LocalizedTextCommands.Tests;
+﻿using System.Text.Json.Nodes;
+
+namespace HeroesDataParser.Infrastructure.Commands.LocalizedTextCommands.Tests;
 
 [TestClass]
 public class LocalizedTextExportServiceTests
@@ -532,5 +534,73 @@ public class LocalizedTextExportServiceTests
         _console.Output.Should().Contain("New gamestring file");
 
         FileCompare.ShouldBeEqual(Path.Combine(_options.Value.OutputDirectory, "gamestrings_97039_enus_plaintext_all_true_ann.json"), Path.Combine("TestJsonFiles", "LocalizedTextExport", "gamestrings_97039_enus_plaintext_all_true_ann_hero.json"));
+    }
+
+    [TestMethod]
+    public async Task ExportGameStrings_HasLevelExpressionsWithNewGameStringsFile_HasLevelExpressionsIsCopied()
+    {
+        // arrange
+        string testDirectory = Path.Combine(TestConstants.TestDirectory, nameof(ExportGameStrings_HasLevelExpressionsWithNewGameStringsFile_HasLevelExpressionsIsCopied));
+
+        _options.Value.Returns(new LocalizedTextExportOptions()
+        {
+            DataFilePath = CreateDataFileWithLevelExpressions(testDirectory, Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.json")),
+            OutputDirectory = Path.Combine(testDirectory, "output"),
+            ExtractType = ExtractType.Extract,
+            JsonIndent = true,
+            IsNewDataFile = true,
+        });
+
+        _jsonSerializerOptionService.GeneralJsonSerializerOptions.Returns(JsonGeneralSerializerOptions.GetGeneralJsonSerializerOptions());
+
+        LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
+
+        // act
+        await localizedTextExportService.ExportGameStrings();
+
+        // assert
+        using JsonDocument jsonDocument = JsonDocument.Parse(File.ReadAllText(Path.Combine(_options.Value.OutputDirectory, "gamestrings_96477_enus.json")));
+
+        jsonDocument.RootElement.GetProperty("meta").GetProperty("gameStringText").GetProperty("hasLevelExpressions").GetBoolean().Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task ExportGameStrings_OnlyDataFileHasLevelExpressions_DoesNotComplete()
+    {
+        // arrange
+        string testDirectory = Path.Combine(TestConstants.TestDirectory, nameof(ExportGameStrings_OnlyDataFileHasLevelExpressions_DoesNotComplete));
+
+        _options.Value.Returns(new LocalizedTextExportOptions()
+        {
+            DataFilePath = CreateDataFileWithLevelExpressions(testDirectory, Path.Combine("TestJsonFiles", "LocalizedTextExport", "herodata_97039_enus_plaintext_all_true.json")),
+            GameStringFilePath = Path.Combine("TestJsonFiles", "LocalizedTextExport", "gamestrings_97039_enus_plaintext_all_true_ann.json"),
+            OutputDirectory = Path.Combine(testDirectory, "output"),
+            ExtractType = ExtractType.Extract,
+            JsonIndent = true,
+        });
+
+        _jsonSerializerOptionService.GeneralJsonSerializerOptions.Returns(JsonGeneralSerializerOptions.GetGeneralJsonSerializerOptions());
+
+        LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
+
+        // act
+        await localizedTextExportService.ExportGameStrings();
+
+        // assert
+        _console.Output.Should().Contain("The 'gameStringText' properties of the data file does not match");
+    }
+
+    // copies the data file and sets hasLevelExpressions to true
+    private static string CreateDataFileWithLevelExpressions(string testDirectory, string dataFilePath)
+    {
+        JsonNode rootNode = JsonNode.Parse(File.ReadAllText(dataFilePath))!;
+        rootNode["meta"]!["gameStringText"]!["hasLevelExpressions"] = true;
+
+        string newDataFilePath = Path.Combine(testDirectory, "input", Path.GetFileName(dataFilePath));
+
+        Directory.CreateDirectory(Path.GetDirectoryName(newDataFilePath)!);
+        File.WriteAllText(newDataFilePath, rootNode.ToJsonString());
+
+        return newDataFilePath;
     }
 }
