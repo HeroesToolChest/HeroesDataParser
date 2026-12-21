@@ -13,4 +13,6 @@ public class GameStringTextOptions
 
     // should be false if ReplaceFontStylesVars is false
     public bool PreserveFontStyleVars { get; set; }
+
+    public bool RemoveLevelExpressions { get; set; }
 }

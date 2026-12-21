@@ -214,12 +214,14 @@ public class GameStringTextFormatService : IGameStringTextUpdateService
     private void SetSerializationOptions()
     {
         _jsonSerializerOptions.WriteIndented = _options.JsonIndent;
-        _jsonSerializerOptions.Converters.Add(new DisplayGameStringTextConverter(new GameStringTextConverterOptions()
-        {
-            GameStringTextType = _options.GameStringTextType,
-            RemoveHltForConstantTags = _options.GameStringTextHltConstantRemoveMode,
-            RemoveHltForStyleTags = _options.GameStringTextHltStyleRemoveMode,
-        }));
+        _jsonSerializerOptions.Converters.Add(new LevelExpressionGameStringTextConverter(
+            new GameStringTextConverterOptions()
+            {
+                GameStringTextType = _options.GameStringTextType,
+                RemoveHltForConstantTags = _options.GameStringTextHltConstantRemoveMode,
+                RemoveHltForStyleTags = _options.GameStringTextHltStyleRemoveMode,
+            },
+            _options.RemoveLevelExpressions));
         _jsonSerializerOptions.Converters.Add(new GameStringItemDictionaryConverter());
 
         _jsonSerializerOptions.TypeInfoResolver = new HeroesElementResolver()

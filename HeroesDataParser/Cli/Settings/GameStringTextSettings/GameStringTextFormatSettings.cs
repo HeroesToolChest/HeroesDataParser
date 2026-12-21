@@ -22,6 +22,11 @@ public class GameStringTextFormatSettings : GameStringTextSettings
     [DefaultValue(GameStringTextHltRemoveMode.None)]
     public GameStringTextHltRemoveMode HltStyleRemoveMode { get; init; }
 
+    [CommandOption("--remove-level-expressions")]
+    [Description("Remove level expressions, leaving only their values")]
+    [DefaultValue(false)]
+    public bool RemoveLevelExpressions { get; init; }
+
     [CommandOption("-o|--output-path <PATH>")]
     [Description("Output directory for the created file (defaults to the input file's directory)")]
     public DirectoryInfo? OutputDirectory { get; init; }

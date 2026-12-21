@@ -47,6 +47,10 @@ public class RootSettings : CommandSettings, ICDNCacheSettings
     [Description("Preserve style variables in gamestrings")]
     public bool GameStringPreserveStyleVars { get; init; }
 
+    [CommandOption("--gs-remove-level-expressions")]
+    [Description("Remove level expressions in gamestrings, leaving only their values")]
+    public bool GameStringRemoveLevelExpressions { get; init; }
+
     [CommandOption("--localized-text <OPTION>")]
     [Description("Action for gamestring property extraction")]
     [DefaultValue(LocalizedTextOption.None)]

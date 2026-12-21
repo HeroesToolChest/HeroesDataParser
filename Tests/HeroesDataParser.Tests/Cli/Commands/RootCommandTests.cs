@@ -441,6 +441,7 @@ public class RootCommandTests
         rootOptions.GameStringText.ReplaceFontStylesVars.Should().BeFalse();
         rootOptions.GameStringText.PreserveFontConstantVars.Should().BeFalse();
         rootOptions.GameStringText.PreserveFontStyleVars.Should().BeFalse();
+        rootOptions.GameStringText.RemoveLevelExpressions.Should().BeFalse();
         rootOptions.LocalizedText.Should().Be(LocalizedTextOption.None);
         rootOptions.MapSpecificWriterJsonOutputType.Should().Be(MapSpecificWriterJsonOutputType.Patch);
         rootOptions.AllowEmptyMapSpecificPatchFiles.Should().BeFalse();
@@ -721,6 +722,7 @@ public class RootCommandTests
             "--gs-replace-style-vars",
             "--gs-preserve-constant-vars",
             "--gs-preserve-style-vars",
+            "--gs-remove-level-expressions",
         ],
         TestContext.CancellationToken);
 
@@ -732,6 +734,7 @@ public class RootCommandTests
         rootOptions.GameStringText.ReplaceFontStylesVars.Should().BeTrue();
         rootOptions.GameStringText.PreserveFontConstantVars.Should().BeTrue();
         rootOptions.GameStringText.PreserveFontStyleVars.Should().BeTrue();
+        rootOptions.GameStringText.RemoveLevelExpressions.Should().BeTrue();
     }
 
     [TestMethod]

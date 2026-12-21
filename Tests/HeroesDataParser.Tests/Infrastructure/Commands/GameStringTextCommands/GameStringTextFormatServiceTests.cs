@@ -598,17 +598,24 @@ public class GameStringTextFormatServiceTests
     }
 
     [TestMethod]
-    [DataRow(GameStringTextType.RawText, "Deals <c val=\"#TooltipNumbers\">{{153:scaled(153,0.0400390625):0}}</c><c val=\"#ColorGray\">~~0.04~~</c> damage.<n/>Slows.")]
-    [DataRow(GameStringTextType.PlainText, "Deals 153 damage. Slows.")]
-    [DataRow(GameStringTextType.PlainTextWithNewlines, "Deals 153 damage.<n/>Slows.")]
-    [DataRow(GameStringTextType.PlainTextWithScaling, "Deals 153 (+4% per level) damage. Slows.")]
-    [DataRow(GameStringTextType.PlainTextWithScalingWithNewlines, "Deals 153 (+4% per level) damage.<n/>Slows.")]
-    [DataRow(GameStringTextType.ColoredText, "Deals <c val=\"#TooltipNumbers\">153</c> damage.<n/>Slows.")]
-    [DataRow(GameStringTextType.ColoredTextWithScaling, "Deals <c val=\"#TooltipNumbers\">153</c><c val=\"#ColorGray\"> (+4% per level)</c> damage.<n/>Slows.")]
-    public async Task FormatGameStringText_RawTextWithLevelExpression_IsOnlyKeptInRawText(GameStringTextType gameStringTextType, string expected)
+    [DataRow(GameStringTextType.RawText, false, "Deals <c val=\"#TooltipNumbers\">{{153:scaled(153,0.0400390625):0}}</c><c val=\"#ColorGray\">~~0.04~~</c> damage.<n/>Slows.")]
+    [DataRow(GameStringTextType.PlainText, false, "Deals {{153:scaled(153,0.0400390625):0}} damage. Slows.")]
+    [DataRow(GameStringTextType.PlainTextWithNewlines, false, "Deals {{153:scaled(153,0.0400390625):0}} damage.<n/>Slows.")]
+    [DataRow(GameStringTextType.PlainTextWithScaling, false, "Deals {{153:scaled(153,0.0400390625):0}} (+4% per level) damage. Slows.")]
+    [DataRow(GameStringTextType.PlainTextWithScalingWithNewlines, false, "Deals {{153:scaled(153,0.0400390625):0}} (+4% per level) damage.<n/>Slows.")]
+    [DataRow(GameStringTextType.ColoredText, false, "Deals <c val=\"#TooltipNumbers\">{{153:scaled(153,0.0400390625):0}}</c> damage.<n/>Slows.")]
+    [DataRow(GameStringTextType.ColoredTextWithScaling, false, "Deals <c val=\"#TooltipNumbers\">{{153:scaled(153,0.0400390625):0}}</c><c val=\"#ColorGray\"> (+4% per level)</c> damage.<n/>Slows.")]
+    [DataRow(GameStringTextType.RawText, true, "Deals <c val=\"#TooltipNumbers\">153</c><c val=\"#ColorGray\">~~0.04~~</c> damage.<n/>Slows.")]
+    [DataRow(GameStringTextType.PlainText, true, "Deals 153 damage. Slows.")]
+    [DataRow(GameStringTextType.PlainTextWithNewlines, true, "Deals 153 damage.<n/>Slows.")]
+    [DataRow(GameStringTextType.PlainTextWithScaling, true, "Deals 153 (+4% per level) damage. Slows.")]
+    [DataRow(GameStringTextType.PlainTextWithScalingWithNewlines, true, "Deals 153 (+4% per level) damage.<n/>Slows.")]
+    [DataRow(GameStringTextType.ColoredText, true, "Deals <c val=\"#TooltipNumbers\">153</c> damage.<n/>Slows.")]
+    [DataRow(GameStringTextType.ColoredTextWithScaling, true, "Deals <c val=\"#TooltipNumbers\">153</c><c val=\"#ColorGray\"> (+4% per level)</c> damage.<n/>Slows.")]
+    public async Task FormatGameStringText_RawTextWithLevelExpression_IsOnlyRemovedWithOption(GameStringTextType gameStringTextType, bool removeLevelExpressions, string expected)
     {
         // arrange
-        string testDirectory = Path.Combine(TestConstants.TestDirectory, nameof(FormatGameStringText_RawTextWithLevelExpression_IsOnlyKeptInRawText), $"{gameStringTextType}");
+        string testDirectory = Path.Combine(TestConstants.TestDirectory, nameof(FormatGameStringText_RawTextWithLevelExpression_IsOnlyRemovedWithOption), $"{gameStringTextType}_{removeLevelExpressions}");
         string inputFilePath = Path.Combine(testDirectory, "input", "gamestrings.json");
         string outputFileDirectory = Path.Combine(testDirectory, "output");
 
@@ -650,6 +657,7 @@ public class GameStringTextFormatServiceTests
         _options.Value.Returns(new GameStringTextFormatOptions()
         {
             GameStringTextType = gameStringTextType,
+            RemoveLevelExpressions = removeLevelExpressions,
             GameStringTextHltConstantRemoveMode = GameStringTextHltRemoveMode.None,
             GameStringTextHltStyleRemoveMode = GameStringTextHltRemoveMode.None,
             FilePath = inputFilePath,

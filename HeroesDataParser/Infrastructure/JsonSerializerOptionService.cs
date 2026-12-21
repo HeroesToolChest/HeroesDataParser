@@ -34,7 +34,7 @@ public class JsonSerializerOptionService : IJsonSerializerOptionService
         {
             WriteIndented = _options.JsonIndent,
         };
-        _jsonSerializerDataOptions.Converters.Add(new DisplayGameStringTextConverter(new GameStringTextConverterOptions() { GameStringTextType = _options.GameStringText.Type }));
+        _jsonSerializerDataOptions.Converters.Add(new LevelExpressionGameStringTextConverter(new GameStringTextConverterOptions() { GameStringTextType = _options.GameStringText.Type }, _options.GameStringText.RemoveLevelExpressions));
         _jsonSerializerDataOptions.TypeInfoResolver = new HeroesElementResolver()
         {
             Modifiers =
@@ -61,7 +61,7 @@ public class JsonSerializerOptionService : IJsonSerializerOptionService
             Converters =
             {
                 new JsonStringEnumConverter(),
-                new DisplayGameStringTextConverter(new GameStringTextConverterOptions() { GameStringTextType = _options.GameStringText.Type }),
+                new LevelExpressionGameStringTextConverter(new GameStringTextConverterOptions() { GameStringTextType = _options.GameStringText.Type }, _options.GameStringText.RemoveLevelExpressions),
                 new HeroesDataVersionConverter(),
                 new GameStringItemDictionaryConverter(),
             },

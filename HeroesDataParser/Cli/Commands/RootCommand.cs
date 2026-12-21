@@ -136,6 +136,7 @@ public class RootCommand : AsyncCommand<RootSettings>
         _options.GameStringText.ReplaceFontStylesVars = settings.GameStringReplaceStyleVars;
         _options.GameStringText.PreserveFontConstantVars = settings.GameStringPreserveConstantVars;
         _options.GameStringText.PreserveFontStyleVars = settings.GameStringPreserveStyleVars;
+        _options.GameStringText.RemoveLevelExpressions = settings.GameStringRemoveLevelExpressions;
 
         if (settings.GameStringPreserveConstantVars || settings.GameStringPreserveStyleVars)
             _options.GameStringText.ReplaceFontStylesVars = true;

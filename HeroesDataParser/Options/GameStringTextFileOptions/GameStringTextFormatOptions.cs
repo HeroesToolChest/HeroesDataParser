@@ -10,6 +10,8 @@ public class GameStringTextFormatOptions
 
     public GameStringTextHltRemoveMode GameStringTextHltStyleRemoveMode { get; set; }
 
+    public bool RemoveLevelExpressions { get; set; }
+
     public string OutputDirectory { get; set; } = ".";
 
     public bool AllowOverwrite { get; set; }

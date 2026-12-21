@@ -182,6 +182,7 @@ public class GameStringTextUpdateCommandTests
         gameStringTextUpdateOptions.AllowOverwrite.Should().BeTrue();
         gameStringTextUpdateOptions.GameStringTextHltConstantRemoveMode.Should().Be(GameStringTextHltRemoveMode.None);
         gameStringTextUpdateOptions.GameStringTextHltStyleRemoveMode.Should().Be(GameStringTextHltRemoveMode.None);
+        gameStringTextUpdateOptions.RemoveLevelExpressions.Should().BeFalse();
         gameStringTextUpdateOptions.JsonIndent.Should().BeTrue();
         gameStringTextUpdateOptions.IsNewFile.Should().BeFalse();
     }
@@ -215,11 +216,12 @@ public class GameStringTextUpdateCommandTests
         gameStringTextUpdateOptions.AllowOverwrite.Should().BeFalse();
         gameStringTextUpdateOptions.GameStringTextHltConstantRemoveMode.Should().Be(GameStringTextHltRemoveMode.None);
         gameStringTextUpdateOptions.GameStringTextHltStyleRemoveMode.Should().Be(GameStringTextHltRemoveMode.None);
+        gameStringTextUpdateOptions.RemoveLevelExpressions.Should().BeFalse();
         gameStringTextUpdateOptions.IsNewFile.Should().BeTrue();
     }
 
     [TestMethod]
-    public async Task GameStringTextUpdateCommand_HasHltOptions_ReturnsSuccess()
+    public async Task GameStringTextUpdateCommand_HasTextOptions_ReturnsSuccess()
     {
         // arrange
         GameStringTextFormatOptions gameStringTextUpdateOptions = new();
@@ -236,6 +238,7 @@ public class GameStringTextUpdateCommandTests
             Path.Combine("TestJsonFiles", "herodata_96477_enus_rawtext.json"), "1",
             "--hlt-constant-mode", "1",
             "--hlt-style-mode", "2",
+            "--remove-level-expressions",
             "-o", "TestXmlFiles",
         ],
         TestContext.CancellationToken);
@@ -249,6 +252,7 @@ public class GameStringTextUpdateCommandTests
         gameStringTextUpdateOptions.AllowOverwrite.Should().BeFalse();
         gameStringTextUpdateOptions.GameStringTextHltConstantRemoveMode.Should().Be(GameStringTextHltRemoveMode.Remove);
         gameStringTextUpdateOptions.GameStringTextHltStyleRemoveMode.Should().Be(GameStringTextHltRemoveMode.RemoveAndUndo);
+        gameStringTextUpdateOptions.RemoveLevelExpressions.Should().BeTrue();
         gameStringTextUpdateOptions.IsNewFile.Should().BeTrue();
     }
 

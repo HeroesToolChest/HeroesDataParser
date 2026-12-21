@@ -27,6 +27,7 @@ public class GameStringTextFormatCommand : AsyncCommand<GameStringTextFormatSett
         _options.GameStringTextType = settings.GameStringTextType;
         _options.GameStringTextHltConstantRemoveMode = settings.HltConstantRemoveMode;
         _options.GameStringTextHltStyleRemoveMode = settings.HltStyleRemoveMode;
+        _options.RemoveLevelExpressions = settings.RemoveLevelExpressions;
 
         if (settings.OutputDirectory is null)
             _options.OutputDirectory = settings.FilePath.DirectoryName ?? ".";
