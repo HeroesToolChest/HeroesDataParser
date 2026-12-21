@@ -285,11 +285,13 @@ Specifies the format of the strings that are parsed from the gamestring files. D
 Some of these may require additional parsing for a friendly readable output. Visit the [wiki page](https://github.com/HeroesToolChest/HeroesDataParser/wiki/Parsing-GameStrings) for parsing tips.
 
 `0` - `RawText`  
-The raw output of the gamestring. Contains xml tags, scaling data `~~x~~`, and newlines `<n/>`. It can also contain error tags `##ERROR##`.
+The raw output of the gamestring. Contains xml tags, level expressions, scaling data `~~x~~`, and newlines `<n/>`. It can also contain error tags `##ERROR##`.
+
+A value that changes with the hero's level is written as a level expression, `{{value:formula:precision}}`. The `value` is what the tooltip shows at level 0. The `formula` and `precision` are for working out the value at any level, see [Scaled Values at a Level](https://github.com/HeroesToolChest/HeroesDataParser/wiki/Scaled-Values-at-a-Level). If the formula is not known, only the value is written. This is the only format that has the level expressions, the others have just the value.
 
 Example:  
 ```
-Fires a laser that deals <c val="#TooltipNumbers">200</c><c val="#ColorGray">~~0.04~~</c> damage.<n/>Does not affect minions.
+Fires a laser that deals <c val="#TooltipNumbers">{{200:scaled(200,0.0400390625):0}}</c><c val="#ColorGray">~~0.04~~</c> damage.<n/>Does not affect minions.
 ```
 
 `1` - `PlainText`   
@@ -451,7 +453,7 @@ OPTIONS:
     -e, --exclude-filter <PATTERN>                       Glob pattern to exclude file paths from extraction (can be specified multiple times)
         --flatten                                        Extract all files into a single directory instead of preserving the directory structure
         --duplicates <MODE>                              How to handle duplicate file names (--flatten option only, defaults to error)
-    -c, --concurrency <NUMBER>                           Number of files extracted at a time (defaults to -1, which is max processors, or 16 for online)
+    -c, --concurrency <NUMBER>                -1         Number of files extracted at a time (defaults to max processors, or 16 for online)
         --http-timeout <SECONDS>              15         Timeout in seconds for HTTP requests, 0 for infinite timeout
         --no-cdn-cache                                   Disable keeping downloaded files in the cdn-cache directory, so every file is downloaded again (online storage-type only)
         --cdn-cache-max-size <SIZE>                      Most MiB (1024 x 1024 bytes) the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit (online storage-type only)
@@ -591,7 +593,7 @@ Overwriting an existing file with the created file is not allowed by default, en
 > [!NOTE]
 > Although it is allowed to format _from_ and _to_ any gamestring format types, some conversions are not reversible or may not produce the expected result. 
 > 
-> For example, if a file with gamestrings in `RawText` format is converted to `PlainText`, the gamestrings cannot be converted back to `RawText` since the necessary information (such as xml tags and scaling data) is lost during the conversion.
+> For example, if a file with gamestrings in `RawText` format is converted to `PlainText`, the gamestrings cannot be converted back to `RawText` since the necessary information (such as xml tags, level expressions, and scaling data) is lost during the conversion.
 > Likewise, converting from `ColoredText` to `ColoredTextWithScaling` will not add scaling data since that information is not present in the `ColoredText` format.
 > 
 > This command is therefore best used to convert from `RawText` to any other format.
