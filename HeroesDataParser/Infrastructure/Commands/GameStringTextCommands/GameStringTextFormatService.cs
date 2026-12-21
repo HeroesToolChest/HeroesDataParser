@@ -214,7 +214,7 @@ public class GameStringTextFormatService : IGameStringTextUpdateService
     private void SetSerializationOptions()
     {
         _jsonSerializerOptions.WriteIndented = _options.JsonIndent;
-        _jsonSerializerOptions.Converters.Add(new GameStringTextConverter(new GameStringTextConverterOptions()
+        _jsonSerializerOptions.Converters.Add(new DisplayGameStringTextConverter(new GameStringTextConverterOptions()
         {
             GameStringTextType = _options.GameStringTextType,
             RemoveHltForConstantTags = _options.GameStringTextHltConstantRemoveMode,

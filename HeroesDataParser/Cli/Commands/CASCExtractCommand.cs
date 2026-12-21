@@ -5,7 +5,6 @@ public class CASCExtractCommand : AsyncCommand<CASCExtractSettings>
     private const string HdpFilter = ":hdp:";
     private static readonly string[] _specialFilters = [CASCExtractSettings.AllIncludePattern, HdpFilter];
 
-    private readonly IAnsiConsole _console;
     private readonly ILogger<CASCExtractCommand> _logger;
     private readonly CASCExtractOptions _options;
     private readonly HttpClientOptions _httpClientOptions;
@@ -13,14 +12,12 @@ public class CASCExtractCommand : AsyncCommand<CASCExtractSettings>
     private readonly ICASCExtractService _cascExtractService;
 
     public CASCExtractCommand(
-        IAnsiConsole console,
         ILogger<CASCExtractCommand> logger,
         IOptions<CASCExtractOptions> options,
         IOptions<HttpClientOptions> httpClientOptions,
         IOptions<CDNCacheOptions> cdnCacheOptions,
         ICASCExtractService cascExtractService)
     {
-        _console = console;
         _logger = logger;
         _options = options.Value;
         _httpClientOptions = httpClientOptions.Value;
@@ -31,12 +28,6 @@ public class CASCExtractCommand : AsyncCommand<CASCExtractSettings>
     public override async Task<int> ExecuteAsync(CommandContext context, CASCExtractSettings settings, CancellationToken cancellationToken)
     {
         _logger.LogInformation("Starting {CommandName}", nameof(CASCExtractCommand));
-
-        if (settings.Threads is not null)
-        {
-            _logger.LogWarning("{DeprecatedOption} is deprecated, use {Option} instead", CASCExtractSettings.DeprecatedThreadsOption, CASCExtractSettings.ConcurrencyOption);
-            _console.MarkupLineInterpolated($"[yellow]Warning: {CASCExtractSettings.DeprecatedThreadsOption} is deprecated and will be removed in a future version, use {CASCExtractSettings.ConcurrencyOption} instead[/]");
-        }
 
         SetOptions(settings);
 
@@ -77,7 +68,7 @@ public class CASCExtractCommand : AsyncCommand<CASCExtractSettings>
         _options.IncludeFilters.UnionWith(settings.IncludeFilters.Except(_specialFilters).Select(x => x.Replace('\\', '/')));
         _options.ExcludeFilters = new HashSet<string>(settings.ExcludeFilters, StringComparer.OrdinalIgnoreCase);
 
-        _options.Concurrency = settings.EffectiveConcurrency;
+        _options.Concurrency = settings.Concurrency;
 
         if (settings.OutputDirectory is not null)
             _options.OutputDirectory = settings.OutputDirectory.FullName;

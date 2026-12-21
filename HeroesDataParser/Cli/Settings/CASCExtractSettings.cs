@@ -5,8 +5,6 @@ namespace HeroesDataParser.Cli.Settings;
 public class CASCExtractSettings : CommandSettings, ICDNCacheSettings
 {
     public const string AllIncludePattern = "**/*";
-    public const string ConcurrencyOption = "--concurrency";
-    public const string DeprecatedThreadsOption = "--threads";
 
     [CommandArgument(0, "<storage-type>")]
     [Description("Storage type to load from (game or online)")]
@@ -38,22 +36,10 @@ public class CASCExtractSettings : CommandSettings, ICDNCacheSettings
     [Description("How to handle duplicate file names (--flatten option only, defaults to error)")]
     public CascExtractDuplicateHandling? DuplicateHandling { get; init; }
 
-    // no DefaultValue, so it is null when it is not given and an explicit -1 can be told apart from the default (it cannot be given with --threads).
-    // the help shows no default for it, so the description gives it
-    [CommandOption("-c|" + ConcurrencyOption + " <NUMBER>")]
-    [Description("Number of files extracted at a time (defaults to -1, which is max processors, or 16 for online)")]
-    public int? Concurrency { get; init; }
-
-    // deprecated in 5.3 for --concurrency, as it is the number of files extracted at a time, not a number of threads. To be removed in 6.0.
-    // hidden from the help, but still accepted, so existing scripts keep working. Null when it is not given
-    [CommandOption("-t|" + DeprecatedThreadsOption + " <NUMBER>", IsHidden = true)]
-    [Description("Deprecated, use " + ConcurrencyOption + " instead")]
-    public int? Threads { get; init; }
-
-    /// <summary>
-    /// Gets the number of files extracted at a time, from <see cref="Concurrency"/> or the deprecated <see cref="Threads"/>, -1 for the default.
-    /// </summary>
-    public int EffectiveConcurrency => Concurrency ?? Threads ?? -1;
+    [CommandOption("-c|--concurrency <NUMBER>")]
+    [Description("Number of files extracted at a time (defaults to max processors, or 16 for online)")]
+    [DefaultValue(-1)]
+    public int Concurrency { get; init; }
 
     [CommandOption("--http-timeout <SECONDS>")]
     [Description("Timeout in seconds for HTTP requests, 0 for infinite timeout")]
@@ -103,11 +89,8 @@ public class CASCExtractSettings : CommandSettings, ICDNCacheSettings
         if (DuplicateHandling is not null && !Flatten)
             return ValidationResult.Error("--duplicates is only valid when --flatten is specified");
 
-        if (Threads is not null && Concurrency is not null)
-            return ValidationResult.Error($"{DeprecatedThreadsOption} and {ConcurrencyOption} cannot both be specified, use only {ConcurrencyOption}");
-
-        if (EffectiveConcurrency == 0 || EffectiveConcurrency < -1)
-            return ValidationResult.Error($"{(Threads is not null ? DeprecatedThreadsOption : ConcurrencyOption)} must be -1 or a positive integer");
+        if (Concurrency == 0 || Concurrency < -1)
+            return ValidationResult.Error("--concurrency must be -1 or a positive integer");
 
         if (HttpTimeout < 0)
             return ValidationResult.Error("--http-timeout must be 0 or a positive integer");

@@ -596,4 +596,78 @@ public class GameStringTextFormatServiceTests
 
         newFileContent.Should().BeEquivalentTo(comparedToText);
     }
+
+    [TestMethod]
+    [DataRow(GameStringTextType.RawText, "Deals <c val=\"#TooltipNumbers\">{{153:scaled(153,0.0400390625):0}}</c><c val=\"#ColorGray\">~~0.04~~</c> damage.<n/>Slows.")]
+    [DataRow(GameStringTextType.PlainText, "Deals 153 damage. Slows.")]
+    [DataRow(GameStringTextType.PlainTextWithNewlines, "Deals 153 damage.<n/>Slows.")]
+    [DataRow(GameStringTextType.PlainTextWithScaling, "Deals 153 (+4% per level) damage. Slows.")]
+    [DataRow(GameStringTextType.PlainTextWithScalingWithNewlines, "Deals 153 (+4% per level) damage.<n/>Slows.")]
+    [DataRow(GameStringTextType.ColoredText, "Deals <c val=\"#TooltipNumbers\">153</c> damage.<n/>Slows.")]
+    [DataRow(GameStringTextType.ColoredTextWithScaling, "Deals <c val=\"#TooltipNumbers\">153</c><c val=\"#ColorGray\"> (+4% per level)</c> damage.<n/>Slows.")]
+    public async Task FormatGameStringText_RawTextWithLevelExpression_IsOnlyKeptInRawText(GameStringTextType gameStringTextType, string expected)
+    {
+        // arrange
+        string testDirectory = Path.Combine(TestConstants.TestDirectory, nameof(FormatGameStringText_RawTextWithLevelExpression_IsOnlyKeptInRawText), $"{gameStringTextType}");
+        string inputFilePath = Path.Combine(testDirectory, "input", "gamestrings.json");
+        string outputFileDirectory = Path.Combine(testDirectory, "output");
+
+        Directory.CreateDirectory(Path.GetDirectoryName(inputFilePath)!);
+        File.WriteAllText(
+            inputFilePath,
+            """
+            {
+              "meta": {
+                "heroesVersion": "2.55.15.96477",
+                "hdpVersion": "6.0.0",
+                "itemsType": "GameStrings",
+                "dataTypes": [
+                  "HeroData"
+                ],
+                "gameStringText": {
+                  "locale": "ENUS",
+                  "textType": "RawText",
+                  "constantVars": {
+                    "replaced": false,
+                    "preserved": false
+                  },
+                  "styleVars": {
+                    "replaced": false,
+                    "preserved": false
+                  }
+                }
+              },
+              "items": {
+                "ability": {
+                  "fullText": {
+                    "Id|Button|Q": "Deals <c val=\"#TooltipNumbers\">{{153:scaled(153,0.0400390625):0}}</c><c val=\"#ColorGray\">~~0.04~~</c> damage.<n/>Slows."
+                  }
+                }
+              }
+            }
+            """);
+
+        _options.Value.Returns(new GameStringTextFormatOptions()
+        {
+            GameStringTextType = gameStringTextType,
+            GameStringTextHltConstantRemoveMode = GameStringTextHltRemoveMode.None,
+            GameStringTextHltStyleRemoveMode = GameStringTextHltRemoveMode.None,
+            FilePath = inputFilePath,
+            OutputDirectory = outputFileDirectory,
+            IsNewFile = true,
+            JsonIndent = true,
+        });
+
+        _jsonSerializerOptionService.GeneralJsonSerializerOptions.Returns(JsonGeneralSerializerOptions.GetGeneralJsonSerializerOptions());
+
+        GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
+
+        // act
+        await gameStringTextFormatService.FormatGameStringText();
+
+        // assert
+        using JsonDocument jsonDocument = JsonDocument.Parse(File.ReadAllText(Path.Combine(outputFileDirectory, "gamestrings.json")));
+
+        jsonDocument.RootElement.GetProperty("items").GetProperty("ability").GetProperty("fullText").GetProperty("Id|Button|Q").GetString().Should().Be(expected);
+    }
 }
