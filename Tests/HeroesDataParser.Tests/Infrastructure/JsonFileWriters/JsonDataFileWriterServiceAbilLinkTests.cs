@@ -51,7 +51,7 @@ public class JsonDataFileWriterServiceAbilLinkTests
             {
               "meta": {
                 "heroesVersion": "2.23.2345.34566",
-                "hdpVersion": "5.3.0",
+                "hdpVersion": "6.0.0",
                 "itemsType": "Data",
                 "dataType": "AbilLinkData",
                 "localizedText": "None",
@@ -218,7 +218,7 @@ public class JsonDataFileWriterServiceAbilLinkTests
                 Build = 34566,
                 IsPtr = false,
             },
-            AppVersion = "5.3.0",
+            AppVersion = "6.0.0",
             JsonIndent = true,
         };
     }

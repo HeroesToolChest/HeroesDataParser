@@ -140,9 +140,6 @@ public class CASCExtractCommandTests
     [DataRow("--concurrency", 0)]
     [DataRow("--concurrency", -2)]
     [DataRow("-c", 0)]
-    [DataRow("--threads", 0)]
-    [DataRow("--threads", -2)]
-    [DataRow("-t", 0)]
     public void CASCExtractCommand_InvalidConcurrency_ReturnsError(string option, int num)
     {
         // arrange
@@ -158,35 +155,8 @@ public class CASCExtractCommandTests
         ]);
 
         // assert
-        string optionName = option is "--concurrency" or "-c" ? "--concurrency" : "--threads";
-
         result.ExitCode.Should().Be(-1);
-        result.Output.Should().Contain($"{optionName} must be -1 or a positive");
-    }
-
-    [TestMethod]
-    [DataRow("--threads", "4", "--concurrency", "8")]
-    [DataRow("-t", "4", "-c", "8")]
-    [DataRow("--threads", "4", "--concurrency", "-1")]
-    [DataRow("--threads", "-1", "-c", "-1")]
-    public void CASCExtractCommand_ThreadsAndConcurrency_ReturnsError(string threadsOption, string threads, string concurrencyOption, string concurrency)
-    {
-        // arrange
-        CommandAppTester app = new();
-        app.SetDefaultCommand<CASCExtractCommand>();
-
-        // act
-        CommandAppResult result = app.Run(
-        [
-            "online",
-            "-d", "mods",
-            threadsOption, threads,
-            concurrencyOption, concurrency,
-        ]);
-
-        // assert
-        result.ExitCode.Should().Be(-1);
-        result.Output.Should().Contain("--threads and --concurrency cannot both be specified");
+        result.Output.Should().Contain("--concurrency must be -1 or a positive");
     }
 
     [TestMethod]
@@ -483,55 +453,28 @@ public class CASCExtractCommandTests
         await AssertCommandSuccessful(result);
 
         cascExtractOptions.Concurrency.Should().Be(concurrency);
-        result.Output.Should().NotContain("deprecated");
     }
 
     [TestMethod]
     [DataRow("--threads")]
     [DataRow("-t")]
-    public async Task CASCExtractCommand_DeprecatedThreads_SetsConcurrencyAndWarns(string option)
-    {
-        // arrange
-        CASCExtractOptions cascExtractOptions = new();
-        _options.Value.Returns(cascExtractOptions);
-
-        HttpClientOptions httpClientOptions = new();
-        _httpClientOptions.Value.Returns(httpClientOptions);
-
-        TypeRegistrar registrar = new(GetServiceCollection());
-
-        CommandAppTester app = new(registrar);
-        app.SetDefaultCommand<CASCExtractCommand>();
-
-        // act
-        CommandAppResult result = await app.RunAsync(
-        [
-            "online",
-            "-d", "mods",
-            option, "4",
-            "-o", "TestXmlFiles",
-        ],
-        TestContext.CancellationToken);
-
-        // assert
-        await AssertCommandSuccessful(result);
-
-        cascExtractOptions.Concurrency.Should().Be(4);
-        result.Output.Should().Contain("--threads is deprecated").And.Contain("use --concurrency instead");
-    }
-
-    [TestMethod]
-    public void CASCExtractCommand_DeprecatedThreadsHiddenFromHelp_ShowsConcurrencyOnly()
+    public void CASCExtractCommand_RemovedThreadsOption_IsUnknownOption(string option)
     {
         // arrange
         CommandAppTester app = new();
         app.SetDefaultCommand<CASCExtractCommand>();
+        app.Configure(config => config.Settings.StrictParsing = true);
 
         // act
-        CommandAppResult result = app.Run(["--help"]);
+        CommandAppResult result = app.Run(
+        [
+            "online",
+            option, "4",
+        ]);
 
         // assert
-        result.Output.Should().Contain("-c, --concurrency").And.NotContain("--threads");
+        result.ExitCode.Should().Be(-1);
+        result.Output.Should().Contain("Unknown option");
     }
 
     [TestMethod]
