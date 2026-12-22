@@ -116,6 +116,7 @@ OPTIONS:
         --gs-replace-style-vars                          Replace font style variables in gamestrings with color hex values
         --gs-preserve-constant-vars                      Preserve constant variables in gamestrings
         --gs-preserve-style-vars                         Preserve style variables in gamestrings
+        --gs-remove-level-expressions                    Remove level expressions in gamestrings, leaving only their values
         --localized-text <OPTION>             None       Action for gamestring property extraction
         --no-map-specific                                Disable map-specific JSON file creation when map extractor is specified
         --map-specific-json-output <TYPE>     Patch      Action to handle map-specific JSON file creation
@@ -284,14 +285,14 @@ Specifies the format of the strings that are parsed from the gamestring files. D
 
 Some of these may require additional parsing for a friendly readable output. Visit the [wiki page](https://github.com/HeroesToolChest/HeroesDataParser/wiki/Parsing-GameStrings) for parsing tips.
 
+In all of the formats, a value that changes with the hero's level is written as a level expression, `{{value:formula:precision}}`. The `value` is what the tooltip shows at level 0. The `formula` and `precision` are for working out the value at any level, see [Scaled Values at a Level](https://github.com/HeroesToolChest/HeroesDataParser/wiki/Scaled-Values-at-a-Level). If the formula is not known, only the value is written. To write only the values, use [`--gs-remove-level-expressions`](#--gs-remove-level-expressions).
+
 `0` - `RawText`  
 The raw output of the gamestring. Contains xml tags, level expressions, scaling data `~~x~~`, and newlines `<n/>`. It can also contain error tags `##ERROR##`.
 
-A value that changes with the hero's level is written as a level expression, `{{value:formula:precision}}`. The `value` is what the tooltip shows at level 0. The `formula` and `precision` are for working out the value at any level, see [Scaled Values at a Level](https://github.com/HeroesToolChest/HeroesDataParser/wiki/Scaled-Values-at-a-Level). If the formula is not known, only the value is written. This is the only format that has the level expressions, the others have just the value.
-
 Example:  
 ```
-Fires a laser that deals <c val="#TooltipNumbers">{{200:scaled(200,0.0400390625):0}}</c><c val="#ColorGray">~~0.04~~</c> damage.<n/>Does not affect minions.
+Fires a laser that deals <c val="#TooltipNumbers">{{200:scaled(40,0.0400390625)*5:0}}</c><c val="#ColorGray">~~0.04~~</c> damage.<n/>Does not affect minions.
 ```
 
 `1` - `PlainText`   
@@ -299,7 +300,7 @@ No xml tags, scaling info, or newlines. Newlines are replaced with a single spac
 
 Example:  
 ```
-Fires a laser that deals 200 damage. Does not affect minions.
+Fires a laser that deals {{200:scaled(40,0.0400390625)*5:0}} damage. Does not affect minions.
 ```
 
 `2` - `PlainTextWithNewlines`    
@@ -307,7 +308,7 @@ Same as `PlainText` but contains newlines.
 
 Example:  
 ```
-Fires a laser that deals 200 damage.<n/>Does not affect minions.
+Fires a laser that deals {{200:scaled(40,0.0400390625)*5:0}} damage.<n/>Does not affect minions.
 ```
 
 `3` - `PlainTextWithScaling`    
@@ -315,7 +316,7 @@ Same as `PlainText` but contains the scaling info `(+x% per level)`.
 
 Example:  
 ```
-Fires a laser that deals 200 (+4% per level) damage. Does not affect minions.
+Fires a laser that deals {{200:scaled(40,0.0400390625)*5:0}} (+4% per level) damage. Does not affect minions.
 ```
 
 `4` - `PlainTextWithScalingWithNewlines`    
@@ -323,15 +324,15 @@ Same as `PlainTextWithScaling` but contains the newlines.
 
 Example:  
 ```
-Fires a laser that deals 200 (+4% per level) damage.<n/>Does not affect minions.
+Fires a laser that deals {{200:scaled(40,0.0400390625)*5:0}} (+4% per level) damage.<n/>Does not affect minions.
 ```
 
 `5` - `ColoredText`    
-Contains xml tags and newlines, when parsed this is what appears ingame for text and tooltips.
+Contains xml tags and newlines, when parsed (with each level expression replaced by its value) this is what appears ingame for text and tooltips.
 
 Example:  
 ```
-Fires a laser that deals <c val="#TooltipNumbers">200</c> damage.<n/>Does not affect minions.
+Fires a laser that deals <c val="#TooltipNumbers">{{200:scaled(40,0.0400390625)*5:0}}</c> damage.<n/>Does not affect minions.
 ```
 
 `6` - `ColoredTextWithScaling`    
@@ -339,7 +340,7 @@ Same as `ColoredText` but contains the scaling info with a custom constant tag.
 
 Example:  
 ```
-Fires a laser that deals <c val="#TooltipNumbers">200</c><c val="#ColorGray"> (+4% per level)</c> damage.<n/>Does not affect minions.
+Fires a laser that deals <c val="#TooltipNumbers">{{200:scaled(40,0.0400390625)*5:0}}</c><c val="#ColorGray"> (+4% per level)</c> damage.<n/>Does not affect minions.
 ```
 
 ***
@@ -373,6 +374,14 @@ For example, `<c val="#TooltipNumbers">200</c>` would be changed to `<c val="bfd
 For all the style tags `<s>` in a gamestring, the replaced variable will be preserved in a custom `hlt-name` attribute in the tag.
 
 For example, `<s val="StandardTooltipDetails">Mana: 50</s>` would be changed to `<s val="bfd4fd" hlt-name="StandardTooltipDetails">Mana: 50</s>`.
+
+***
+
+### --gs-remove-level-expressions
+Each level expression in a gamestring will be replaced with just its value. This applies to all of the [`-g, --gamestring-text`](#-g---gamestring-text) formats, including `RawText`. The scaling data or info of the format is not changed.
+
+For example, `{{200:scaled(40,0.0400390625)*5:0}}` would be changed to `200`.
+
 ***
 
 ### --localized-text
@@ -576,6 +585,7 @@ OPTIONS:
     -h, --help                                   Prints help information
         --hlt-constant-mode <MODE>    None       Mode for removing hlt-name attributes from constant tags
         --hlt-style-mode <MODE>       None       Mode for removing hlt-name attributes from style tags
+        --remove-level-expressions               Remove level expressions, leaving only their values
     -o, --output-path <PATH>                     Output directory for the created file (defaults to the input file's directory)
         --overwrite                              Allow the created file to overwrite an existing file
         --no-indent                              Disable indentation in output JSON files
@@ -588,12 +598,14 @@ For options `--hlt-constant-mode` and `--hlt-style-mode`, the modes are as follo
 `1` - `Remove` - The `hlt-name` attributes are removed from the tags.  
 `2` - `RemoveAndUndo` - The `val` attribute value is replaced with the `hlt-name` attribute value and the `hlt-name` attribute is removed.
 
+The `--remove-level-expressions` option is the same as the [`--gs-remove-level-expressions`](#--gs-remove-level-expressions) option in the root command.
+
 Overwriting an existing file with the created file is not allowed by default, enable the `--overwrite` option to allow overwriting or specify a different output directory with the `-o, --output-path` option.
 
 > [!NOTE]
 > Although it is allowed to format _from_ and _to_ any gamestring format types, some conversions are not reversible or may not produce the expected result. 
 > 
-> For example, if a file with gamestrings in `RawText` format is converted to `PlainText`, the gamestrings cannot be converted back to `RawText` since the necessary information (such as xml tags, level expressions, and scaling data) is lost during the conversion.
+> For example, if a file with gamestrings in `RawText` format is converted to `PlainText`, the gamestrings cannot be converted back to `RawText` since the necessary information (such as xml tags and scaling data) is lost during the conversion.
 > Likewise, converting from `ColoredText` to `ColoredTextWithScaling` will not add scaling data since that information is not present in the `ColoredText` format.
 > 
 > This command is therefore best used to convert from `RawText` to any other format.
@@ -606,6 +618,11 @@ gamestring-text format "path\to\gamestrings_96477_enus.json" 1 --overwrite
 Example command of gamestrings file of `RawText` keeping the same format, but with `hlt-name` attributes removed:
 ```
 gamestring-text format "path\to\gamestrings_96477_enus.json" 0 --hlt-constant-mode 1 --hlt-style-mode 1
+```
+
+Example command of gamestrings file of `RawText` format being converted to `PlainText` format, without the level expressions:
+```
+gamestring-text format "path\to\gamestrings_96477_enus.json" 1 --remove-level-expressions -o "path\to\output\directory"
 ```
 ***
 
