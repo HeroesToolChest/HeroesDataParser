@@ -168,6 +168,18 @@
               "null"
             ]
           },
+          "customMinimapImage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "minimapHoverImage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "loadingScreenImage": {
             "type": [
               "string",

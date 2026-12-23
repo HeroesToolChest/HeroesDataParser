@@ -19,7 +19,8 @@ public enum ExtractImageOptions
     ReplayPreview = 1 << 12,
     LoadingScreen = 1 << 13,
     MapObjectives = 1 << 14,
-    All = ~(~0 << 15),
+    Minimap = 1 << 15,
+    All = ~(~0 << 16),
 
     UnitData = UnitPortrait | AbilityTalent,
     HeroData = HeroPortrait | AbilityTalent,

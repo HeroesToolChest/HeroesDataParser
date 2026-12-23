@@ -42,6 +42,7 @@ public class MapParser : DataParser<Map>
 
             SetMapName(map, stormMap);
             SetPreviewImage(map, stormMap);
+            SetMinimapImages(map, stormMap);
             SetMapObjectives(map, stormMap);
 
             _logger.LogTrace("Parsing map title {MapTitle} complete", id);
@@ -56,12 +57,12 @@ public class MapParser : DataParser<Map>
         return;
     }
 
-    private static string? GetImagePath(string path)
+    private static string GetImagePath(string path)
     {
         return Path.ChangeExtension(Path.GetFileName(path), StaticImageFileExtension);
     }
 
-    private static string? GetImagePathWithAppender(string path, string appender)
+    private static string GetImagePathWithAppender(string path, string appender)
     {
         return $"{Path.GetFileNameWithoutExtension(path)}_{new string([.. appender.ToLowerInvariant().Where(static x => !char.IsWhiteSpace(x) && !char.IsPunctuation(x))])}.{StaticImageFileExtension}";
     }
@@ -101,50 +102,83 @@ public class MapParser : DataParser<Map>
 
     private void SetPreviewImage(Map map, StormMap stormMap)
     {
-        if (string.IsNullOrWhiteSpace(stormMap.ReplayPreviewImagePath))
+        ImageFileNamePath? imageFilePath = GetMapImageFilePath(map, stormMap, stormMap.ReplayPreviewImagePath);
+        if (imageFilePath is null)
             return;
 
-        if (stormMap.ReplayPreviewImagePath.StartsWith("assets", StringComparison.OrdinalIgnoreCase))
+        map.ReplayPreviewImage = imageFilePath.Image;
+        map.ReplayPreviewImagePath = imageFilePath.FilePath;
+    }
+
+    private void SetMinimapImages(Map map, StormMap stormMap)
+    {
+        ImageFileNamePath? customMinimapFilePath = GetMapImageFilePath(map, stormMap, stormMap.CustomMinimapImagePath);
+        if (customMinimapFilePath is not null)
         {
-            if (StormCatalog.TryGetAssetFile(stormMap.ReplayPreviewImagePath, out StormFile? stormAssetFile))
-            {
-                map.ReplayPreviewImage = GetImagePath(stormAssetFile.RelativePath);
-                map.ReplayPreviewImagePath = CreateImagePath(stormAssetFile);
-            }
-
-            return;
+            map.CustomMinimapImage = customMinimapFilePath.Image;
+            map.CustomMinimapImagePath = customMinimapFilePath.FilePath;
         }
 
-        // mpq file
-        if (!HeroesLoader.FileExists(stormMap.S2MAFilePath, stormMap.ReplayPreviewImagePath))
+        ImageFileNamePath? minimapHoverFilePath = GetMapImageFilePath(map, stormMap, stormMap.MinimapHoverImagePath);
+        if (minimapHoverFilePath is not null)
         {
-            string replayPreviewImageFileName = Path.GetFileName(stormMap.ReplayPreviewImagePath);
+            map.MinimapHoverImage = minimapHoverFilePath.Image;
+            map.MinimapHoverImagePath = minimapHoverFilePath.FilePath;
+        }
+    }
 
-            string baseAssetPath = Path.Combine("base.stormassets", replayPreviewImageFileName);
-            string mpqBaseAssetPath = string.Join('\\', "base.stormassets", replayPreviewImageFileName);
+    // the image is either an asset file or a file in the map's mpq file
+    private ImageFileNamePath? GetMapImageFilePath(Map map, StormMap stormMap, string imagePath)
+    {
+        if (string.IsNullOrWhiteSpace(imagePath))
+            return null;
 
-            if (!HeroesLoader.FileExists(stormMap.S2MAFilePath, mpqBaseAssetPath))
-            {
-                _logger.LogWarning("Could not find replay preview image {ReplayPreviewImagePath} in mpq {S2MAFilePath} or base.stormassets", stormMap.ReplayPreviewImagePath, stormMap.S2MAFilePath);
-                return;
-            }
+        if (imagePath.StartsWith("assets", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!StormCatalog.TryGetAssetFile(imagePath, out StormFile? stormAssetFile))
+                return null;
 
-            map.ReplayPreviewImage = GetImagePathWithAppender(baseAssetPath, map.Id);
-            map.ReplayPreviewImagePath = new ImagePath()
-            {
-                FilePath = stormMap.S2MAFilePath,
-                MpqEntryPath = mpqBaseAssetPath,
-            };
-
-            return;
+            return new ImageFileNamePath(GetImagePath(stormAssetFile.RelativePath), CreateImagePath(stormAssetFile));
         }
 
-        map.ReplayPreviewImage = GetImagePathWithAppender(stormMap.ReplayPreviewImagePath, map.Id);
-        map.ReplayPreviewImagePath = new ImagePath()
+        string? mpqEntryPath = GetMpqEntryPath(stormMap.S2MAFilePath, imagePath);
+        if (mpqEntryPath is null)
+        {
+            _logger.LogWarning("Could not find map image {ImagePath} in mpq {S2MAFilePath}", imagePath, stormMap.S2MAFilePath);
+            return null;
+        }
+
+        // the maps use the same file names, so the map id is added to make them unique
+        return new ImageFileNamePath(GetImagePathWithAppender(imagePath, map.Id), new ImagePath()
         {
             FilePath = stormMap.S2MAFilePath,
-            MpqEntryPath = stormMap.ReplayPreviewImagePath,
+            MpqEntryPath = mpqEntryPath,
+        });
+    }
+
+    // the path set for the map is not always where the image is: it can be in one of the base directories or have the other image extension
+    private string? GetMpqEntryPath(string s2maFilePath, string imagePath)
+    {
+        return FindMpqEntryPath(imagePath) ?? Path.GetExtension(imagePath).ToLowerInvariant() switch
+        {
+            ".dds" => FindMpqEntryPath(Path.ChangeExtension(imagePath, ".tga")),
+            ".tga" => FindMpqEntryPath(Path.ChangeExtension(imagePath, ".dds")),
+            _ => null,
         };
+
+        string? FindMpqEntryPath(string path)
+        {
+            string fileName = Path.GetFileName(path);
+
+            string[] mpqEntryPaths =
+            [
+                path,
+                $@"base.stormassets\{fileName}",
+                $@"base.stormdata\{fileName}",
+            ];
+
+            return mpqEntryPaths.FirstOrDefault(x => HeroesLoader.FileExists(s2maFilePath, x));
+        }
     }
 
     private void SetMapObjectives(Map map, StormMap stormMap)

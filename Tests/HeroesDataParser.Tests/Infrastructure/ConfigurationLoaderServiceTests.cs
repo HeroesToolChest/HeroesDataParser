@@ -159,12 +159,13 @@ public class ConfigurationLoaderServiceTests
     }
 
     [TestMethod]
-    [DataRow(true, false, false, ExtractImageOptions.ReplayPreview)]
-    [DataRow(false, true, false, ExtractImageOptions.LoadingScreen)]
-    [DataRow(false, false, true, ExtractImageOptions.MapObjectives)]
-    [DataRow(true, true, true, ExtractImageOptions.ReplayPreview | ExtractImageOptions.LoadingScreen | ExtractImageOptions.MapObjectives)]
-    [DataRow(false, false, false, ExtractImageOptions.None)]
-    public async Task LoadConfiguration_ExtractImageOptionsMapSettings_SetsExtractImageOptionsForMap(bool replayPreviews, bool loadingScreens, bool mapObjectiveIcons, ExtractImageOptions resultOptions)
+    [DataRow(true, false, false, false, ExtractImageOptions.ReplayPreview)]
+    [DataRow(false, true, false, false, ExtractImageOptions.LoadingScreen)]
+    [DataRow(false, false, true, false, ExtractImageOptions.MapObjectives)]
+    [DataRow(false, false, false, true, ExtractImageOptions.Minimap)]
+    [DataRow(true, true, true, true, ExtractImageOptions.ReplayPreview | ExtractImageOptions.LoadingScreen | ExtractImageOptions.MapObjectives | ExtractImageOptions.Minimap)]
+    [DataRow(false, false, false, false, ExtractImageOptions.None)]
+    public async Task LoadConfiguration_ExtractImageOptionsMapSettings_SetsExtractImageOptionsForMap(bool replayPreviews, bool loadingScreens, bool mapObjectiveIcons, bool minimaps, ExtractImageOptions resultOptions)
     {
         // arrange
         _options.Value.Returns(new RootOptions()
@@ -185,6 +186,7 @@ public class ConfigurationLoaderServiceTests
                     ReplayPreviews = replayPreviews,
                     LoadingScreens = loadingScreens,
                     MapObjectiveIcons = mapObjectiveIcons,
+                    Minimaps = minimaps,
                 },
             },
         });

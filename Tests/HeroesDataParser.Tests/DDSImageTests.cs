@@ -1,4 +1,5 @@
-﻿using SixLabors.ImageSharp;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.PixelFormats;
 
 namespace HeroesDataParser.Tests;
 
@@ -21,6 +22,38 @@ public class DDSImageTests
 
         // assert
         File.Exists(outputFile).Should().BeTrue();
+    }
+
+    [TestMethod]
+    [DataRow(0, DisplayName = "FourCC is empty")]
+    [DataRow(0x20202020, DisplayName = "FourCC is spaces")]
+    public async Task Save_UncompressedImage_CreatesNewFileWithSamePixels(int fourCC)
+    {
+        // arrange
+        int[] header =
+        [
+            0x20534444, 124, 0x100F, 1, 2, 8, 0, 0, // magic, header size, flags, height, width, pitch, depth, mipmap count
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // reserved
+            32, 0x41, fourCC, // pixel format size, flags (rgb with alpha, no FourCC), FourCC
+            32, 0xFF0000, 0xFF00, 0xFF, unchecked((int)0xFF000000), // bit count, rgba masks
+            0, 0, 0, 0, 0, // caps
+        ];
+        byte[] pixels = [10, 20, 30, 255, 40, 50, 60, 128]; // two pixels, as bgra
+
+        using MemoryStream ddsStream = new([.. MemoryMarshal.AsBytes<int>(header), .. pixels]);
+
+        string outputFile = Path.Combine(_testImagesDirectory, $"uncompressed_{fourCC}.png");
+
+        // act
+        using DDSImage image = new(ddsStream);
+        await image.Save(outputFile);
+
+        // assert
+        using Image<Rgba32> newImage = Image.Load<Rgba32>(outputFile);
+        newImage.Width.Should().Be(2);
+        newImage.Height.Should().Be(1);
+        newImage[0, 0].Should().Be(new Rgba32(30, 20, 10, 255));
+        newImage[1, 0].Should().Be(new Rgba32(60, 50, 40, 128));
     }
 
     [TestMethod]

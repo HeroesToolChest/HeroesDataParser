@@ -22,7 +22,7 @@ public sealed class DDSImage : IDisposable
 
     public DDSImage(Stream stream)
     {
-        _ddsImageFile = Dds.Create(stream, new PfimConfig(decompress: true));
+        _ddsImageFile = Dds.Create(ClearUnusedFourCC(stream), new PfimConfig(decompress: true));
     }
 
     public int Width => _ddsImageFile.Width;
@@ -284,6 +284,41 @@ public sealed class DDSImage : IDisposable
         {
             throw new NotSupportedException($"Unsupported pixel format ({_ddsImageFile.Format})");
         }
+    }
+
+    // Pfim always reads the FourCC, even if the header's flags say it is not set (the image is not compressed).
+    // Some of these files have spaces for it (e.g. the minimap of Blackheart's Bay), which Pfim does not support, so it is cleared.
+    private static Stream ClearUnusedFourCC(Stream stream)
+    {
+        const int pixelFormatFlagsOffset = 80;
+        const int fourCCOffset = 84;
+        const int fourCCLength = 4;
+        const int fourCCFlag = 0x4;
+
+        if (!stream.CanSeek)
+            return stream;
+
+        long startPosition = stream.Position;
+
+        Span<byte> header = stackalloc byte[fourCCOffset + fourCCLength];
+        int bytesRead = stream.ReadAtLeast(header, header.Length, throwOnEndOfStream: false);
+
+        stream.Position = startPosition;
+
+        if (bytesRead < header.Length ||
+            (header[pixelFormatFlagsOffset] & fourCCFlag) != 0 ||
+            !header.Slice(fourCCOffset, fourCCLength).SequenceEqual("    "u8))
+        {
+            return stream;
+        }
+
+        MemoryStream memoryStream = new();
+        stream.CopyTo(memoryStream);
+
+        memoryStream.GetBuffer().AsSpan(fourCCOffset, fourCCLength).Clear();
+        memoryStream.Position = 0;
+
+        return memoryStream;
     }
 
     private static Task SaveNewFile<T>(string file, Image<T> image)

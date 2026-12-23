@@ -187,6 +187,7 @@ public static class ServiceCollectionExtensions
             services.AddKeyedSingleton<IImageParser<Map>, ReplayPreviewImageParser>(typeof(Map));
             services.AddKeyedSingleton<IImageParser<Map>, LoadingScreenImageParser>(typeof(Map));
             services.AddKeyedSingleton<IImageParser<Map>, MapObjectiveIconImageParser>(typeof(Map));
+            services.AddKeyedSingleton<IImageParser<Map>, MinimapImageParser>(typeof(Map));
 
             services.AddKeyedSingleton<IImageParser<Hero>, HeroTalentImageParser>(typeof(Hero));
             services.AddKeyedSingleton<IImageParser<Hero>, HeroAbilityImageParser>(typeof(Hero));

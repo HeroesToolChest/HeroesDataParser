@@ -49,6 +49,8 @@ public class MapParserTests
         map.Id.Should().Be("Alterac Pass");
         map.LoadingScreenImage.Should().Be("storm_ui_homescreenbackground_wcav.png");
         map.ReplayPreviewImage.Should().Be("test-image2.png");
+        map.CustomMinimapImage.Should().Be("test-image2.png");
+        map.MinimapHoverImage.Should().Be("test-image3.png");
         map.MapId.Should().Be("AlteracPass");
         map.MapLink.Should().Be("AlteracPass");
         map.Name!.RawText.Should().Be("Alterac Pass");
@@ -156,6 +158,10 @@ public class MapParserTests
         map.Should().NotBeNull();
         map.LoadingScreenImage.Should().Be("storm_ui_homescreenbackground.png");
         map.ReplayPreviewImage.Should().BeNull();
+        map.CustomMinimapImage.Should().BeNull();
+        map.CustomMinimapImagePath.Should().BeNull();
+        map.MinimapHoverImage.Should().BeNull();
+        map.MinimapHoverImagePath.Should().BeNull();
     }
 
     [TestMethod]
@@ -177,5 +183,34 @@ public class MapParserTests
         // assert
         map.Should().NotBeNull();
         map.ReplayPreviewImage.Should().Be("ReplaysPreviewImage_mpqtest1.png");
+    }
+
+    [TestMethod]
+    [DataRow("MpqMinimapStormData", "stormdata_minimap", @"base.stormdata\stormdata_minimap.dds", @"base.stormdata\stormdata_minimap_hover.dds", DisplayName = "In base.stormdata")]
+    [DataRow("MpqMinimapOtherExtension", "other_minimap", "other_minimap.tga", "other_minimap_hover.tga", DisplayName = "Has the other extension")]
+    [DataRow("MpqMinimapBothExtensions", "both_minimap", "both_minimap.dds", "both_minimap_hover.dds", DisplayName = "Has both extensions, the set one is used")]
+    public void Parse_MpqMinimapImages_ReturnsPathsOfTheImagesInTheMpq(string mapTitle, string imageName, string expectedMinimapEntryPath, string expectedHoverEntryPath)
+    {
+        // arrange
+        RootOptions rootOptions = new()
+        {
+            CurrentLocale = StormLocale.ENUS,
+        };
+
+        _options.Value.Returns(rootOptions);
+
+        MapParser mapParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
+
+        // act
+        Map? map = mapParser.Parse(mapTitle);
+
+        // assert
+        map.Should().NotBeNull();
+        map.CustomMinimapImage.Should().Be($"{imageName}_{mapTitle.ToLowerInvariant()}.png");
+        map.CustomMinimapImagePath!.FilePath.Should().Be("TestS2MAFiles/minimaps.s2ma");
+        map.CustomMinimapImagePath.MpqEntryPath.Should().Be(expectedMinimapEntryPath);
+        map.MinimapHoverImage.Should().Be($"{imageName}_hover_{mapTitle.ToLowerInvariant()}.png");
+        map.MinimapHoverImagePath!.FilePath.Should().Be("TestS2MAFiles/minimaps.s2ma");
+        map.MinimapHoverImagePath.MpqEntryPath.Should().Be(expectedHoverEntryPath);
     }
 }

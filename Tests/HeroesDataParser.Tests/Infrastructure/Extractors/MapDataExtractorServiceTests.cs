@@ -177,6 +177,8 @@ public class MapDataExtractorServiceTests
             LayoutFilePath = "TestLayoutFiles/NonExists.StormLayout",
             LayoutLoadingScreenFrame = "ScreenMapLoading",
             ReplayPreviewImagePath = Path.Join("Textures", "test-default.dds"),
+            CustomMinimapImagePath = Path.Join("Textures", "test-default.dds"),
+            MinimapHoverImagePath = Path.Join("Textures", "test-default.dds"),
             S2MAFilePath = $"Maps/{id}/{id}.s2ma",
             S2MVFilePath = $"Maps/{id}/{id}.s2mv",
         };

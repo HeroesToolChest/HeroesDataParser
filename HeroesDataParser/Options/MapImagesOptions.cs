@@ -7,4 +7,6 @@ public class MapImagesOptions
     public bool LoadingScreens { get; set; }
 
     public bool MapObjectiveIcons { get; set; }
+
+    public bool Minimaps { get; set; }
 }

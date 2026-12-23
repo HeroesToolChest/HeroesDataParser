@@ -304,6 +304,8 @@ public class ConfigurationLoaderService : IConfigurationLoaderService
                 selectImageExtractOptions |= ExtractImageOptions.LoadingScreen;
             if (_options.Hidden.MapImages.MapObjectiveIcons)
                 selectImageExtractOptions |= ExtractImageOptions.MapObjectives;
+            if (_options.Hidden.MapImages.Minimaps)
+                selectImageExtractOptions |= ExtractImageOptions.Minimap;
 
             return;
         }
