@@ -1,6 +1,6 @@
 ﻿namespace HeroesDataParser.Options;
 
-public enum CascExtractDuplicateHandling
+public enum ExtractDuplicateHandling
 {
     Error,
     Ignore,

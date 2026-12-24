@@ -102,75 +102,11 @@ public class CASCExtractServiceTests
     }
 
     [TestMethod]
-    public void GetAppendedName_FirstDuplicate_ReturnsNameWithSuffixOne()
-    {
-        // arrange
-        Dictionary<string, string> originalFilePathByFileName = new(StringComparer.OrdinalIgnoreCase) { ["gamedata.xml"] = "mods/a/gamedata.xml" };
-        Dictionary<string, int> suffixCounterByFileName = new(StringComparer.OrdinalIgnoreCase);
-
-        // act
-        string result = CASCExtractService.GetAppendedName("gamedata.xml", originalFilePathByFileName, suffixCounterByFileName);
-
-        // assert
-        result.Should().Be("gamedata (1).xml");
-        suffixCounterByFileName["gamedata.xml"].Should().Be(1);
-    }
-
-    [TestMethod]
-    public void GetAppendedName_CalledAgainForSameName_ReturnsNextSuffix()
-    {
-        // arrange
-        Dictionary<string, string> originalFilePathByFileName = new(StringComparer.OrdinalIgnoreCase) { ["gamedata.xml"] = "mods/a/gamedata.xml" };
-        Dictionary<string, int> suffixCounterByFileName = new(StringComparer.OrdinalIgnoreCase);
-
-        // act
-        string first = CASCExtractService.GetAppendedName("gamedata.xml", originalFilePathByFileName, suffixCounterByFileName);
-        string second = CASCExtractService.GetAppendedName("gamedata.xml", originalFilePathByFileName, suffixCounterByFileName);
-
-        // assert
-        first.Should().Be("gamedata (1).xml");
-        second.Should().Be("gamedata (2).xml");
-    }
-
-    [TestMethod]
-    public void GetAppendedName_SuffixedNameAlreadyAFileName_SkipsToNextFreeSuffix()
-    {
-        // arrange
-        Dictionary<string, string> originalFilePathByFileName = new(StringComparer.OrdinalIgnoreCase)
-        {
-            ["gamedata.xml"] = "mods/a/gamedata.xml",
-            ["gamedata (1).xml"] = "mods/b/gamedata (1).xml",
-            ["GAMEDATA (2).XML"] = "mods/c/GAMEDATA (2).XML",
-        };
-        Dictionary<string, int> suffixCounterByFileName = new(StringComparer.OrdinalIgnoreCase);
-
-        // act
-        string result = CASCExtractService.GetAppendedName("gamedata.xml", originalFilePathByFileName, suffixCounterByFileName);
-
-        // assert
-        result.Should().Be("gamedata (3).xml");
-        suffixCounterByFileName["gamedata.xml"].Should().Be(3);
-    }
-
-    [TestMethod]
-    public void GetAppendedName_NoExtension_AppendsSuffixToName()
-    {
-        // arrange
-        Dictionary<string, string> originalFilePathByFileName = new(StringComparer.OrdinalIgnoreCase) { ["readme"] = "mods/a/readme" };
-
-        // act
-        string result = CASCExtractService.GetAppendedName("readme", originalFilePathByFileName, new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase));
-
-        // assert
-        result.Should().Be("readme (1)");
-    }
-
-    [TestMethod]
-    [DataRow(CascExtractDuplicateHandling.Error)]
-    [DataRow(CascExtractDuplicateHandling.Ignore)]
-    [DataRow(CascExtractDuplicateHandling.Overwrite)]
-    [DataRow(CascExtractDuplicateHandling.Append)]
-    public void GetFlattenedOutputPaths_NoDuplicateNames_ReturnsLowercaseFileNames(CascExtractDuplicateHandling duplicateHandling)
+    [DataRow(ExtractDuplicateHandling.Error)]
+    [DataRow(ExtractDuplicateHandling.Ignore)]
+    [DataRow(ExtractDuplicateHandling.Overwrite)]
+    [DataRow(ExtractDuplicateHandling.Append)]
+    public void GetFlattenedOutputPaths_NoDuplicateNames_ReturnsLowercaseFileNames(ExtractDuplicateHandling duplicateHandling)
     {
         // arrange
         CASCExtractService service = CreateService(new CASCExtractOptions() { Flatten = true, DuplicateHandling = duplicateHandling });
@@ -203,7 +139,7 @@ public class CASCExtractServiceTests
     public void GetFlattenedOutputPaths_DuplicateNameWithError_ReturnsNullAndDisplaysError()
     {
         // arrange
-        CASCExtractService service = CreateService(new CASCExtractOptions() { Flatten = true, DuplicateHandling = CascExtractDuplicateHandling.Error });
+        CASCExtractService service = CreateService(new CASCExtractOptions() { Flatten = true, DuplicateHandling = ExtractDuplicateHandling.Error });
 
         // act
         Dictionary<string, string>? result = service.GetFlattenedOutputPaths(["mods/b/gamedata.xml", "mods/a/gamedata.xml"]);
@@ -217,7 +153,7 @@ public class CASCExtractServiceTests
     public void GetFlattenedOutputPaths_NamesThatDifferOnlyByCaseWithError_ReturnsNull()
     {
         // arrange
-        CASCExtractService service = CreateService(new CASCExtractOptions() { Flatten = true, DuplicateHandling = CascExtractDuplicateHandling.Error });
+        CASCExtractService service = CreateService(new CASCExtractOptions() { Flatten = true, DuplicateHandling = ExtractDuplicateHandling.Error });
 
         // act
         Dictionary<string, string>? result = service.GetFlattenedOutputPaths(["mods/a/GameData.xml", "mods/b/gamedata.XML"]);
@@ -230,7 +166,7 @@ public class CASCExtractServiceTests
     public void GetFlattenedOutputPaths_DuplicateNamesWithIgnore_KeepsFirstPathInOrder()
     {
         // arrange
-        CASCExtractService service = CreateService(new CASCExtractOptions() { Flatten = true, DuplicateHandling = CascExtractDuplicateHandling.Ignore });
+        CASCExtractService service = CreateService(new CASCExtractOptions() { Flatten = true, DuplicateHandling = ExtractDuplicateHandling.Ignore });
 
         // act
         Dictionary<string, string>? result = service.GetFlattenedOutputPaths(["mods/c/gamedata.xml", "mods/a/gamedata.xml", "mods/b/GameData.xml", "mods/a/other.xml"]);
@@ -247,7 +183,7 @@ public class CASCExtractServiceTests
     public void GetFlattenedOutputPaths_DuplicateNamesWithOverwrite_KeepsLastPathInOrder()
     {
         // arrange
-        CASCExtractService service = CreateService(new CASCExtractOptions() { Flatten = true, DuplicateHandling = CascExtractDuplicateHandling.Overwrite });
+        CASCExtractService service = CreateService(new CASCExtractOptions() { Flatten = true, DuplicateHandling = ExtractDuplicateHandling.Overwrite });
 
         // act
         Dictionary<string, string>? result = service.GetFlattenedOutputPaths(["mods/c/gamedata.xml", "mods/a/gamedata.xml", "mods/b/GameData.xml", "mods/a/other.xml"]);
@@ -264,7 +200,7 @@ public class CASCExtractServiceTests
     public void GetFlattenedOutputPaths_DuplicateNamesWithAppend_SuffixesEachDuplicateInPathOrder()
     {
         // arrange
-        CASCExtractService service = CreateService(new CASCExtractOptions() { Flatten = true, DuplicateHandling = CascExtractDuplicateHandling.Append });
+        CASCExtractService service = CreateService(new CASCExtractOptions() { Flatten = true, DuplicateHandling = ExtractDuplicateHandling.Append });
 
         // act
         Dictionary<string, string>? result = service.GetFlattenedOutputPaths(["mods/c/gamedata.xml", "mods/a/gamedata.xml", "mods/b/GameData.xml", "mods/a/other.xml"]);
@@ -283,7 +219,7 @@ public class CASCExtractServiceTests
     public void GetFlattenedOutputPaths_AppendWhenSuffixedNameIsARealFile_SkipsThatSuffix()
     {
         // arrange
-        CASCExtractService service = CreateService(new CASCExtractOptions() { Flatten = true, DuplicateHandling = CascExtractDuplicateHandling.Append });
+        CASCExtractService service = CreateService(new CASCExtractOptions() { Flatten = true, DuplicateHandling = ExtractDuplicateHandling.Append });
 
         // act
         Dictionary<string, string>? result = service.GetFlattenedOutputPaths(["mods/a/gamedata (1).xml", "mods/b/gamedata.xml", "mods/c/gamedata.xml"]);
@@ -301,7 +237,7 @@ public class CASCExtractServiceTests
     public void GetFlattenedOutputPaths_AppendWhenRealFileHasAnAppendedName_OutputNamesAreUnique()
     {
         // arrange
-        CASCExtractService service = CreateService(new CASCExtractOptions() { Flatten = true, DuplicateHandling = CascExtractDuplicateHandling.Append });
+        CASCExtractService service = CreateService(new CASCExtractOptions() { Flatten = true, DuplicateHandling = ExtractDuplicateHandling.Append });
 
         // act
         Dictionary<string, string>? result = service.GetFlattenedOutputPaths(["mods/a/gamedata.xml", "mods/b/gamedata.xml", "mods/c/gamedata (1).xml"]);
@@ -316,7 +252,7 @@ public class CASCExtractServiceTests
     public void GetFlattenedOutputPaths_UnknownDuplicateHandling_ThrowsInvalidOperationException()
     {
         // arrange
-        CASCExtractService service = CreateService(new CASCExtractOptions() { Flatten = true, DuplicateHandling = (CascExtractDuplicateHandling)99 });
+        CASCExtractService service = CreateService(new CASCExtractOptions() { Flatten = true, DuplicateHandling = (ExtractDuplicateHandling)99 });
 
         // act
         Action act = () => service.GetFlattenedOutputPaths(["mods/a/gamedata.xml", "mods/b/gamedata.xml"]);

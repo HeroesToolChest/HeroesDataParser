@@ -34,7 +34,7 @@ public class CASCExtractSettings : CommandSettings, ICDNCacheSettings
 
     [CommandOption("--duplicates <MODE>")]
     [Description("How to handle duplicate file names (--flatten option only, defaults to error)")]
-    public CascExtractDuplicateHandling? DuplicateHandling { get; init; }
+    public ExtractDuplicateHandling? DuplicateHandling { get; init; }
 
     [CommandOption("-c|--concurrency <NUMBER>")]
     [Description("Number of files extracted at a time (defaults to max processors, or 16 for online)")]

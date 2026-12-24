@@ -10,7 +10,7 @@ public class CASCExtractOptions
 
     public bool Flatten { get; set; }
 
-    public CascExtractDuplicateHandling DuplicateHandling { get; set; } = CascExtractDuplicateHandling.Error;
+    public ExtractDuplicateHandling DuplicateHandling { get; set; } = ExtractDuplicateHandling.Error;
 
     public int Concurrency { get; set; }
 

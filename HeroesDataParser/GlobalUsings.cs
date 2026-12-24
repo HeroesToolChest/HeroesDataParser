@@ -36,6 +36,7 @@ global using HeroesDataParser.Infrastructure.Commands.GameStringTextCommands;
 global using HeroesDataParser.Infrastructure.Commands.JsonFilePatchCommands;
 global using HeroesDataParser.Infrastructure.Commands.JsonSchemaCommands;
 global using HeroesDataParser.Infrastructure.Commands.LocalizedTextCommands;
+global using HeroesDataParser.Infrastructure.Commands.MpqExtractCommands;
 global using HeroesDataParser.Infrastructure.Commands.PortraitCommands;
 global using HeroesDataParser.Infrastructure.Configurations;
 global using HeroesDataParser.Infrastructure.Extractors;

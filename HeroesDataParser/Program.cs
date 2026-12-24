@@ -76,6 +76,9 @@ try
         config.AddCommand<CASCExtractCommand>("casc-extract")
             .WithDescription("Extract data files from a Heroes of the Storm directory or from online");
 
+        config.AddCommand<MpqExtractCommand>("mpq-extract")
+            .WithDescription("Extract the files from an MPQ file (.s2ma or .StormReplay)");
+
         config.AddBranch<JsonPatchSettings>("json-patch", jsonPatch =>
         {
             jsonPatch.SetDescription("JSON patching operations");

@@ -13,6 +13,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton(configuration);
             services.Configure<RootOptions>(configuration.GetSection(nameof(RootOptions)));
             services.Configure<CASCExtractOptions>(configuration.GetSection(nameof(CASCExtractOptions)));
+            services.Configure<MpqExtractOptions>(configuration.GetSection(nameof(MpqExtractOptions)));
             services.Configure<HttpClientOptions>(configuration.GetSection(nameof(HttpClientOptions)));
             services.Configure<JsonApplyOptions>(configuration.GetSection(nameof(JsonApplyOptions)));
             services.Configure<JsonCreateOptions>(configuration.GetSection(nameof(JsonCreateOptions)));
@@ -203,6 +204,7 @@ public static class ServiceCollectionExtensions
         private IServiceCollection AddCommandServices()
         {
             services.AddSingleton<ICASCExtractService, CASCExtractService>();
+            services.AddSingleton<IMpqExtractService, MpqExtractService>();
             services.AddSingleton<IJsonApplyService, JsonApplyService>();
             services.AddSingleton<IJsonCreateService, JsonCreateService>();
             services.AddSingleton<IGameStringTextUpdateService, GameStringTextFormatService>();

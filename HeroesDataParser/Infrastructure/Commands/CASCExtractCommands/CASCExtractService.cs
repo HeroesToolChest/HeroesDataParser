@@ -90,25 +90,6 @@ public class CASCExtractService : ICASCExtractService
         });
     }
 
-    internal static string GetAppendedName(string fileName, Dictionary<string, string> originalFilePathByFileName, Dictionary<string, int> suffixCounterByFileName)
-    {
-        string nameWithoutExtension = Path.GetFileNameWithoutExtension(fileName);
-        string extension = Path.GetExtension(fileName);
-
-        for (int i = suffixCounterByFileName.GetValueOrDefault(fileName) + 1; ; i++)
-        {
-            string newFileName = $"{nameWithoutExtension} ({i}){extension}";
-
-            // check if the new file name already exists as a file name
-            if (originalFilePathByFileName.ContainsKey(newFileName))
-                continue;
-
-            suffixCounterByFileName[fileName] = i;
-
-            return newFileName;
-        }
-    }
-
     // whether a file whose extraction threw this is tried again. These fail the same way every time, so retrying only delays the other files.
     // a failed download is retried: TACTLib throws a plain Exception once every CDN server has failed, so it can't be told apart by its type
     internal static bool IsRetryableException(Exception exception) =>
@@ -225,53 +206,8 @@ public class CASCExtractService : ICASCExtractService
         _console.MarkupLineInterpolated($"[aqua]Output Directory: {fullOutputDirectory}[/]");
     }
 
-    internal Dictionary<string, string>? GetFlattenedOutputPaths(IEnumerable<string> filteredFiles)
-    {
-        // for final output paths, key is original file path (casc), value is output path (to extract)
-        Dictionary<string, string> outputPathByOriginalFilePath = new(StringComparer.OrdinalIgnoreCase);
-
-        // for finding duplicates
-        Dictionary<string, string> originalFilePathByFileName = new(StringComparer.OrdinalIgnoreCase);
-
-        // for generating appended names to avoid duplicates
-        Dictionary<string, int> suffixCounterByFileName = new(StringComparer.OrdinalIgnoreCase);
-
-        IOrderedEnumerable<string> orderedFiles = filteredFiles.OrderBy(x => x, StringComparer.OrdinalIgnoreCase);
-
-        foreach (string filePath in orderedFiles)
-        {
-            string fileName = Path.GetFileName(filePath).ToLowerInvariant();
-
-            if (originalFilePathByFileName.TryGetValue(fileName, out string? existingFilePath))
-            {
-                // duplicates
-                switch (_options.DuplicateHandling)
-                {
-                    case CascExtractDuplicateHandling.Error:
-                        _logger.LogError("Duplicate file name {FileName}: {FilePath} conflicts with {ExistingFilePath}", fileName, filePath, existingFilePath);
-                        _console.MarkupLineInterpolated($"[red]Error: Duplicate file name '{fileName}': {filePath} conflicts with {existingFilePath}[/]");
-                        return null;
-                    case CascExtractDuplicateHandling.Ignore:
-                        _logger.LogTrace("Ignoring duplicate file name: {FileName} (original: {ExistingFilePath}, duplicate: {FilePath})", fileName, existingFilePath, filePath);
-                        continue; // keeps the first occurrence and ignores the duplicate
-                    case CascExtractDuplicateHandling.Overwrite:
-                        _logger.LogTrace("Overwriting duplicate file name: {FileName} (original: {ExistingFilePath}, duplicate: {FilePath})", fileName, existingFilePath, filePath);
-                        outputPathByOriginalFilePath.Remove(existingFilePath);
-                        break; // keeps the last occurrence
-                    case CascExtractDuplicateHandling.Append:
-                        fileName = GetAppendedName(fileName, originalFilePathByFileName, suffixCounterByFileName);
-                        break;
-                    default:
-                        throw new InvalidOperationException($"Unknown duplicate handling: {_options.DuplicateHandling}");
-                }
-            }
-
-            originalFilePathByFileName[fileName] = filePath;
-            outputPathByOriginalFilePath[filePath] = fileName;
-        }
-
-        return outputPathByOriginalFilePath;
-    }
+    internal Dictionary<string, string>? GetFlattenedOutputPaths(IEnumerable<string> filteredFiles) =>
+        FlattenedOutputPaths.Create(filteredFiles, filePath => Path.GetFileName(filePath).ToLowerInvariant(), _options.DuplicateHandling, _logger, _console);
 
     // deletes the info file of an earlier run in the mods directory, if there is one. Returns false if it could not be deleted
     internal bool TryDeleteExistingInfoFile(string fullOutputDirectory)

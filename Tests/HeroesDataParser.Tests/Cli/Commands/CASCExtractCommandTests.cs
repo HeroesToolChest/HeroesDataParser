@@ -569,11 +569,11 @@ public class CASCExtractCommandTests
     }
 
     [TestMethod]
-    [DataRow("error", CascExtractDuplicateHandling.Error)]
-    [DataRow("ignore", CascExtractDuplicateHandling.Ignore)]
-    [DataRow("Overwrite", CascExtractDuplicateHandling.Overwrite)]
-    [DataRow("APPEND", CascExtractDuplicateHandling.Append)]
-    public async Task CASCExtractCommand_FlattenWithDuplicates_ExecutesSuccessfully(string value, CascExtractDuplicateHandling expected)
+    [DataRow("error", ExtractDuplicateHandling.Error)]
+    [DataRow("ignore", ExtractDuplicateHandling.Ignore)]
+    [DataRow("Overwrite", ExtractDuplicateHandling.Overwrite)]
+    [DataRow("APPEND", ExtractDuplicateHandling.Append)]
+    public async Task CASCExtractCommand_FlattenWithDuplicates_ExecutesSuccessfully(string value, ExtractDuplicateHandling expected)
     {
         // arrange
         CASCExtractOptions cascExtractOptions = new();
@@ -631,7 +631,7 @@ public class CASCExtractCommandTests
         // assert
         await AssertCommandSuccessful(result);
 
-        cascExtractOptions.DuplicateHandling.Should().Be(CascExtractDuplicateHandling.Error);
+        cascExtractOptions.DuplicateHandling.Should().Be(ExtractDuplicateHandling.Error);
     }
 
     [TestMethod]
