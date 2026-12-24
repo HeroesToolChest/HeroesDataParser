@@ -77,6 +77,10 @@ public class RootSettings : CommandSettings, ICDNCacheSettings
     [Description("Display loaded custom config files")]
     public bool ShowLoadedCustomConfigFiles { get; init; }
 
+    [CommandOption("--map-details")]
+    [Description("Display every step of each map instead of one line per map")]
+    public bool ShowMapDetails { get; init; }
+
     [CommandOption("--no-indent")]
     [Description("Disable indentation in output JSON files")]
     public bool DisableJsonIndent { get; init; }

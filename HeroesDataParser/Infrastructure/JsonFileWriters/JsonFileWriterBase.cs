@@ -128,6 +128,10 @@ public abstract class JsonFileWriterBase
 
         IncrementFilesWritten();
 
+        // only counted in the map's line
+        if (!Options.ShowMapDetails)
+            return;
+
         Console.Write("Created file ");
         WriteFilePath(Path.Join(innerDirectory, fileName));
         Console.WriteLine();
@@ -185,6 +189,10 @@ public abstract class JsonFileWriterBase
 
             IncrementFilesWritten();
 
+            // only counted in the map's line
+            if (!Options.ShowMapDetails)
+                return;
+
             Console.Write("Created patch file ");
             WriteFilePath(Path.Join(innerDirectory, fileName));
 
@@ -195,7 +203,7 @@ public abstract class JsonFileWriterBase
 
             Console.WriteLine();
         }
-        else
+        else if (Options.ShowMapDetails)
         {
             Console.MarkupLine($"{ParsingContextFormatter.GetTag(Options.CurrentLocale, mapName)} No changes found for {dataType.ToString().ToLowerInvariant()} patch file");
         }

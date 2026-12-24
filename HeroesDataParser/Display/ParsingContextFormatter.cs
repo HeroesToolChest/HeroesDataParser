@@ -18,6 +18,13 @@ public static class ParsingContextFormatter
         $"[grey][[{locale.ToString().ToLowerInvariant()}|{Markup.Escape(mapTitle ?? BaseName)}]][/]";
 
     /// <summary>
+    /// Formats the tag that starts a line of output that names the map itself, such as <c>[enus]</c>.
+    /// </summary>
+    /// <param name="locale">The locale being parsed.</param>
+    /// <returns>The markup of the tag.</returns>
+    public static string GetTag(StormLocale locale) => $"[grey][[{locale.ToString().ToLowerInvariant()}]][/]";
+
+    /// <summary>
     /// Formats the header of a map, such as <c>[ Map: Alterac Pass ... 1 of 35 ] ENUS (1 of 12)</c>.
     /// </summary>
     /// <param name="mapTitle">The title of the map.</param>

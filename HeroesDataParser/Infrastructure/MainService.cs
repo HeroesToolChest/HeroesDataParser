@@ -50,6 +50,11 @@ public class MainService : IMainService
 
                 _options.CurrentLocale = locale;
                 _logger.LogDebug("Localization: {Locale}", locale);
+
+                // set apart from the previous locale's output, the first locale already has a blank line above it from the loading
+                if (count > 1)
+                    _console.WriteLine();
+
                 _console.Write(new Rule($"[[ [DarkSeaGreen3_1]Locale: {locale}[/] ... [LightSkyBlue3_1]{count} of {_options.Localizations.Count}[/] ]]")
                 {
                     Justification = Justify.Left,

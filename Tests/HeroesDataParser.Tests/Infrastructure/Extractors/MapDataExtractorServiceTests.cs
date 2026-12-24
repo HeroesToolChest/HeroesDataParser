@@ -53,13 +53,14 @@ public class MapDataExtractorServiceTests
     }
 
     [TestMethod]
-    public async Task Extract_MapNotAdded_HeadersShowPositionOfEveryMap()
+    public async Task Extract_MapDetailsAndMapNotAdded_HeadersShowPositionOfEveryMap()
     {
         // arrange
         _options.Value.Returns(new RootOptions()
         {
             CurrentLocale = StormLocale.FRFR,
             Localizations = [StormLocale.ENUS, StormLocale.FRFR],
+            ShowMapDetails = true,
         });
         _mapDataParser.Parse("Map One").Returns((Map?)null);
 
@@ -73,6 +74,109 @@ public class MapDataExtractorServiceTests
         console.Output.Should().Contain("[ Map: Map One ... 1 of 2 ] FRFR (2 of 2)")
             .And.Contain("[ Map: Map Two ... 2 of 2 ] FRFR (2 of 2)")
             .And.Contain("[frfr|(all maps)] Finished parsing map data...1 / 1");
+    }
+
+    [TestMethod]
+    public async Task Extract_NoMapDetails_DisplaysOneLinePerMapWithItsOwnCounts()
+    {
+        // arrange
+        _options.Value.Returns(new RootOptions()
+        {
+            CurrentLocale = StormLocale.FRFR,
+            MapSpecificWriterJsonOutputType = MapSpecificWriterJsonOutputType.Patch,
+        });
+
+        TestConsole console = new();
+        console.Profile.Width = 200;
+
+        ResultSummaryService resultSummaryService = new(Substitute.For<ILogger<ResultSummaryService>>(), _options, console);
+
+        // the base data, which is not counted in the first map
+        resultSummaryService.AddSummaryDataItem("Hero", 1, 2, StormLocale.FRFR);
+        resultSummaryService.JsonDataFilesTotal = 5;
+        resultSummaryService.JsonDataFilesWritten = 4;
+
+        MapDataExtractorService service = CreateService(console, resultSummaryService);
+
+        // act
+        await service.Extract(map =>
+        {
+            if (map.Id == "Map One")
+            {
+                resultSummaryService.AddSummaryDataItem("Hero", 91, 91, StormLocale.FRFR, map.Id);
+                resultSummaryService.AddSummaryDataItem("Unit", 5, 5, StormLocale.FRFR, map.Id);
+                resultSummaryService.JsonDataFilesTotal += 2;
+                resultSummaryService.JsonDataFilesWritten += 2;
+                resultSummaryService.GameStringFilesTotal++;
+                resultSummaryService.GameStringFilesWritten++;
+            }
+            else
+            {
+                resultSummaryService.AddSummaryDataItem("Unit", 410, 412, StormLocale.FRFR, map.Id);
+                resultSummaryService.JsonDataFilesTotal += 2;
+                resultSummaryService.JsonDataFilesWritten++;
+            }
+
+            return Task.CompletedTask;
+        });
+
+        // assert
+        string[] lines = [.. console.Lines.Where(x => x.StartsWith("[frfr]", StringComparison.Ordinal))];
+
+        lines.Should().HaveCount(2);
+        lines[0].Should().MatchRegex(@"^\[frfr\] 1/2 Map One 2 types, 3 patch files \(\d+s \d+ms\)$");
+        lines[1].Should().MatchRegex(@"^\[frfr\] 2/2 Map Two 1 type, 1 patch file, \S+\s+Unit 410 / 412, \S+\s+1 patch file not written \(\d+s \d+ms\)$");
+        console.Output.Should().NotContain("xml files loaded").And.NotContain("Map: ");
+    }
+
+    [TestMethod]
+    public async Task Extract_NoMapDetailsAndMapsNotParsed_LinesShowWhy()
+    {
+        // arrange
+        _mapDataParser.Parse("Map One").Returns(_ => throw new InvalidOperationException("test error"));
+        _mapDataParser.Parse("Map Two").Returns((Map?)null);
+
+        TestConsole console = new();
+        MapDataExtractorService service = CreateService(console);
+
+        // act
+        await service.Extract(_ => Task.CompletedTask);
+
+        // assert
+        console.Lines.Should().ContainSingle(x => x.StartsWith("[enus] 1/2 Map One") && x.EndsWith("Failed to parse, check logs for more details"))
+            .And.ContainSingle(x => x == "[enus] 2/2 Map Two No map data found, skipped");
+    }
+
+    [TestMethod]
+    public async Task Extract_NoMapDetailsAndMapSpecificJsonDisabled_LinesHaveNoCounts()
+    {
+        // arrange
+        _options.Value.Returns(new RootOptions() { DisableMapSpecificJson = true });
+
+        TestConsole console = new();
+        MapDataExtractorService service = CreateService(console);
+
+        // act
+        await service.Extract(_ => Task.CompletedTask);
+
+        // assert
+        console.Output.Should().MatchRegex(@"\[enus\] 1/2 Map One \(\d+s \d+ms\)");
+        console.Output.Should().NotContain("type").And.NotContain("file");
+    }
+
+    [TestMethod]
+    public async Task Extract_NoMapDetailsAndDataParsersThrow_MapLineIsEnded()
+    {
+        // arrange
+        TestConsole console = new();
+        MapDataExtractorService service = CreateService(console);
+
+        // act
+        Func<Task> act = () => service.Extract(_ => throw new InvalidOperationException("test error"));
+
+        // assert
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        console.Output.Should().EndWith("[enus] 1/2 Map One \n");
     }
 
     [TestMethod]
@@ -111,6 +215,8 @@ public class MapDataExtractorServiceTests
     {
         // arrange
         using CancellationTokenSource cancellationTokenSource = new();
+
+        _options.Value.Returns(new RootOptions() { ShowMapDetails = true });
 
         // written after the loop's own check, so only the token given to the map load sees the cancel
         CancelOnOutputConsole console = new("Loading 'Map One' mod", cancellationTokenSource);
@@ -207,11 +313,11 @@ public class MapDataExtractorServiceTests
         };
     }
 
-    private MapDataExtractorService CreateService(IAnsiConsole? console = null) => new(
+    private MapDataExtractorService CreateService(IAnsiConsole? console = null, IResultSummaryService? resultSummaryService = null) => new(
         _logger,
         _options,
         console ?? _console,
         _heroesStormLoaderService,
         _mapDataParser,
-        _resultSummaryService);
+        resultSummaryService ?? _resultSummaryService);
 }

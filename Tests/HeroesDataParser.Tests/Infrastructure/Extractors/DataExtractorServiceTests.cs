@@ -65,7 +65,7 @@ public class DataExtractorServiceTests
     }
 
     [TestMethod]
-    public void Extract_HasMap_OutputIsTaggedWithTheUntranslatedMapTitle()
+    public void Extract_HasMapAndMapDetails_OutputIsTaggedWithTheUntranslatedMapTitle()
     {
         // arrange
         Map map = new("Alterac Pass")
@@ -74,6 +74,7 @@ public class DataExtractorServiceTests
         };
 
         _options.Value.CurrentLocale = StormLocale.FRFR;
+        _options.Value.ShowMapDetails = true;
 
         DataExtractorService service = CreateService();
 
@@ -82,6 +83,28 @@ public class DataExtractorServiceTests
 
         // assert
         _console.Output.Should().Contain("[frfr|Alterac Pass] Parsing 'Banner' data...3 / 3");
+    }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void Extract_HasMapAndNoMapDetails_NothingIsDisplayed(bool hasItems)
+    {
+        // arrange
+        if (!hasItems)
+        {
+            _parsingConfigurationService.FilterAllowedItems(Arg.Any<string>(), Arg.Any<IEnumerable<string>>())
+                .Returns(Array.Empty<string>());
+        }
+
+        DataExtractorService service = CreateService();
+
+        // act
+        service.Extract<Banner, IDataParser<Banner>>(_bannerParser, new Map("Alterac Pass"));
+
+        // assert
+        _console.Output.Should().BeEmpty();
+        _resultSummaryService.Received(hasItems ? 1 : 0).AddSummaryDataItem(BannerDataObjectType, 3, 3, StormLocale.ENUS, "Alterac Pass");
     }
 
     [TestMethod]

@@ -128,20 +128,30 @@ public class DataExtractorService : IDataExtractorService
     // tagged with the locale and the map, since the headers that name them scroll out of view
     private void DisplayExtractionStart(string name, Map? map)
     {
+        if (!IsDisplayed(map))
+            return;
+
         _console.Markup($"{ParsingContextFormatter.GetTag(_options.CurrentLocale, map?.Id)} ");
         _console.Write($"Parsing '{name}' data...");
     }
+
+    // a map has one line for all of its data types, unless the map details are displayed
+    private bool IsDisplayed(Map? map) => map is null || _options.ShowMapDetails;
 
     private void DisplayExtractionSummary(int totalCount, int parsedItemsCount, string dataObjectType, Map? map)
     {
         if (totalCount < 1)
         {
-            _console.MarkupLine("[yellow]No items found to parse[/]");
+            if (IsDisplayed(map))
+                _console.MarkupLine("[yellow]No items found to parse[/]");
         }
         else
         {
             // the id is the untranslated title, so a map has the same name in every locale
             _resultSummaryService.AddSummaryDataItem(dataObjectType, parsedItemsCount, totalCount, _options.CurrentLocale, map?.Id);
+
+            if (!IsDisplayed(map))
+                return;
 
             if (parsedItemsCount == totalCount)
                 _console.MarkupInterpolated($"{parsedItemsCount} / {totalCount}");

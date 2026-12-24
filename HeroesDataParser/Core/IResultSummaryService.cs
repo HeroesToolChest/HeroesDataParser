@@ -17,6 +17,9 @@ public interface IResultSummaryService
     // set by a service that stopped early because the run was cancelled, so the summary only covers what was done before it stopped
     bool IsCancelled { get; set; }
 
+    // the data items added so far, in the order they were added
+    IReadOnlyList<SummaryDataItem> SummaryDataItems { get; }
+
     void AddSummaryDataItem(string dataType, int parsedCount, int totalCount, StormLocale stormLocale, string? mapName = null);
 
     void AddSummaryImageItem(string dataType, int parsedCount, int totalCount, int failedCount = 0);

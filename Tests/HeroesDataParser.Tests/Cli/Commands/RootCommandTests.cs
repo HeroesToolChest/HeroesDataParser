@@ -447,6 +447,7 @@ public class RootCommandTests
         rootOptions.AllowEmptyMapSpecificPatchFiles.Should().BeFalse();
         rootOptions.AllowEmptyMapSpecificDirectories.Should().BeFalse();
         rootOptions.ShowLoadedCustomConfigFiles.Should().BeFalse();
+        rootOptions.ShowMapDetails.Should().BeFalse();
         rootOptions.DisableMapSpecificJson.Should().BeFalse();
         rootOptions.JsonIndent.Should().BeTrue();
     }
@@ -826,6 +827,35 @@ public class RootCommandTests
         await AssertCommandSuccessful(result);
 
         rootOptions.ShowLoadedCustomConfigFiles.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task RootCommand_MapDetailsOption_ExecutesSuccessfully()
+    {
+        // arrange
+        RootOptions rootOptions = new();
+        _options.Value.Returns(rootOptions);
+
+        HttpClientOptions httpClientOptions = new();
+        _httpClientOptions.Value.Returns(httpClientOptions);
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            "game",
+            "--storage-path", "TestXmlFiles",
+            "--map-details",
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        await AssertCommandSuccessful(result);
+
+        rootOptions.ShowMapDetails.Should().BeTrue();
     }
 
     [TestMethod]

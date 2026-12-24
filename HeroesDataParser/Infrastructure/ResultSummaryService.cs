@@ -32,6 +32,8 @@ public class ResultSummaryService : IResultSummaryService
 
     public bool IsCancelled { get; set; }
 
+    public IReadOnlyList<SummaryDataItem> SummaryDataItems => _summaryDataItems;
+
     public void AddSummaryDataItem(string dataType, int parsedCount, int totalCount, StormLocale stormLocale, string? mapName = null)
     {
         SummaryDataItem item = new()

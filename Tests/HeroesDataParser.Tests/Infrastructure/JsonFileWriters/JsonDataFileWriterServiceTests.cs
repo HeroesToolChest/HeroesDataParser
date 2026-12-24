@@ -333,7 +333,9 @@ public class JsonDataFileWriterServiceTests
     }
 
     [TestMethod]
-    public async Task WriteToMapSpecific_HasItemsWithNoDiffFound_NoJsonFileCreated()
+    [DataRow(true)]
+    [DataRow(false)]
+    public async Task WriteToMapSpecific_HasItemsWithNoDiffFound_NoJsonFileCreated(bool showMapDetails)
     {
         // arrange
         RootOptions rootOptions = new()
@@ -359,6 +361,7 @@ public class JsonDataFileWriterServiceTests
             },
             AppVersion = "5.0.0",
             AllowEmptyMapSpecificPatchFiles = false,
+            ShowMapDetails = showMapDetails,
         };
 
         _options.Value.Returns(rootOptions);
@@ -392,7 +395,11 @@ public class JsonDataFileWriterServiceTests
         _ = _resultSummaryService.DidNotReceive().JsonDataFilesWritten;
         _ = _resultSummaryService.DidNotReceive().JsonDataFilesTotal;
         File.Exists(expectedFilePath).Should().BeFalse();
-        console.Output.Should().Contain("[enus|map name!_yes?] No changes found for herodata patch file");
+
+        if (showMapDetails)
+            console.Output.Should().Contain("[enus|map name!_yes?] No changes found for herodata patch file");
+        else
+            console.Output.Should().BeEmpty();
     }
 
     [TestMethod]
@@ -472,6 +479,9 @@ public class JsonDataFileWriterServiceTests
 
         // assert
         _serializedDataStoreService.DidNotReceiveWithAnyArgs().AddSerializedData(default!, default!);
+
+        // the map details are not displayed, so the files are only counted
+        _console.DidNotReceiveWithAnyArgs().Write(default!);
 
         if (mapWriterJsonOutputType == MapSpecificWriterJsonOutputType.All)
         {

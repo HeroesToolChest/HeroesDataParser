@@ -85,6 +85,24 @@ public class MainServiceTests
     }
 
     [TestMethod]
+    public async Task Start_MultipleLocales_BlankLineBeforeEveryLocaleHeaderButTheFirst()
+    {
+        // arrange
+        _rootOptions.Localizations = [StormLocale.ENUS, StormLocale.DEDE, StormLocale.KOKR];
+        MainService service = CreateService();
+
+        // act
+        await service.Start();
+
+        // assert
+        string output = ((TestConsole)_console).Output.ReplaceLineEndings("\n");
+
+        output.Should().StartWith("── [ Locale: ENUS ... 1 of 3 ]")
+            .And.Contain("\n\n── [ Locale: DEDE ... 2 of 3 ]")
+            .And.Contain("\n\n── [ Locale: KOKR ... 3 of 3 ]");
+    }
+
+    [TestMethod]
     public async Task Start_LocalizedTextExtract_ShouldSetIsLocalizedExtractFirstRunThenClear()
     {
         // arrange

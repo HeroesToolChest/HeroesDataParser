@@ -19,6 +19,16 @@ public class ParsingContextFormatterTests
     }
 
     [TestMethod]
+    public void GetTag_NoMap_DisplaysLocale()
+    {
+        // act
+        string tag = ParsingContextFormatter.GetTag(StormLocale.ENUS);
+
+        // assert
+        Markup.Remove(tag).Should().Be("[enus]");
+    }
+
+    [TestMethod]
     [DataRow(StormLocale.ENUS, "[ Map: Map [One] ... 3 of 35 ] ENUS (1 of 2)")]
     [DataRow(StormLocale.FRFR, "[ Map: Map [One] ... 3 of 35 ] FRFR (2 of 2)")]
     [DataRow(StormLocale.KOKR, "[ Map: Map [One] ... 3 of 35 ] KOKR")]

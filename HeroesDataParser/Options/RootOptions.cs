@@ -26,6 +26,9 @@ public class RootOptions
 
     public bool ShowLoadedCustomConfigFiles { get; set; }
 
+    // display every step of each map instead of one line per map
+    public bool ShowMapDetails { get; set; }
+
     public bool JsonIndent { get; set; }
 
     public int Threads { get; set; }
