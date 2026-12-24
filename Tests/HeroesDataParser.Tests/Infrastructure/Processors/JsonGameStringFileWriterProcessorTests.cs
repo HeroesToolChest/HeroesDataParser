@@ -42,6 +42,7 @@ public class JsonGameStringFileWriterProcessorTests
         RootOptions rootOptions = new()
         {
             LocalizedText = LocalizedTextOption.Extract,
+            ExtractDataOptions = ExtractDataOptions.Hero,
         };
 
         _options.Value.Returns(rootOptions);
@@ -63,6 +64,7 @@ public class JsonGameStringFileWriterProcessorTests
         RootOptions rootOptions = new()
         {
             LocalizedText = LocalizedTextOption.Extract,
+            ExtractDataOptions = ExtractDataOptions.Hero,
         };
 
         _options.Value.Returns(rootOptions);
@@ -75,6 +77,56 @@ public class JsonGameStringFileWriterProcessorTests
         // assert
         await _jsonGameStringFileWriterService.Received(1).WriteBase();
         await _jsonGameStringFileWriterService.DidNotReceive().WriteMapSpecific(Arg.Any<Map>());
+    }
+
+    [TestMethod]
+    [DataRow(LocalizedTextOption.Extract, ExtractDataOptions.AbilLink)]
+    [DataRow(LocalizedTextOption.Copy, ExtractDataOptions.AbilLink)]
+    [DataRow(LocalizedTextOption.Extract, ExtractDataOptions.Map)]
+    [DataRow(LocalizedTextOption.Copy, ExtractDataOptions.Map)]
+    [DataRow(LocalizedTextOption.Extract, ExtractDataOptions.AbilLink | ExtractDataOptions.Map)]
+    [DataRow(LocalizedTextOption.Copy, ExtractDataOptions.AbilLink | ExtractDataOptions.Map)]
+    public async Task WriteGameStringFile_OnlyAbilLinkOrMapSelected_LogsAndSkips(LocalizedTextOption localizedTextOption, ExtractDataOptions extractDataOptions)
+    {
+        // arrange
+        RootOptions rootOptions = new()
+        {
+            LocalizedText = localizedTextOption,
+            ExtractDataOptions = extractDataOptions,
+        };
+
+        _options.Value.Returns(rootOptions);
+
+        JsonGameStringFileWriterProcessor processor = new(_logger, _options, _jsonGameStringFileWriterService);
+
+        // act
+        await processor.WriteGameStringFile(null);
+        await processor.WriteGameStringFile(new Map("TestMap"));
+
+        // assert
+        await _jsonGameStringFileWriterService.DidNotReceive().WriteBase();
+        await _jsonGameStringFileWriterService.DidNotReceive().WriteMapSpecific(Arg.Any<Map>());
+    }
+
+    [TestMethod]
+    public async Task WriteGameStringFile_AbilLinkMapAndAnotherSelected_CallsWriteBase()
+    {
+        // arrange
+        RootOptions rootOptions = new()
+        {
+            LocalizedText = LocalizedTextOption.Extract,
+            ExtractDataOptions = ExtractDataOptions.AbilLink | ExtractDataOptions.Map | ExtractDataOptions.Hero,
+        };
+
+        _options.Value.Returns(rootOptions);
+
+        JsonGameStringFileWriterProcessor processor = new(_logger, _options, _jsonGameStringFileWriterService);
+
+        // act
+        await processor.WriteGameStringFile(null);
+
+        // assert
+        await _jsonGameStringFileWriterService.Received(1).WriteBase();
     }
 
     [TestMethod]
@@ -104,6 +156,7 @@ public class JsonGameStringFileWriterProcessorTests
         RootOptions rootOptions = new()
         {
             LocalizedText = LocalizedTextOption.Extract,
+            ExtractDataOptions = ExtractDataOptions.Map,
         };
 
         _options.Value.Returns(rootOptions);

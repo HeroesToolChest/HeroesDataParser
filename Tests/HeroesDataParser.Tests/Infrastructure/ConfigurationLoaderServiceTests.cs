@@ -207,6 +207,74 @@ public class ConfigurationLoaderServiceTests
     }
 
     [TestMethod]
+    public async Task LoadConfiguration_OnlyAbilLinkEnabled_LocalizationIsTheDefault()
+    {
+        // arrange
+        _options.Value.Returns(new RootOptions()
+        {
+            StorageLoad = new StorageLoadOptions()
+            {
+                Type = StorageType.Mods,
+                Path = "somepath",
+            },
+            Extractors =
+            {
+                { ExtractDataOptions.AbilLink, new ExtractorOptions() { IsEnabled = true } },
+                { ExtractDataOptions.Hero, new ExtractorOptions() { IsEnabled = false } },
+            },
+            Localizations = [StormLocale.DEDE, StormLocale.KOKR],
+        });
+
+        ConfigurationLoaderService configurationLoaderService = new(
+            _logger,
+            _options,
+            _console,
+            _cascStorageService,
+            _parsingConfigurationService,
+            _customConfigurationService);
+
+        // act
+        await configurationLoaderService.LoadConfiguration();
+
+        // assert
+        _options.Value.Localizations.Should().Equal(StormLocale.ENUS);
+    }
+
+    [TestMethod]
+    public async Task LoadConfiguration_AbilLinkAndAnotherExtractorEnabled_KeepsTheLocalizations()
+    {
+        // arrange
+        _options.Value.Returns(new RootOptions()
+        {
+            StorageLoad = new StorageLoadOptions()
+            {
+                Type = StorageType.Mods,
+                Path = "somepath",
+            },
+            Extractors =
+            {
+                { ExtractDataOptions.AbilLink, new ExtractorOptions() { IsEnabled = true } },
+                { ExtractDataOptions.Hero, new ExtractorOptions() { IsEnabled = true } },
+            },
+            Localizations = [StormLocale.DEDE, StormLocale.KOKR],
+        });
+
+        ConfigurationLoaderService configurationLoaderService = new(
+            _logger,
+            _options,
+            _console,
+            _cascStorageService,
+            _parsingConfigurationService,
+            _customConfigurationService);
+
+        // act
+        await configurationLoaderService.LoadConfiguration();
+
+        // assert
+        _options.Value.Localizations.Should().Equal(StormLocale.DEDE, StormLocale.KOKR);
+    }
+
+    [TestMethod]
     public async Task LoadConfiguration_OnlineStorage_PassesTokenToGetVersion()
     {
         // arrange

@@ -22,6 +22,14 @@ public class JsonGameStringFileWriterProcessor : IJsonGameStringFileWriterProces
             return;
         }
 
+        // the ability links have no text and the map data has its own gamestring file, so the file would be empty
+        if ((_options.ExtractDataOptions & ~(ExtractDataOptions.AbilLink | ExtractDataOptions.Map)) == ExtractDataOptions.None)
+        {
+            _logger.LogInformation("The selected data types {DataOptions} have no gamestrings for the data gamestring file(s). Skipping writing data gamestring file(s).", _options.ExtractDataOptions);
+
+            return;
+        }
+
         if (map is not null)
         {
             // write out the gamestring file for the extracted gamestrings from json serialization

@@ -168,8 +168,22 @@ public class ConfigurationLoaderService : IConfigurationLoaderService
         return parsedVersion;
     }
 
+    // the ability links are the same in every locale, so when they are the only data type, the other locales have nothing to extract
+    private bool IsOnlyAbilLinkEnabled()
+    {
+        IEnumerable<ExtractDataOptions> enabledExtractors = _options.Extractors.Where(x => x.Value.IsEnabled).Select(x => x.Key);
+
+        return enabledExtractors.SequenceEqual([ExtractDataOptions.AbilLink]);
+    }
+
     private void SelectedLocalizations()
     {
+        if (IsOnlyAbilLinkEnabled())
+        {
+            _logger.LogInformation("Only {DataOption} is selected, using the default localization", ExtractDataOptions.AbilLink);
+            _options.Localizations = [StormLocale.ENUS];
+        }
+
         if (_logger.IsEnabled(LogLevel.Information))
             _logger.LogInformation("Selected localizations: {Locales}", string.Join(',', _options.Localizations));
 
