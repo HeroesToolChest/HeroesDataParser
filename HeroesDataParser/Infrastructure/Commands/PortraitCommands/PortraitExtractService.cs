@@ -14,11 +14,13 @@ public class PortraitExtractService : PortraitExtractBase, IPortraitExtractServi
         _options = options.Value;
     }
 
-    public async Task Extract()
+    public async Task<bool> Extract()
     {
         OutputDirectory = _options.OutputDirectory;
 
-        await ExtractImageFiles(GetRewardPortraits(), _options.CacheTextureSheetImageFilePath, _options.RewardPortraitTextureSheetImage, _options.DeleteTextureSheet);
+        (_, int extractedCount) = await ExtractImageFiles(GetRewardPortraits(), _options.CacheTextureSheetImageFilePath, _options.RewardPortraitTextureSheetImage, _options.DeleteTextureSheet);
+
+        return extractedCount > 0;
     }
 
     public void DisplayAvailablePortraits()

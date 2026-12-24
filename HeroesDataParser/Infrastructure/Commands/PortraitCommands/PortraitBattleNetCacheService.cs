@@ -16,7 +16,7 @@ public class PortraitBattleNetCacheService : PortraitBase, IPortraitBattleNetCac
         _options = options.Value;
     }
 
-    public void CopyWaflFiles()
+    public bool CopyWaflFiles()
     {
         Console.WriteLine($"Getting {WaflExtension} files from blizzard cache...");
 
@@ -25,7 +25,7 @@ public class PortraitBattleNetCacheService : PortraitBase, IPortraitBattleNetCac
         if (waflFiles.Length == 0)
         {
             Console.MarkupLineInterpolated($"[yellow]No {WaflExtension} files found in the specified directory[/]");
-            return;
+            return true;
         }
 
         Directory.CreateDirectory(_options.OutputDirectory);
@@ -77,10 +77,15 @@ public class PortraitBattleNetCacheService : PortraitBase, IPortraitBattleNetCac
 
         Console.WriteLine();
 
-        if (count >= waflFiles.Length)
-            Console.WriteLine("All files copied successfully");
-        else
+        if (count < waflFiles.Length)
+        {
             Console.MarkupLineInterpolated($"[yellow]{count} out of {waflFiles.Length} were copied successfully[/]");
+            return false;
+        }
+
+        Console.WriteLine("All files copied successfully");
+
+        return true;
     }
 
     private static bool TryDetectFormat(string path, [NotNullWhen(true)] out IImageFormat? imageFormat)

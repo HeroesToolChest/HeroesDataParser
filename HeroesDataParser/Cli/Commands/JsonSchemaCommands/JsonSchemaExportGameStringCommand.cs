@@ -29,8 +29,8 @@ public class JsonSchemaExportGameStringCommand : AsyncCommand<JsonSchemaExportGa
         _options.JsonIndent = !settings.DisableJsonIndent;
         _options.Version = AppVersion.GetAppVersion();
 
-        await _jsonSchemaExporterService.ExportGameStringSchema();
+        bool result = await _jsonSchemaExporterService.ExportGameStringSchema();
 
-        return 0;
+        return result ? 0 : 1;
     }
 }

@@ -14,6 +14,7 @@ public class PortraitExtractAutoCommandTests
         _options = Substitute.For<IOptions<PortraitExtractAutoOptions>>();
         _fileProvider = Substitute.For<IFileProvider>();
         _portraitExtractAutoService = Substitute.For<IPortraitExtractAutoService>();
+        _portraitExtractAutoService.Extract().Returns(true);
     }
 
     public TestContext TestContext { get; set; }
@@ -328,6 +329,32 @@ public class PortraitExtractAutoCommandTests
         await AssertCommandSuccessful(result);
 
         portraitExtractAutoOptions.XmlConfigFilePath.Should().Be(Path.Combine(Constants.ConfigFilesDirectory, "portrait-extract.xml"));
+    }
+
+    [TestMethod]
+    public async Task PortraitExtractAutoCommand_ServiceReturnsFalse_ReturnsExitCode1()
+    {
+        // arrange
+        _options.Value.Returns(new PortraitExtractAutoOptions());
+        _portraitExtractAutoService.Extract().Returns(false);
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<PortraitExtractAutoCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            Path.Combine("TestJsonFiles", "rewardportraitdata_96477_enus.json"),
+            "-c", "TestImages",
+            "-x", Path.Combine("TestConfigFiles", "portrait-extract.xml"),
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        result.ExitCode.Should().Be(1);
+        await _portraitExtractAutoService.Received(1).Extract();
     }
 
     private ServiceCollection GetServiceCollection()

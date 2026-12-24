@@ -12,6 +12,7 @@ public class PortraitBattleNetCacheCommandTests
         _logger = Substitute.For<ILogger<PortraitBattleNetCacheCommand>>();
         _options = Substitute.For<IOptions<PortraitBattleNetCacheOptions>>();
         _portraitBattleNetCacheService = Substitute.For<IPortraitBattleNetCacheService>();
+        _portraitBattleNetCacheService.CopyWaflFiles().Returns(true);
     }
 
     public TestContext TestContext { get; set; }
@@ -146,6 +147,30 @@ public class PortraitBattleNetCacheCommandTests
 
         portraitBattleNetCacheOptions.BattleNetCacheDirectory.Should().Be(Path.GetFullPath("TestXmlFiles"));
         portraitBattleNetCacheOptions.OutputDirectory.Should().Be(Path.GetFullPath("TestXmlFiles"));
+    }
+
+    [TestMethod]
+    public async Task PortraitBattleNetCacheCommand_ServiceReturnsFalse_ReturnsExitCode1()
+    {
+        // arrange
+        _options.Value.Returns(new PortraitBattleNetCacheOptions());
+        _portraitBattleNetCacheService.CopyWaflFiles().Returns(false);
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<PortraitBattleNetCacheCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            "-c", "TestImages",
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        result.ExitCode.Should().Be(1);
+        _portraitBattleNetCacheService.Received(1).CopyWaflFiles();
     }
 
     private ServiceCollection GetServiceCollection()

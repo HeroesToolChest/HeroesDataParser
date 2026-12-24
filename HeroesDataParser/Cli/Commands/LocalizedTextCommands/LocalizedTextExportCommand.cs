@@ -34,8 +34,8 @@ public class LocalizedTextExportCommand : AsyncCommand<LocalizedTextExportSettin
         else
             _options.OutputDirectory = settings.OutputDirectory.FullName;
 
-        await _localizedTextExportService.ExportGameStrings();
+        bool result = await _localizedTextExportService.ExportGameStrings();
 
-        return 0;
+        return result ? 0 : 1;
     }
 }

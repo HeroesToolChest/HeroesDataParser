@@ -14,17 +14,18 @@ public abstract class PortraitExtractBase : PortraitBase
 
     protected string OutputDirectory { get; set; } = string.Empty;
 
-    protected async Task<bool> ExtractImageFiles(List<RewardPortrait> rewardPortraits, string cacheTextureSheetImageFilePath, string textureSheetImageLookup, bool deleteTextureSheet)
+    // IsUpToDate is false if a portrait of the texture sheet was not found in the image
+    protected async Task<(bool IsUpToDate, int ExtractedCount)> ExtractImageFiles(List<RewardPortrait> rewardPortraits, string cacheTextureSheetImageFilePath, string textureSheetImageLookup, bool deleteTextureSheet)
     {
         if (!File.Exists(cacheTextureSheetImageFilePath))
         {
             Logger.LogWarning("Could not find the texture sheet image file at {CacheTextureSheetImageFilePath}", cacheTextureSheetImageFilePath);
             Console.MarkupLineInterpolated($"[yellow]Could not find the file {cacheTextureSheetImageFilePath}[/]");
 
-            return false;
+            return (false, 0);
         }
 
-        bool success = true;
+        bool isUpToDate = true;
 
         Directory.CreateDirectory(OutputDirectory);
 
@@ -52,7 +53,7 @@ public abstract class PortraitExtractBase : PortraitBase
 
             if (image.IsSolidColor(point, size))
             {
-                success = false;
+                isUpToDate = false;
                 Console.MarkupLineInterpolated($"[yellow]Skipping {fileName} because it was not found.[/]");
             }
             else
@@ -65,7 +66,13 @@ public abstract class PortraitExtractBase : PortraitBase
             }
         }
 
-        if (deleteTextureSheet)
+        // kept if nothing was extracted, since it is then likely the wrong texture sheet
+        if (deleteTextureSheet && count == 0)
+        {
+            Logger.LogWarning("No portraits were extracted, not deleting the texture sheet image file at {CacheTextureSheetImageFilePath}", cacheTextureSheetImageFilePath);
+            Console.MarkupLine("[yellow]Texture sheet not deleted, no portraits were extracted from it[/]");
+        }
+        else if (deleteTextureSheet)
         {
             File.Delete(cacheTextureSheetImageFilePath);
 
@@ -78,6 +85,6 @@ public abstract class PortraitExtractBase : PortraitBase
         Console.WriteLine();
         Console.WriteLine($"{count} portrait images extracted to {OutputDirectory}");
 
-        return success;
+        return (isUpToDate, count);
     }
 }

@@ -53,7 +53,7 @@ public class PortraitExtractCommand : AsyncCommand<PortraitExtractSettings>
 
                 if (!string.IsNullOrWhiteSpace(filePath) && !File.Exists(filePath))
                 {
-                    _console.MarkupLine($"[red]File does not exist at path: {filePath}[/]");
+                    _console.MarkupLineInterpolated($"[red]File does not exist at path: {filePath}[/]");
 
                     continue;
                 }
@@ -70,8 +70,8 @@ public class PortraitExtractCommand : AsyncCommand<PortraitExtractSettings>
             _options.CacheTextureSheetImageFilePath = settings.CacheTextureSheetImage.FullName;
         }
 
-        await _portraitExtractService.Extract();
+        bool result = await _portraitExtractService.Extract();
 
-        return 0;
+        return result ? 0 : 1;
     }
 }

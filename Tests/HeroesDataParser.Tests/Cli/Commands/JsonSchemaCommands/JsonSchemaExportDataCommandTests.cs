@@ -12,6 +12,7 @@ public class JsonSchemaExportDataCommandTests
         _logger = Substitute.For<ILogger<JsonSchemaExportDataCommand>>();
         _options = Substitute.For<IOptions<JsonSchemaExportOptions>>();
         _jsonSchemaExporterService = Substitute.For<IJsonSchemaExporterService>();
+        _jsonSchemaExporterService.ExportDataSchema().Returns(true);
     }
 
     public TestContext TestContext { get; set; }
@@ -216,6 +217,30 @@ public class JsonSchemaExportDataCommandTests
         jsonSchemaExportOptions.OutputDirectory.Should().Be(Path.Combine(Path.GetFullPath("."), "schema"));
         jsonSchemaExportOptions.AllowOverwrite.Should().BeFalse();
         jsonSchemaExportOptions.JsonIndent.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task JsonSchemaExportDataCommand_ServiceReturnsFalse_ReturnsExitCode1()
+    {
+        // arrange
+        _options.Value.Returns(new JsonSchemaExportOptions());
+        _jsonSchemaExporterService.ExportDataSchema().Returns(false);
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<JsonSchemaExportDataCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            "-e", "hero",
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        result.ExitCode.Should().Be(1);
+        await _jsonSchemaExporterService.Received(1).ExportDataSchema();
     }
 
     private ServiceCollection GetServiceCollection()

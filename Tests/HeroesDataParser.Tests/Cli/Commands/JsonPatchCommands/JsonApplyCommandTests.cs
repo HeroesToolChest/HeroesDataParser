@@ -12,6 +12,7 @@ public class JsonApplyCommandTests
         _logger = Substitute.For<ILogger<JsonApplyCommand>>();
         _options = Substitute.For<IOptions<JsonApplyOptions>>();
         _jsonApplyService = Substitute.For<IJsonApplyService>();
+        _jsonApplyService.ApplyJsonPatch().Returns(true);
     }
 
     public TestContext TestContext { get; set; }
@@ -224,6 +225,31 @@ public class JsonApplyCommandTests
         await AssertCommandSuccessful(result);
 
         jsonApplyOptions.JsonIndent.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task JsonApplyCommand_ServiceReturnsFalse_ReturnsExitCode1()
+    {
+        // arrange
+        _options.Value.Returns(new JsonApplyOptions());
+        _jsonApplyService.ApplyJsonPatch().Returns(false);
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<JsonApplyCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.json"), Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.patch.json"),
+            "-o", "TestXmlFiles",
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        result.ExitCode.Should().Be(1);
+        await _jsonApplyService.Received(1).ApplyJsonPatch();
     }
 
     private ServiceCollection GetServiceCollection()

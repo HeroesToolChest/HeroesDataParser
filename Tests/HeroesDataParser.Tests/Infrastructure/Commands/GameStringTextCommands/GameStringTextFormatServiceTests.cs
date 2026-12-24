@@ -34,9 +34,10 @@ public class GameStringTextFormatServiceTests
         GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await gameStringTextFormatService.FormatGameStringText();
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("Missing 'meta' property in JSON");
     }
 
@@ -60,9 +61,10 @@ public class GameStringTextFormatServiceTests
         GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await gameStringTextFormatService.FormatGameStringText();
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("ability link data");
         File.Exists(Path.Combine(outputDirectory, "abillinkdata_97407.json")).Should().BeFalse();
     }
@@ -85,9 +87,10 @@ public class GameStringTextFormatServiceTests
         GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await gameStringTextFormatService.FormatGameStringText();
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("Not a valid 'itemsType' value in JSON:");
     }
 
@@ -109,9 +112,10 @@ public class GameStringTextFormatServiceTests
         GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await gameStringTextFormatService.FormatGameStringText();
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("'localizedText' value in JSON is");
     }
 
@@ -138,9 +142,10 @@ public class GameStringTextFormatServiceTests
         GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await gameStringTextFormatService.FormatGameStringText();
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New formatted data file created at");
 
         string newOutputFile = Path.Combine(outputFileDirectory, inputFileName);
@@ -175,9 +180,10 @@ public class GameStringTextFormatServiceTests
         GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await gameStringTextFormatService.FormatGameStringText();
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New formatted data file created at");
 
         string newOutputFile = Path.Combine(outputFileDirectory, inputFileName);
@@ -212,9 +218,10 @@ public class GameStringTextFormatServiceTests
         GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await gameStringTextFormatService.FormatGameStringText();
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New formatted data file created at");
 
         string newOutputFile = Path.Combine(outputFileDirectory, inputFileName);
@@ -249,9 +256,10 @@ public class GameStringTextFormatServiceTests
         GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await gameStringTextFormatService.FormatGameStringText();
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New formatted data file created at");
 
         string newOutputFile = Path.Combine(outputFileDirectory, inputFileName);
@@ -286,9 +294,10 @@ public class GameStringTextFormatServiceTests
         GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await gameStringTextFormatService.FormatGameStringText();
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New formatted data file created at");
 
         string newOutputFile = Path.Combine(outputFileDirectory, inputFileName);
@@ -324,9 +333,10 @@ public class GameStringTextFormatServiceTests
         GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await gameStringTextFormatService.FormatGameStringText();
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New formatted data file created at");
 
         string newOutputFile = Path.Combine(outputFileDirectory, inputFileName);
@@ -362,9 +372,10 @@ public class GameStringTextFormatServiceTests
         GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await gameStringTextFormatService.FormatGameStringText();
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("Updated formatted data file at");
 
         string newOutputFile = Path.Combine(outputFileDirectory, inputFileName);
@@ -400,9 +411,10 @@ public class GameStringTextFormatServiceTests
         GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await gameStringTextFormatService.FormatGameStringText();
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("Updated formatted data file at");
 
         string newOutputFile = Path.Combine(outputFileDirectory, inputFileName);
@@ -436,9 +448,10 @@ public class GameStringTextFormatServiceTests
         GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await gameStringTextFormatService.FormatGameStringText();
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New formatted gamestring file created at");
 
         string newOutputFile = Path.Combine(outputFileDirectory, inputFileName);
@@ -473,9 +486,10 @@ public class GameStringTextFormatServiceTests
         GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await gameStringTextFormatService.FormatGameStringText();
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New formatted gamestring file created at");
 
         string newOutputFile = Path.Combine(outputFileDirectory, inputFileName);
@@ -509,9 +523,10 @@ public class GameStringTextFormatServiceTests
         GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await gameStringTextFormatService.FormatGameStringText();
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New formatted gamestring file created at");
 
         string newOutputFile = Path.Combine(outputFileDirectory, inputFileName);
@@ -546,9 +561,10 @@ public class GameStringTextFormatServiceTests
         GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await gameStringTextFormatService.FormatGameStringText();
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New formatted gamestring file created at");
 
         string newOutputFile = Path.Combine(outputFileDirectory, inputFileName);
@@ -583,9 +599,10 @@ public class GameStringTextFormatServiceTests
         GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await gameStringTextFormatService.FormatGameStringText();
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("Updated formatted gamestring file at");
 
         string newOutputFile = Path.Combine(outputFileDirectory, inputFileName);
@@ -672,9 +689,10 @@ public class GameStringTextFormatServiceTests
         GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await gameStringTextFormatService.FormatGameStringText();
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
 
         // assert
+        isSuccessful.Should().BeTrue();
         using JsonDocument jsonDocument = JsonDocument.Parse(File.ReadAllText(Path.Combine(outputFileDirectory, "gamestrings.json")));
 
         jsonDocument.RootElement.GetProperty("items").GetProperty("ability").GetProperty("fullText").GetProperty("Id|Button|Q").GetString().Should().Be(expected);

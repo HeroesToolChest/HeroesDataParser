@@ -12,6 +12,7 @@ public class PortraitExtractCommandTests
         _logger = Substitute.For<ILogger<PortraitExtractCommand>>();
         _options = Substitute.For<IOptions<PortraitExtractOptions>>();
         _portraitExtractService = Substitute.For<IPortraitExtractService>();
+        _portraitExtractService.Extract().Returns(true);
     }
 
     public TestContext TestContext { get; set; }
@@ -226,6 +227,32 @@ public class PortraitExtractCommandTests
         portraitExtractOptions.CacheTextureSheetImageFilePath.Should().Be(Path.Combine("TestImages", "PortraitsCache", "c6c454cfd845c7367d09eb26b9273feb76fefc7344eecadb6932e35ceabba46f.dds"));
         portraitExtractOptions.OutputDirectory.Should().Be(Path.Combine(Path.GetFullPath("."), Constants.ImagesDirectory, Constants.PortraitRewardsDirectory));
         portraitExtractOptions.DeleteTextureSheet.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task PortraitExtractCommand_ServiceReturnsFalse_ReturnsExitCode1()
+    {
+        // arrange
+        _options.Value.Returns(new PortraitExtractOptions());
+        _portraitExtractService.Extract().Returns(false);
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<PortraitExtractCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            Path.Combine("TestJsonFiles", "rewardportraitdata_96477_enus.json"),
+            "-i", "ui_heroes_portraits_sheet5.png",
+            "-c", Path.Combine("TestImages", "portraits_with_blank.dds"),
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        result.ExitCode.Should().Be(1);
+        await _portraitExtractService.Received(1).Extract();
     }
 
     private ServiceCollection GetServiceCollection()

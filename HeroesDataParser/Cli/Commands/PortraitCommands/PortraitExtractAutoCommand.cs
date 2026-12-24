@@ -61,8 +61,8 @@ public class PortraitExtractAutoCommand : AsyncCommand<PortraitExtractAutoSettin
         _options.RewardPortraitDataFilePath = settings.FilePath.FullName;
         _options.DeleteTextureSheet = settings.DeleteTextureSheet;
 
-        await _portraitExtractAutoService.Extract();
+        bool result = await _portraitExtractAutoService.Extract();
 
-        return 0;
+        return result ? 0 : 1;
     }
 }

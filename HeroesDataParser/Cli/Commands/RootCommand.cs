@@ -73,8 +73,8 @@ public class RootCommand : AsyncCommand<RootSettings>
         _postCleanupService.Start();
         _resultSummaryService.PrintSummary();
 
-        // set by the services that stopped early, so a cancel that came after all the files were written is not counted
-        return _resultSummaryService.IsCancelled ? 1 : 0;
+        // cancelled is set by the services that stopped early, so a cancel that came after all the files were written is not counted
+        return _resultSummaryService.IsCancelled || _resultSummaryService.HasFailures ? 1 : 0;
     }
 
     private void SetOptions(RootSettings settings)

@@ -37,14 +37,14 @@ public class JsonCreateCommand : AsyncCommand<JsonCreateSettings>
             if (File.Exists(_options.OutputFilePath))
             {
                 _logger.LogError("Output file already exists and overwrite is not allowed: {OutputFilePath}", _options.OutputFilePath);
-                _console.MarkupLine($"[red]Output file already exists: {_options.OutputFilePath}[/]");
+                _console.MarkupLineInterpolated($"[red]Output file already exists: {_options.OutputFilePath}[/]");
                 return 1;
             }
         }
 
-        await _jsonCreateService.CreateJsonPatch();
+        bool result = await _jsonCreateService.CreateJsonPatch();
 
-        return 0;
+        return result ? 0 : 1;
     }
 
     private string GetOutputFilePath(string outputDirectory)

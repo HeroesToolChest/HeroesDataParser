@@ -20,7 +20,7 @@ public class JsonCreateService : IJsonCreateService
         _jsonSerializerOptions = new();
     }
 
-    public async Task CreateJsonPatch()
+    public async Task<bool> CreateJsonPatch()
     {
         SetSerializationOptions();
 
@@ -36,7 +36,7 @@ public class JsonCreateService : IJsonCreateService
         {
             _logger.LogError("Either JSON file is the 'null' json value");
             _console.MarkupLine("[red]Either JSON file is the 'null' json value[/]");
-            return;
+            return false;
         }
 
         // create patch here
@@ -46,7 +46,7 @@ public class JsonCreateService : IJsonCreateService
         {
             _logger.LogInformation("No differences found between the old and new JSON files. No patch file will be created.");
             _console.MarkupLine("No differences found between the old and new JSON files. No patch file will be created.");
-            return;
+            return true;
         }
 
         CreateDirectory();
@@ -55,7 +55,9 @@ public class JsonCreateService : IJsonCreateService
         await JsonSerializer.SerializeAsync(fileStream, patch, _jsonSerializerOptions);
 
         _logger.LogInformation("JSON patch created successfully at {OutputFilePath}", _options.OutputFilePath);
-        _console.MarkupLine($"JSON patch created successfully at {_options.OutputFilePath}");
+        _console.MarkupLineInterpolated($"JSON patch created successfully at {_options.OutputFilePath}");
+
+        return true;
     }
 
     private void CreateDirectory()

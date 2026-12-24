@@ -32,6 +32,12 @@ public class ResultSummaryService : IResultSummaryService
 
     public bool IsCancelled { get; set; }
 
+    public bool HasFailures =>
+        _summaryDataItems.Any(x => x.ParseCount.Parsed < x.ParseCount.Total)
+        || JsonDataFilesWritten < JsonDataFilesTotal
+        || GameStringFilesWritten < GameStringFilesTotal
+        || ImageFilesWritten < ImageFilesTotal;
+
     public TimeSpan TotalParsingTime { get; set; }
 
     public IReadOnlyList<SummaryDataItem> SummaryDataItems => _summaryDataItems;

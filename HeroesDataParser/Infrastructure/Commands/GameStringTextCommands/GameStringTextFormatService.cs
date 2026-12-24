@@ -24,7 +24,7 @@ public class GameStringTextFormatService : IGameStringTextUpdateService
         _jsonSerializerOptions = new(_jsonSerializerOptionService.GeneralJsonSerializerOptions);
     }
 
-    public async Task FormatGameStringText()
+    public async Task<bool> FormatGameStringText()
     {
         SetSerializationOptions();
 
@@ -35,21 +35,22 @@ public class GameStringTextFormatService : IGameStringTextUpdateService
         {
             ItemsType? itemsType = GetItemsType(jsonDocument);
             if (itemsType is null)
-                return;
+                return false;
 
             if (itemsType == ItemsType.Data && jsonDocument.IsAbilLinkData())
             {
                 _logger.LogInformation("The provided data file is ability link data, which has no gamestrings");
                 _console.MarkupLine("The provided data file is ability link data, no gamestrings to update");
-                return;
+                return true;
             }
 
             if (itemsType == ItemsType.Data)
             {
                 RootJsonDataElement? rootJsonDataElement = await UpdateDataFile(jsonDocument);
 
+                // the gamestrings are already extracted, so there is nothing to format
                 if (rootJsonDataElement is null)
-                    return;
+                    return true;
 
                 fileStream.Dispose();
                 jsonDocument.Dispose();
@@ -70,10 +71,7 @@ public class GameStringTextFormatService : IGameStringTextUpdateService
             }
             else if (itemsType == ItemsType.GameStrings)
             {
-                RootJsonGameStringElement? rootJsonGameStringElement = await UpdateGameStringsFile(jsonDocument);
-
-                if (rootJsonGameStringElement is null)
-                    return;
+                RootJsonGameStringElement rootJsonGameStringElement = await UpdateGameStringsFile(jsonDocument);
 
                 fileStream.Dispose();
                 jsonDocument.Dispose();
@@ -96,7 +94,11 @@ public class GameStringTextFormatService : IGameStringTextUpdateService
             {
                 _logger.LogError("Unsupported itemsType: {ItemsType}", itemsType);
                 _console.MarkupLine($"[red]Unsupported itemsType: {itemsType}[/]");
+
+                return false;
             }
+
+            return true;
         }
         finally
         {
@@ -150,9 +152,9 @@ public class GameStringTextFormatService : IGameStringTextUpdateService
         };
     }
 
-    private async Task<RootJsonGameStringElement?> UpdateGameStringsFile(JsonDocument jsonDocument)
+    private async Task<RootJsonGameStringElement> UpdateGameStringsFile(JsonDocument jsonDocument)
     {
-        RootJsonGameStringElement? rootJsonGameStringElement = jsonDocument.RootElement.Deserialize<RootJsonGameStringElement>(_jsonSerializerOptions)!;
+        RootJsonGameStringElement rootJsonGameStringElement = jsonDocument.RootElement.Deserialize<RootJsonGameStringElement>(_jsonSerializerOptions)!;
 
         rootJsonGameStringElement.MetaGameStringProperties.GameStringTextProperties!.GameStringTextType = _options.GameStringTextType;
 

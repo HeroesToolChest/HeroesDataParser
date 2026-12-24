@@ -21,14 +21,30 @@ public class LocalizedTextImportService : ILocalizedTextImportService
         _jsonSerializerOptionService = jsonSerializerOptionService;
     }
 
-    public async Task ImportGameStrings()
+    public async Task<bool> ImportGameStrings()
     {
-        RootJsonDataElement? rootJsonDataElement = await GetRootJsonDataElement();
+        using FileStream dataFileStream = File.OpenRead(_options.DataFilePath);
+        using JsonDocument dataJsonDocument = await JsonDocument.ParseAsync(dataFileStream);
+
+        if (dataJsonDocument.IsAbilLinkData())
+        {
+            _logger.LogInformation("The provided data file is ability link data, which has no gamestrings");
+            _console.MarkupLine("The provided data file is ability link data, no gamestrings to import");
+
+            return true;
+        }
+
+        RootJsonDataElement? rootJsonDataElement = await GetRootJsonDataElement(dataJsonDocument);
 
         if (rootJsonDataElement is null)
-            return;
+            return false;
+
+        // closed first, since the output file may be the data file
+        dataFileStream.Dispose();
 
         await CreateOutputFile(rootJsonDataElement);
+
+        return true;
     }
 
     private static RootJsonDataElement GetRootJsonDataElement(IElementDocument elementDocument)
@@ -53,19 +69,9 @@ public class LocalizedTextImportService : ILocalizedTextImportService
         };
     }
 
-    private async Task<RootJsonDataElement?> GetRootJsonDataElement()
+    // returns null if the gamestrings file does not match the data file
+    private async Task<RootJsonDataElement?> GetRootJsonDataElement(JsonDocument dataJsonDocument)
     {
-        using FileStream dataFileStream = File.OpenRead(_options.DataFilePath);
-        using JsonDocument dataJsonDocument = await JsonDocument.ParseAsync(dataFileStream);
-
-        if (dataJsonDocument.IsAbilLinkData())
-        {
-            _logger.LogInformation("The provided data file is ability link data, which has no gamestrings");
-            _console.MarkupLine("The provided data file is ability link data, no gamestrings to import");
-
-            return null;
-        }
-
         using FileStream gameStringFileStream = File.OpenRead(_options.GameStringsFilePath);
         using JsonDocument gameStringJsonDocument = await JsonDocument.ParseAsync(gameStringFileStream);
 

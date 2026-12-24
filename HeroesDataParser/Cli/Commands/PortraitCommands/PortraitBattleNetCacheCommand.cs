@@ -37,8 +37,8 @@ public class PortraitBattleNetCacheCommand : Command<PortraitBattleNetCacheSetti
 
         _options.OutputDirectory = outputDirectory;
 
-        _portraitBattleNetCacheService.CopyWaflFiles();
+        bool result = _portraitBattleNetCacheService.CopyWaflFiles();
 
-        return 0;
+        return result ? 0 : 1;
     }
 }

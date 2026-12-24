@@ -54,21 +54,27 @@ public class DataExtractorService : IDataExtractorService
         DisplayExtractionStart(parser.DataObjectType, map);
 
         SortedDictionary<int, string> idsByAbilLink = [];
+        int totalCount;
 
         try
         {
             idsByAbilLink = parser.Parse();
+
+            // every ability link that has an id is parsed, so the count is the total
+            totalCount = idsByAbilLink.Count;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error parsing data object type {DataObjectType}", parser.DataObjectType);
+
+            // they are parsed all at once, so how many there are is unknown; counted as one, so the failure is in the summary
+            totalCount = 1;
         }
 
         _stopwatch.Stop();
         _logger.LogDebug("Data extractor complete for data object type {DataObjectType}", parser.DataObjectType);
 
-        // every ability link that has an id is parsed, so the count is the total
-        DisplayExtractionSummary(idsByAbilLink.Count, idsByAbilLink.Count, parser.DataObjectType, map);
+        DisplayExtractionSummary(totalCount, idsByAbilLink.Count, parser.DataObjectType, map);
 
         return idsByAbilLink;
     }

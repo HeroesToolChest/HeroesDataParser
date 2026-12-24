@@ -24,24 +24,28 @@ public class LocalizedTextExportService : ILocalizedTextExportService
         _gameStringSerializerService = gameStringSerializerService;
     }
 
-    public async Task ExportGameStrings()
+    public async Task<bool> ExportGameStrings()
     {
+        if (ShouldSkipFileWrite(_options.OutputDataFilePath, true))
+            return false;
+
         Func<Task>? dataOutputFileTask = await CreateDataOutputFile();
 
+        // the data file has no gamestrings to export
         if (dataOutputFileTask is null)
-            return;
+            return true;
 
         if (_options.ExtractType == ExtractType.Remove)
         {
             await dataOutputFileTask.Invoke();
-            return;
+            return true;
         }
 
         // if no output gamestring file path provided, create a new one, otherwise update the existing one
         if (string.IsNullOrWhiteSpace(_options.GameStringFilePath))
-            await CreateGameStringOutputFile(dataOutputFileTask);
+            return await CreateGameStringOutputFile(dataOutputFileTask);
         else
-            await UpdateGameStringFile(dataOutputFileTask);
+            return await UpdateGameStringFile(dataOutputFileTask);
     }
 
     private static RootJsonDataElement GetRootJsonDataElement(IElementDocument elementDocument)
@@ -94,9 +98,6 @@ public class LocalizedTextExportService : ILocalizedTextExportService
     // defer the file writing until we know whether we can successfully create/update the gamestring file
     private async Task<Func<Task>?> CreateDataOutputFile()
     {
-        if (ShouldSkipFileWrite(_options.OutputDataFilePath, true))
-            return null;
-
         RootJsonDataElement? rootJsonDataElement = await GetRootJsonDataElement();
         if (rootJsonDataElement is null)
             return null;
@@ -134,7 +135,7 @@ public class LocalizedTextExportService : ILocalizedTextExportService
         }
     }
 
-    private async Task CreateGameStringOutputFile(Func<Task> dataOutputFileTask)
+    private async Task<bool> CreateGameStringOutputFile(Func<Task> dataOutputFileTask)
     {
         RootJsonDataElement rootJsonDataElement = (await GetRootJsonDataElement())!; // not null here since we already dealt with the data file
         MetaDataProperties meta = rootJsonDataElement.MetaDataProperties;
@@ -143,7 +144,7 @@ public class LocalizedTextExportService : ILocalizedTextExportService
 
         string outputFilePath = Path.Combine(_options.OutputDirectory, fileName);
         if (ShouldSkipFileWrite(outputFilePath, false))
-            return;
+            return false;
 
         await dataOutputFileTask.Invoke();
 
@@ -155,9 +156,11 @@ public class LocalizedTextExportService : ILocalizedTextExportService
         await stream.WriteAsync(bytes);
 
         DisplayGameStringSuccess(outputFilePath);
+
+        return true;
     }
 
-    private async Task UpdateGameStringFile(Func<Task> dataOutputFileTask)
+    private async Task<bool> UpdateGameStringFile(Func<Task> dataOutputFileTask)
     {
         RootJsonDataElement rootJsonDataElement = (await GetRootJsonDataElement())!; // not null here since we already dealt with the data file
         MetaDataProperties meta = rootJsonDataElement.MetaDataProperties;
@@ -166,7 +169,7 @@ public class LocalizedTextExportService : ILocalizedTextExportService
 
         MetaGameStringProperties? metaGameStringProperties = await GetUpdatedMetaGameStringProperties(outputFilePath, meta, dataOutputFileTask);
         if (metaGameStringProperties is null)
-            return;
+            return false;
 
         byte[] bytes = _gameStringSerializerService.SerializeGameStrings(metaGameStringProperties, GetGameStringJsonSerializerOptions());
 
@@ -175,6 +178,8 @@ public class LocalizedTextExportService : ILocalizedTextExportService
         await stream.WriteAsync(bytes);
 
         DisplayGameStringSuccess(outputFilePath);
+
+        return true;
     }
 
     private async Task<MetaGameStringProperties?> GetUpdatedMetaGameStringProperties(string outputFilePath, MetaDataProperties meta, Func<Task> dataOutputFileTask)
@@ -296,7 +301,7 @@ public class LocalizedTextExportService : ILocalizedTextExportService
             if (!_options.AllowOverwrite)
             {
                 _logger.LogError("Output file already exists and overwrite is not allowed: {OutputFilePath}", filePath);
-                _console.MarkupLine($"[red]Output file already exists: {filePath}[/]");
+                _console.MarkupLineInterpolated($"[red]Output file already exists: {filePath}[/]");
 
                 return true;
             }

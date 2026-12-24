@@ -21,6 +21,38 @@ public class ResultSummaryServiceTests
     }
 
     [TestMethod]
+    public void HasFailures_NothingAdded_ReturnsFalse()
+    {
+        // arrange
+        ResultSummaryService service = CreateService();
+
+        // act & assert
+        service.HasFailures.Should().BeFalse();
+    }
+
+    [TestMethod]
+    [DataRow(91, 5, 3, 10, false)]
+    [DataRow(90, 5, 3, 10, true)]
+    [DataRow(91, 4, 3, 10, true)]
+    [DataRow(91, 5, 2, 10, true)]
+    [DataRow(91, 5, 3, 9, true)]
+    public void HasFailures_CountsBelowTotals_ReturnsTrue(int parsed, int jsonDataFiles, int gameStringFiles, int imageFiles, bool expected)
+    {
+        // arrange
+        ResultSummaryService service = CreateService();
+        service.AddSummaryDataItem("HeroData", parsed, 91, StormLocale.ENUS);
+        service.JsonDataFilesWritten = jsonDataFiles;
+        service.JsonDataFilesTotal = 5;
+        service.GameStringFilesWritten = gameStringFiles;
+        service.GameStringFilesTotal = 3;
+        service.ImageFilesWritten = imageFiles;
+        service.ImageFilesTotal = 10;
+
+        // act & assert
+        service.HasFailures.Should().Be(expected);
+    }
+
+    [TestMethod]
     public void PrintSummary_NotCancelledAllDataParsed_ShowsAllDataParsedSuccessfully()
     {
         // arrange

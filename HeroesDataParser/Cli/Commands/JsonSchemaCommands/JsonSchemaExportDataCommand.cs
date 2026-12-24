@@ -34,9 +34,9 @@ public class JsonSchemaExportDataCommand : AsyncCommand<JsonSchemaExportDataSett
             ParseExtractor(extractor);
         }
 
-        await _jsonSchemaExporterService.ExportDataSchema();
+        bool result = await _jsonSchemaExporterService.ExportDataSchema();
 
-        return 0;
+        return result ? 0 : 1;
     }
 
     private void ParseExtractor(string extractor)

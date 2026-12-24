@@ -16,6 +16,8 @@ public class JsonApplyServiceTests
         _jsonSerializerOptionService = Substitute.For<IJsonSerializerOptionService>();
     }
 
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public async Task ApplyJsonPatch_InvalidJsonPatchFile_ReturnsError()
     {
@@ -35,10 +37,68 @@ public class JsonApplyServiceTests
         JsonApplyService jsonApplyService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await jsonApplyService.ApplyJsonPatch();
+        bool isSuccessful = await jsonApplyService.ApplyJsonPatch();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("Not a valid JSON patch");
+    }
+
+    [TestMethod]
+    [DataRow("not json")]
+    [DataRow("{\"items\":{}}")]
+    [DataRow("{\"meta\":{\"itemsType\":\"Other\"},\"items\":{}}")]
+    public async Task ApplyJsonPatch_InvalidDataFile_ReturnsFalse(string dataFileText)
+    {
+        // arrange
+        string directory = Directory.CreateDirectory(Path.Combine(TestConstants.TestDirectory, nameof(ApplyJsonPatch_InvalidDataFile_ReturnsFalse))).FullName;
+        string jsonFilePath = Path.Combine(directory, $"{Guid.NewGuid()}.json");
+        string outputFilePath = Path.Combine(directory, $"{Guid.NewGuid()}.json");
+        await File.WriteAllTextAsync(jsonFilePath, dataFileText, TestContext.CancellationToken);
+
+        _options.Value.Returns(new JsonApplyOptions()
+        {
+            JsonFilePath = jsonFilePath,
+            JsonPatchFilePath = Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.patch.json"),
+            OutputFilePath = outputFilePath,
+        });
+
+        _jsonSerializerOptionService.GeneralJsonSerializerOptions.Returns(JsonGeneralSerializerOptions.GetGeneralJsonSerializerOptions());
+
+        JsonApplyService jsonApplyService = new(_logger, _options, _console, _jsonSerializerOptionService);
+
+        // act
+        bool isSuccessful = await jsonApplyService.ApplyJsonPatch();
+
+        // assert
+        isSuccessful.Should().BeFalse();
+        File.Exists(outputFilePath).Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task ApplyJsonPatch_OutputPathHasBrackets_ReturnsTrue()
+    {
+        // arrange
+        string outputFilePath = Path.Combine(TestConstants.TestDirectory, "ApplyJsonPatch[1]", "announcerdata_96477_enus.json");
+
+        _options.Value.Returns(new JsonApplyOptions()
+        {
+            JsonFilePath = Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.json"),
+            JsonPatchFilePath = Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.patch.json"),
+            OutputFilePath = outputFilePath,
+        });
+
+        _jsonSerializerOptionService.GeneralJsonSerializerOptions.Returns(JsonGeneralSerializerOptions.GetGeneralJsonSerializerOptions());
+
+        JsonApplyService jsonApplyService = new(_logger, _options, _console, _jsonSerializerOptionService);
+
+        // act
+        bool isSuccessful = await jsonApplyService.ApplyJsonPatch();
+
+        // assert
+        isSuccessful.Should().BeTrue();
+        _console.Output.Should().Contain("ApplyJsonPatch[1]");
+        File.Exists(outputFilePath).Should().BeTrue();
     }
 
     [TestMethod]
@@ -60,9 +120,10 @@ public class JsonApplyServiceTests
         JsonApplyService jsonApplyService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await jsonApplyService.ApplyJsonPatch();
+        bool isSuccessful = await jsonApplyService.ApplyJsonPatch();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("JSON patch applied successfully");
 
         string patchedText = File.ReadAllText(outputFilePath).ReplaceLineEndings("\n");
@@ -90,9 +151,10 @@ public class JsonApplyServiceTests
         JsonApplyService jsonApplyService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await jsonApplyService.ApplyJsonPatch();
+        bool isSuccessful = await jsonApplyService.ApplyJsonPatch();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("JSON patch applied successfully");
 
         string patchedText = File.ReadAllText(outputFilePath).ReplaceLineEndings("\n");
@@ -121,9 +183,10 @@ public class JsonApplyServiceTests
         JsonApplyService jsonApplyService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await jsonApplyService.ApplyJsonPatch();
+        bool isSuccessful = await jsonApplyService.ApplyJsonPatch();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("JSON patch applied successfully");
 
         string patchedText = File.ReadAllText(outputFilePath).ReplaceLineEndings("\n");
@@ -162,9 +225,10 @@ public class JsonApplyServiceTests
         JsonApplyService jsonApplyService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await jsonApplyService.ApplyJsonPatch();
+        bool isSuccessful = await jsonApplyService.ApplyJsonPatch();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("JSON patch applied successfully")
             .And.Contain("Deleted JSON patch file");
 
@@ -190,9 +254,10 @@ public class JsonApplyServiceTests
         JsonApplyService jsonApplyService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await jsonApplyService.ApplyJsonPatch();
+        bool isSuccessful = await jsonApplyService.ApplyJsonPatch();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("JSON patch applied successfully");
 
         string patchedText = File.ReadAllText(outputFilePath).ReplaceLineEndings("\n");
@@ -220,9 +285,10 @@ public class JsonApplyServiceTests
         JsonApplyService jsonApplyService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await jsonApplyService.ApplyJsonPatch();
+        bool isSuccessful = await jsonApplyService.ApplyJsonPatch();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("JSON patch applied successfully");
 
         string patchedText = File.ReadAllText(outputFilePath).ReplaceLineEndings("\n");

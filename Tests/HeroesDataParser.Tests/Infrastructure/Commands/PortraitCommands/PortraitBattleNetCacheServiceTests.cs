@@ -27,9 +27,10 @@ public class PortraitBattleNetCacheServiceTests
         PortraitBattleNetCacheService portraitBattleNetCacheService = new(_logger, _options, _console);
 
         // act
-        portraitBattleNetCacheService.CopyWaflFiles();
+        bool isSuccessful = portraitBattleNetCacheService.CopyWaflFiles();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("No .wafl files found");
     }
 
@@ -46,9 +47,10 @@ public class PortraitBattleNetCacheServiceTests
         PortraitBattleNetCacheService portraitBattleNetCacheService = new(_logger, _options, _console);
 
         // act
-        portraitBattleNetCacheService.CopyWaflFiles();
+        bool isSuccessful = portraitBattleNetCacheService.CopyWaflFiles();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("All files copied successfully");
 
         Directory.GetFiles(Path.Combine(TestConstants.TestDirectory, nameof(CopyWaflFiles_HasWaflFiles_CopiesFiles)), "*.*").Should().ContainSingle();
@@ -67,9 +69,10 @@ public class PortraitBattleNetCacheServiceTests
         PortraitBattleNetCacheService portraitBattleNetCacheService = new(_logger, _options, _console);
 
         // act
-        portraitBattleNetCacheService.CopyWaflFiles();
+        bool isSuccessful = portraitBattleNetCacheService.CopyWaflFiles();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("portraits_cache_not_image.wafl is not a valid");
         _console.Output.Should().Contain("2 out of 3 were copied successfully");
 

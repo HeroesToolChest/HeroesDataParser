@@ -12,6 +12,7 @@ public class JsonSchemaExportGameStringCommandTests
         _logger = Substitute.For<ILogger<JsonSchemaExportGameStringCommand>>();
         _options = Substitute.For<IOptions<JsonSchemaExportOptions>>();
         _jsonSchemaExporterService = Substitute.For<IJsonSchemaExporterService>();
+        _jsonSchemaExporterService.ExportGameStringSchema().Returns(true);
     }
 
     public TestContext TestContext { get; set; }
@@ -140,6 +141,30 @@ public class JsonSchemaExportGameStringCommandTests
         jsonSchemaExportOptions.OutputDirectory.Should().Be(Path.Combine(Path.GetFullPath("."), "schema"));
         jsonSchemaExportOptions.AllowOverwrite.Should().BeFalse();
         jsonSchemaExportOptions.JsonIndent.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task JsonSchemaExportGameStringCommand_ServiceReturnsFalse_ReturnsExitCode1()
+    {
+        // arrange
+        _options.Value.Returns(new JsonSchemaExportOptions());
+        _jsonSchemaExporterService.ExportGameStringSchema().Returns(false);
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<JsonSchemaExportGameStringCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            "-o", "TestXmlFiles",
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        result.ExitCode.Should().Be(1);
+        await _jsonSchemaExporterService.Received(1).ExportGameStringSchema();
     }
 
     private ServiceCollection GetServiceCollection()

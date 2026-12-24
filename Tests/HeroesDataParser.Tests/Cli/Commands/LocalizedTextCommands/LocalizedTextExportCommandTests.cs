@@ -12,6 +12,7 @@ public class LocalizedTextExportCommandTests
         _logger = Substitute.For<ILogger<LocalizedTextExportCommand>>();
         _options = Substitute.For<IOptions<LocalizedTextExportOptions>>();
         _localizedTextExportService = Substitute.For<ILocalizedTextExportService>();
+        _localizedTextExportService.ExportGameStrings().Returns(true);
     }
 
     public TestContext TestContext { get; set; }
@@ -266,6 +267,31 @@ public class LocalizedTextExportCommandTests
         await AssertCommandSuccessful(result);
 
         localizedTextExportOptions.JsonIndent.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task LocalizedTextExportCommand_ServiceReturnsFalse_ReturnsExitCode1()
+    {
+        // arrange
+        _options.Value.Returns(new LocalizedTextExportOptions());
+        _localizedTextExportService.ExportGameStrings().Returns(false);
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<LocalizedTextExportCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.json"), "extract",
+            "-o", "TestXmlFiles",
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        result.ExitCode.Should().Be(1);
+        await _localizedTextExportService.Received(1).ExportGameStrings();
     }
 
     private ServiceCollection GetServiceCollection()

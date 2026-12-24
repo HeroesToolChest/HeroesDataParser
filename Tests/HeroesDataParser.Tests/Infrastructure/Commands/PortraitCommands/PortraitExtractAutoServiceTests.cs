@@ -28,9 +28,10 @@ public class PortraitExtractAutoServiceTests
         PortraitExtractAutoService service = new(_logger, _options, _console);
 
         // act
-        await service.Extract();
+        bool isSuccessful = await service.Extract();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("No texture sheets were found to auto-extract in the XML configuration");
     }
 
@@ -49,9 +50,10 @@ public class PortraitExtractAutoServiceTests
         PortraitExtractAutoService service = new(_logger, _options, _console);
 
         // act
-        await service.Extract();
+        bool isSuccessful = await service.Extract();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("There are 1 texture sheets to be found in the cache for auto-extraction");
         _console.Output.Should().Contain("There are 44 texture sheets found in the reward data json file");
         _console.Output.Should().Contain("Extracting portraits from texture sheet...");
@@ -81,9 +83,10 @@ public class PortraitExtractAutoServiceTests
         PortraitExtractAutoService service = new(_logger, _options, _console);
 
         // act
-        await service.Extract();
+        bool isSuccessful = await service.Extract();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("There are 2 texture sheets to be found in the cache for auto-extraction");
         _console.Output.Should().Contain("There are 44 texture sheets found in the reward data json file");
         _console.Output.Should().Contain("Could not find the file ");
@@ -114,9 +117,10 @@ public class PortraitExtractAutoServiceTests
         PortraitExtractAutoService service = new(_logger, _options, _console);
 
         // act
-        await service.Extract();
+        bool isSuccessful = await service.Extract();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("There are 1 texture sheets to be found in the cache for auto-extraction");
         _console.Output.Should().Contain("There are 1 texture sheets found in the reward data json file");
         _console.Output.Should().Contain("Extracting portraits from texture sheet...");
@@ -145,9 +149,10 @@ public class PortraitExtractAutoServiceTests
         PortraitExtractAutoService service = new(_logger, _options, _console);
 
         // act
-        await service.Extract();
+        bool isSuccessful = await service.Extract();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("There are 1 texture sheets to be found in the cache for auto-extraction");
         _console.Output.Should().Contain("There are 2 texture sheets found in the reward data json file");
         _console.Output.Should().Contain("Extracting portraits from texture sheet...");

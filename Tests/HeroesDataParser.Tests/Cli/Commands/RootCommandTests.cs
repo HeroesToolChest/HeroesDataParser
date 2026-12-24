@@ -1389,6 +1389,34 @@ public class RootCommandTests
         await AssertCommandSuccessful(result);
     }
 
+    [TestMethod]
+    public async Task RootCommand_HasFailures_PrintsSummaryAndReturnsError()
+    {
+        // arrange
+        _options.Value.Returns(new RootOptions());
+        _httpClientOptions.Value.Returns(new HttpClientOptions());
+        _cdnCacheOptions.Value.Returns(new CDNCacheOptions());
+
+        // some of the data was not parsed or some of the files were not written
+        _resultSummaryService.HasFailures.Returns(true);
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            "online",
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        result.ExitCode.Should().Be(1);
+        _postCleanupService.Received(1).Start();
+        _resultSummaryService.Received(1).PrintSummary();
+    }
+
     private ServiceCollection GetServiceCollection()
     {
         ServiceCollection services = new();

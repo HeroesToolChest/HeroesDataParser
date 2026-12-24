@@ -34,9 +34,10 @@ public class JsonCreateServiceTests
         JsonCreateService jsonCreateService = new(_logger, _options, _console);
 
         // act
-        await jsonCreateService.CreateJsonPatch();
+        bool isSuccessful = await jsonCreateService.CreateJsonPatch();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("Either JSON file is the 'null' json value");
     }
 
@@ -60,9 +61,10 @@ public class JsonCreateServiceTests
         JsonCreateService jsonCreateService = new(_logger, _options, _console);
 
         // act
-        await jsonCreateService.CreateJsonPatch();
+        bool isSuccessful = await jsonCreateService.CreateJsonPatch();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("Either JSON file is the 'null' json value");
     }
 
@@ -78,9 +80,10 @@ public class JsonCreateServiceTests
         JsonCreateService jsonCreateService = new(_logger, _options, _console);
 
         // act
-        await jsonCreateService.CreateJsonPatch();
+        bool isSuccessful = await jsonCreateService.CreateJsonPatch();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("No differences found between the old and new");
     }
 
@@ -101,9 +104,10 @@ public class JsonCreateServiceTests
         JsonCreateService jsonCreateService = new(_logger, _options, _console);
 
         // act
-        await jsonCreateService.CreateJsonPatch();
+        bool isSuccessful = await jsonCreateService.CreateJsonPatch();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("JSON patch created successfully");
 
         File.Exists(outputFilePath).Should().BeTrue();

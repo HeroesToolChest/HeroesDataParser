@@ -38,55 +38,59 @@ public class JsonSchemaExporterService : IJsonSchemaExporterService
         _jsonSchemaExporterOptions = GetJsonSchemaExporterOptions();
     }
 
-    public async Task ExportDataSchema()
+    public async Task<bool> ExportDataSchema()
     {
+        bool isAllExported = true;
+
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.Hero))
-            CreateDataSchemaFile<Hero>();
+            isAllExported &= CreateDataSchemaFile<Hero>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.Unit))
-            CreateDataSchemaFile<Unit>();
+            isAllExported &= CreateDataSchemaFile<Unit>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.MatchAward))
-            CreateDataSchemaFile<MatchAward>();
+            isAllExported &= CreateDataSchemaFile<MatchAward>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.Skin))
-            CreateDataSchemaFile<Skin>();
+            isAllExported &= CreateDataSchemaFile<Skin>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.Mount))
-            CreateDataSchemaFile<Mount>();
+            isAllExported &= CreateDataSchemaFile<Mount>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.Banner))
-            CreateDataSchemaFile<Banner>();
+            isAllExported &= CreateDataSchemaFile<Banner>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.Spray))
-            CreateDataSchemaFile<Spray>();
+            isAllExported &= CreateDataSchemaFile<Spray>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.AnnouncerPack))
-            CreateDataSchemaFile<AnnouncerPack>();
+            isAllExported &= CreateDataSchemaFile<AnnouncerPack>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.VoiceLine))
-            CreateDataSchemaFile<VoiceLine>();
+            isAllExported &= CreateDataSchemaFile<VoiceLine>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.PortraitPack))
-            CreateDataSchemaFile<PortraitPack>();
+            isAllExported &= CreateDataSchemaFile<PortraitPack>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.RewardPortrait))
-            CreateDataSchemaFile<RewardPortrait>();
+            isAllExported &= CreateDataSchemaFile<RewardPortrait>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.Emoticon))
-            CreateDataSchemaFile<Emoticon>();
+            isAllExported &= CreateDataSchemaFile<Emoticon>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.EmoticonPack))
-            CreateDataSchemaFile<EmoticonPack>();
+            isAllExported &= CreateDataSchemaFile<EmoticonPack>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.Veterancy))
-            CreateDataSchemaFile<Veterancy>();
+            isAllExported &= CreateDataSchemaFile<Veterancy>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.Bundle))
-            CreateDataSchemaFile<Bundle>();
+            isAllExported &= CreateDataSchemaFile<Bundle>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.Boost))
-            CreateDataSchemaFile<Boost>();
+            isAllExported &= CreateDataSchemaFile<Boost>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.LootChest))
-            CreateDataSchemaFile<LootChest>();
+            isAllExported &= CreateDataSchemaFile<LootChest>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.TypeDescription))
-            CreateDataSchemaFile<TypeDescription>();
+            isAllExported &= CreateDataSchemaFile<TypeDescription>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.Map))
-            CreateDataSchemaFile<Map>();
+            isAllExported &= CreateDataSchemaFile<Map>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.RewardLicense))
-            CreateDataSchemaFile<RewardLicense>();
+            isAllExported &= CreateDataSchemaFile<RewardLicense>();
         if (_options.ExtractDataOptions.HasFlag(ExtractDataOptions.AbilLink))
-            CreateAbilLinkDataSchemaFile();
+            isAllExported &= CreateAbilLinkDataSchemaFile();
+
+        return isAllExported;
     }
 
-    public async Task ExportGameStringSchema()
+    public async Task<bool> ExportGameStringSchema()
     {
-        CreateGameStringSchemaFile();
+        return CreateGameStringSchemaFile();
     }
 
     private static (Type KeyType, Type ValueType)? GetDictionaryTypes(Type type)
@@ -304,40 +308,41 @@ public class JsonSchemaExporterService : IJsonSchemaExporterService
         };
     }
 
-    private void CreateGameStringSchemaFile()
+    private bool CreateGameStringSchemaFile()
     {
         JsonNode schema = _jsonSerializerOptions.GetJsonSchemaAsNode(typeof(RootJsonGameStringElement), _jsonSchemaExporterOptions);
 
-        CreateSchemaFile(schema, "gamestrings", "gamestrings");
+        return CreateSchemaFile(schema, "gamestrings", "gamestrings");
     }
 
-    private void CreateDataSchemaFile<T>()
+    private bool CreateDataSchemaFile<T>()
         where T : IElementObject
     {
         JsonNode schema = _jsonSerializerOptions.GetJsonSchemaAsNode(typeof(RootDataElement<T>), _jsonSchemaExporterOptions);
         string dataTypeName = typeof(T).Name.ToLowerInvariant();
 
-        CreateSchemaFile(schema, dataTypeName, $"{dataTypeName}data");
+        return CreateSchemaFile(schema, dataTypeName, $"{dataTypeName}data");
     }
 
     // the ability links are not elements, their items are the ids by the index
-    private void CreateAbilLinkDataSchemaFile()
+    private bool CreateAbilLinkDataSchemaFile()
     {
         JsonNode schema = _jsonSerializerOptions.GetJsonSchemaAsNode(typeof(RootAbilLinkDataElement), _jsonSchemaExporterOptions);
         string dataTypeName = nameof(ExtractDataOptions.AbilLink).ToLowerInvariant();
 
-        CreateSchemaFile(schema, dataTypeName, $"{dataTypeName}data");
+        return CreateSchemaFile(schema, dataTypeName, $"{dataTypeName}data");
     }
 
-    private void CreateSchemaFile(JsonNode schema, string dataTypeName, string fileNamePrefix)
+    // returns false if the file already exists and overwrite is not allowed
+    private bool CreateSchemaFile(JsonNode schema, string dataTypeName, string fileNamePrefix)
     {
         string outputFilePath = Path.Combine(_options.OutputDirectory, $"{fileNamePrefix}_{_options.Version}.schema.json");
 
         if (File.Exists(outputFilePath) && !_options.AllowOverwrite)
         {
             _logger.LogError("Output file already exists and overwrite is not allowed: {OutputFilePath} for {DataTypeName}", outputFilePath, dataTypeName);
-            _console.MarkupLine($"[red]Could not export '{dataTypeName}' JSON schema, output file already exists: {outputFilePath}[/]");
-            return;
+            _console.MarkupLineInterpolated($"[red]Could not export '{dataTypeName}' JSON schema, output file already exists: {outputFilePath}[/]");
+            return false;
         }
 
         Directory.CreateDirectory(_options.OutputDirectory);
@@ -352,6 +357,8 @@ public class JsonSchemaExporterService : IJsonSchemaExporterService
         schema.WriteTo(writer, _jsonSerializerOptions);
 
         _logger.LogInformation("Exported '{TypeName}' JSON schema to {OutputFilePath}", dataTypeName, outputFilePath);
-        _console.MarkupLine($"Exported '{dataTypeName}' JSON schema to {outputFilePath}");
+        _console.MarkupLineInterpolated($"Exported '{dataTypeName}' JSON schema to {outputFilePath}");
+
+        return true;
     }
 }

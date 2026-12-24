@@ -34,9 +34,10 @@ public class LocalizedTextImportServiceTests
         LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await localizedTextImportService.ImportGameStrings();
+        bool isSuccessful = await localizedTextImportService.ImportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("ability link data");
         File.Exists(Path.Combine(outputDirectory, "abillinkdata_97407.json")).Should().BeFalse();
     }
@@ -57,9 +58,10 @@ public class LocalizedTextImportServiceTests
         LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await localizedTextImportService.ImportGameStrings();
+        bool isSuccessful = await localizedTextImportService.ImportGameStrings();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("The Heroes of the Storm version of the data file does not match the");
     }
 
@@ -79,9 +81,10 @@ public class LocalizedTextImportServiceTests
         LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await localizedTextImportService.ImportGameStrings();
+        bool isSuccessful = await localizedTextImportService.ImportGameStrings();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("The HDP version of the data file does not match the version");
     }
 
@@ -101,9 +104,10 @@ public class LocalizedTextImportServiceTests
         LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await localizedTextImportService.ImportGameStrings();
+        bool isSuccessful = await localizedTextImportService.ImportGameStrings();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("data types in the gamestrings file does not contain the data type");
     }
 
@@ -123,9 +127,10 @@ public class LocalizedTextImportServiceTests
         LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await localizedTextImportService.ImportGameStrings();
+        bool isSuccessful = await localizedTextImportService.ImportGameStrings();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("The map name of the data file does not match the map name");
     }
 
@@ -147,9 +152,10 @@ public class LocalizedTextImportServiceTests
         LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await localizedTextImportService.ImportGameStrings();
+        bool isSuccessful = await localizedTextImportService.ImportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New data file created at");
 
         FileCompare.ShouldBeEqual(_options.Value.OutputFilePath, Path.Combine("TestJsonFiles", "LocalizedTextImport", "herodata_97039_full.json"));
@@ -173,9 +179,10 @@ public class LocalizedTextImportServiceTests
         LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await localizedTextImportService.ImportGameStrings();
+        bool isSuccessful = await localizedTextImportService.ImportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New data file created at");
 
         File.Exists(_options.Value.OutputFilePath).Should().BeTrue();
@@ -201,9 +208,10 @@ public class LocalizedTextImportServiceTests
         LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await localizedTextImportService.ImportGameStrings();
+        bool isSuccessful = await localizedTextImportService.ImportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New data file created at");
 
         FileCompare.ShouldBeEqual(_options.Value.OutputFilePath, Path.Combine("TestJsonFiles", "LocalizedTextImport", "matchawarddata_96881_full.json"));
@@ -227,9 +235,10 @@ public class LocalizedTextImportServiceTests
         LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await localizedTextImportService.ImportGameStrings();
+        bool isSuccessful = await localizedTextImportService.ImportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New data file created at");
 
         FileCompare.ShouldBeEqual(_options.Value.OutputFilePath, Path.Combine("TestJsonFiles", "LocalizedTextImport", "matchawarddata_96881_enus_boe_full.json"));
@@ -253,9 +262,10 @@ public class LocalizedTextImportServiceTests
         LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await localizedTextImportService.ImportGameStrings();
+        bool isSuccessful = await localizedTextImportService.ImportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New data file created at");
 
         FileCompare.ShouldBeEqual(_options.Value.OutputFilePath, Path.Combine("TestJsonFiles", "LocalizedTextImport", "mapdata_96881_full.json"));
@@ -279,9 +289,10 @@ public class LocalizedTextImportServiceTests
         LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await localizedTextImportService.ImportGameStrings();
+        bool isSuccessful = await localizedTextImportService.ImportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New data file created at");
 
         FileCompare.ShouldBeEqual(_options.Value.OutputFilePath, Path.Combine("TestJsonFiles", "LocalizedTextImport", "mapdata_96881_dede_full.json"));
@@ -306,9 +317,10 @@ public class LocalizedTextImportServiceTests
         LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await localizedTextImportService.ImportGameStrings();
+        bool isSuccessful = await localizedTextImportService.ImportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New data file created at");
 
         FileCompare.ShouldBeEqual(_options.Value.OutputFilePath, Path.Combine("TestJsonFiles", "LocalizedTextImport", "herodata_97039_full.json"));
@@ -333,9 +345,10 @@ public class LocalizedTextImportServiceTests
         LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await localizedTextImportService.ImportGameStrings();
+        bool isSuccessful = await localizedTextImportService.ImportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New data file created at");
 
         FileCompare.ShouldBeEqual(_options.Value.OutputFilePath, Path.Combine("TestJsonFiles", "LocalizedTextImport", "herodata_97039_enus_colorwithscaling.json"));
@@ -359,9 +372,10 @@ public class LocalizedTextImportServiceTests
         LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await localizedTextImportService.ImportGameStrings();
+        bool isSuccessful = await localizedTextImportService.ImportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New data file created at");
 
         FileCompare.ShouldBeEqual(_options.Value.OutputFilePath, Path.Combine("TestJsonFiles", "LocalizedTextImport", "mapdata_96881_enus_full_noindent.json"));
@@ -386,9 +400,10 @@ public class LocalizedTextImportServiceTests
         LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await localizedTextImportService.ImportGameStrings();
+        bool isSuccessful = await localizedTextImportService.ImportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("Updated data file at");
 
         FileCompare.ShouldBeEqual(_options.Value.OutputFilePath, Path.Combine("TestJsonFiles", "LocalizedTextImport", "mapdata_96881_full.json"));

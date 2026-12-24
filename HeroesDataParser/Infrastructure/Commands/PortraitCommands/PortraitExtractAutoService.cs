@@ -12,7 +12,7 @@ public class PortraitExtractAutoService : PortraitExtractBase, IPortraitExtractA
         _options = options.Value;
     }
 
-    public async Task Extract()
+    public async Task<bool> Extract()
     {
         OutputDirectory = _options.OutputDirectory;
 
@@ -23,11 +23,12 @@ public class PortraitExtractAutoService : PortraitExtractBase, IPortraitExtractA
             Logger.LogWarning("No texture sheets were found to auto-extract in the XML configuration.");
             Console.MarkupLine("[yellow]No texture sheets were found to auto-extract in the XML configuration[/]");
 
-            return;
+            return false;
         }
 
         int textureSheetFoundCount = 0;
         int autoExtractUpToDateCount = 0;
+        int totalExtractedCount = 0;
 
         List<KeyValuePair<string, PortraitExtract>> notFoundFileFromXml = [];
         List<RewardPortrait> rewardPortraits = GetRewardPortraits();
@@ -58,10 +59,12 @@ public class PortraitExtractAutoService : PortraitExtractBase, IPortraitExtractA
                 continue;
             }
 
-            bool success = await ExtractImageFiles(rewardPortraits, files[0], item.Value.TextureSheetImage, _options.DeleteTextureSheet);
+            (bool isUpToDate, int extractedCount) = await ExtractImageFiles(rewardPortraits, files[0], item.Value.TextureSheetImage, _options.DeleteTextureSheet);
 
-            if (success)
+            if (isUpToDate)
                 autoExtractUpToDateCount++;
+
+            totalExtractedCount += extractedCount;
 
             textureSheetFoundCount++;
         }
@@ -118,6 +121,8 @@ public class PortraitExtractAutoService : PortraitExtractBase, IPortraitExtractA
             Console.MarkupLineInterpolated($"[green]{autoExtractUpToDateCount} out of {textureSheetFoundCount} texture sheets in the auto-extract xml file were up to date[/]");
         else
             Console.MarkupLineInterpolated($"[yellow]Only {autoExtractUpToDateCount} out of {textureSheetFoundCount} texture sheets in the auto-extract xml fil were up to date[/]");
+
+        return totalExtractedCount > 0;
     }
 
     private Dictionary<string, PortraitExtract> LoadPortraitDataFromXml()

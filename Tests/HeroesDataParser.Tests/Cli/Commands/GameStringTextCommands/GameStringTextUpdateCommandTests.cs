@@ -12,6 +12,7 @@ public class GameStringTextUpdateCommandTests
         _logger = Substitute.For<ILogger<GameStringTextFormatCommand>>();
         _options = Substitute.For<IOptions<GameStringTextFormatOptions>>();
         _gameStringTextUpdateService = Substitute.For<IGameStringTextUpdateService>();
+        _gameStringTextUpdateService.FormatGameStringText().Returns(true);
     }
 
     public TestContext TestContext { get; set; }
@@ -282,6 +283,31 @@ public class GameStringTextUpdateCommandTests
 
         gameStringTextUpdateOptions.JsonIndent.Should().BeFalse();
         gameStringTextUpdateOptions.IsNewFile.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task GameStringTextFormatCommand_ServiceReturnsFalse_ReturnsExitCode1()
+    {
+        // arrange
+        _options.Value.Returns(new GameStringTextFormatOptions());
+        _gameStringTextUpdateService.FormatGameStringText().Returns(false);
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<GameStringTextFormatCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.json"), "RawText",
+            "-o", "TestXmlFiles",
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        result.ExitCode.Should().Be(1);
+        await _gameStringTextUpdateService.Received(1).FormatGameStringText();
     }
 
     private ServiceCollection GetServiceCollection()

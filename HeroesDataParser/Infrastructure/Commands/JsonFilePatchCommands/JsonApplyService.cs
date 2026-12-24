@@ -26,7 +26,7 @@ public class JsonApplyService : IJsonApplyService
         _dataOnlyJsonSerializerOptions = new(_jsonSerializerOptionService.GeneralJsonSerializerOptions);
     }
 
-    public async Task ApplyJsonPatch()
+    public async Task<bool> ApplyJsonPatch()
     {
         SetSerializationOptions();
 
@@ -34,15 +34,15 @@ public class JsonApplyService : IJsonApplyService
 
         JsonPatch? patch = await GetPatchFile();
         if (patch is null)
-            return;
+            return false;
 
         JsonDocument? originalDocument = await GetOriginalAsJsonDocument();
         if (originalDocument is null)
-            return;
+            return false;
 
         ItemsType? itemsType = GetItemsType(originalDocument);
         if (itemsType is null)
-            return;
+            return false;
 
         if (itemsType == ItemsType.Data)
         {
@@ -55,12 +55,13 @@ public class JsonApplyService : IJsonApplyService
         {
             _logger.LogError("Failed to apply JSON patch, result is null");
             _console.MarkupLine("[red]Failed to apply JSON patch, result is null[/]");
-            Environment.Exit(1);
+            return false;
         }
 
-        await ProcessPatchResult(itemsType.Value, patchedDocument);
+        if (!await ProcessPatchResult(itemsType.Value, patchedDocument))
+            return false;
 
-        DeletePatchFile();
+        return DeletePatchFile();
     }
 
     private async Task CreateReserializedData(JsonDocument jsonDocument)
@@ -164,7 +165,7 @@ public class JsonApplyService : IJsonApplyService
         catch (JsonException ex)
         {
             _logger.LogError(ex, "Failed to parse JSON file from {JsonFilePath}", _options.JsonFilePath);
-            _console.MarkupLine($"[red]Failed to parse JSON file from {_options.JsonFilePath}[/]");
+            _console.MarkupLineInterpolated($"[red]Failed to parse JSON file from {_options.JsonFilePath}[/]");
             return null;
         }
     }
@@ -190,7 +191,7 @@ public class JsonApplyService : IJsonApplyService
         return metaProperties.ItemsType;
     }
 
-    private async Task ProcessPatchResult(ItemsType itemsType, JsonDocument jsonDocument)
+    private async Task<bool> ProcessPatchResult(ItemsType itemsType, JsonDocument jsonDocument)
     {
         if (itemsType == ItemsType.Data)
         {
@@ -204,10 +205,15 @@ public class JsonApplyService : IJsonApplyService
         {
             _logger.LogError("Unsupported itemsType: {ItemsType}", itemsType);
             _console.MarkupLine($"[red]Unsupported itemsType: {itemsType}[/]");
+
+            return false;
         }
+
+        return true;
     }
 
-    private void DeletePatchFile()
+    // returns false if the patch file was selected to be deleted and could not be
+    private bool DeletePatchFile()
     {
         if (_options.DeletePatchFile)
         {
@@ -215,14 +221,18 @@ public class JsonApplyService : IJsonApplyService
             {
                 File.Delete(_options.JsonPatchFilePath);
                 _logger.LogInformation("Deleted JSON patch file at {PatchFilePath}", _options.JsonPatchFilePath);
-                _console.MarkupLine($"Deleted JSON patch file at {_options.JsonPatchFilePath}");
+                _console.MarkupLineInterpolated($"Deleted JSON patch file at {_options.JsonPatchFilePath}");
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to delete JSON patch file at {PatchFilePath}", _options.JsonPatchFilePath);
-                _console.MarkupLine($"[red]Failed to delete JSON patch file at {_options.JsonPatchFilePath}[/]");
+                _console.MarkupLineInterpolated($"[red]Failed to delete JSON patch file at {_options.JsonPatchFilePath}[/]");
+
+                return false;
             }
         }
+
+        return true;
     }
 
     private void DisplayJsonFailed()
@@ -233,7 +243,7 @@ public class JsonApplyService : IJsonApplyService
     private void DisplaySuccess()
     {
         _logger.LogInformation("JSON patch applied successfully. Output saved to {OutputFilePath}", _options.OutputFilePath);
-        _console.MarkupLine($"JSON patch applied successfully. Output saved to {_options.OutputFilePath}");
+        _console.MarkupLineInterpolated($"JSON patch applied successfully. Output saved to {_options.OutputFilePath}");
     }
 
     private void CreateDirectory()

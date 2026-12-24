@@ -42,7 +42,7 @@ public class GameStringTextFormatCommand : AsyncCommand<GameStringTextFormatSett
             if (!_options.AllowOverwrite)
             {
                 _logger.LogError("Output file already exists and overwrite is not allowed: {OutputFilePath}", _options.OutputFilePath);
-                _console.MarkupLine($"[red]Output file already exists: {_options.OutputFilePath}[/]");
+                _console.MarkupLineInterpolated($"[red]Output file already exists: {_options.OutputFilePath}[/]");
                 return 1;
             }
         }
@@ -51,8 +51,8 @@ public class GameStringTextFormatCommand : AsyncCommand<GameStringTextFormatSett
             _options.IsNewFile = true;
         }
 
-        await _gameStringTextUpdateService.FormatGameStringText();
+        bool result = await _gameStringTextUpdateService.FormatGameStringText();
 
-        return 0;
+        return result ? 0 : 1;
     }
 }

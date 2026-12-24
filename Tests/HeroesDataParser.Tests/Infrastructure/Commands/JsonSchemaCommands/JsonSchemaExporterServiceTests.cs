@@ -34,9 +34,10 @@ public class JsonSchemaExporterServiceTests
         JsonSchemaExporterService service = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await service.ExportDataSchema();
+        bool isSuccessful = await service.ExportDataSchema();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("output file already exists");
     }
 
@@ -81,9 +82,10 @@ public class JsonSchemaExporterServiceTests
         JsonSchemaExporterService service = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await service.ExportDataSchema();
+        bool isSuccessful = await service.ExportDataSchema();
 
         // assert
+        isSuccessful.Should().BeTrue();
         AssertSchemaFile(dataType, outputFileDirectory);
     }
 
@@ -107,9 +109,10 @@ public class JsonSchemaExporterServiceTests
         JsonSchemaExporterService service = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await service.ExportDataSchema();
+        bool isSuccessful = await service.ExportDataSchema();
 
         // assert
+        isSuccessful.Should().BeTrue();
         AssertSchemaFile(ExtractDataOptions.Hero, outputFileDirectory);
         AssertSchemaFile(ExtractDataOptions.Unit, outputFileDirectory);
         AssertSchemaFile(ExtractDataOptions.AnnouncerPack, outputFileDirectory);
@@ -134,9 +137,10 @@ public class JsonSchemaExporterServiceTests
         JsonSchemaExporterService service = new(_logger, _options, _console, _jsonSerializerOptionService);
 
         // act
-        await service.ExportGameStringSchema();
+        bool isSuccessful = await service.ExportGameStringSchema();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain($"Exported 'gamestrings' JSON schema");
 
         string newOutputFile = Path.Combine(outputFileDirectory, "gamestrings_6.0.0.schema.json");

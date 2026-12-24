@@ -311,7 +311,7 @@ public class DataExtractorServiceTests
     }
 
     [TestMethod]
-    public void ExtractAbilLinks_ParserThrows_ReturnsEmptyAndNoSummaryAdded()
+    public void ExtractAbilLinks_ParserThrows_ReturnsEmptyAndAddsFailureToSummary()
     {
         // arrange
         IAbilLinkParser abilLinkParser = Substitute.For<IAbilLinkParser>();
@@ -326,8 +326,8 @@ public class DataExtractorServiceTests
         // assert
         idsByAbilLink.Should().BeEmpty();
         GetLogCalls(LogLevel.Error).Should().ContainSingle();
-        _resultSummaryService.DidNotReceive().AddSummaryDataItem(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<StormLocale>(), Arg.Any<string?>());
-        _console.Output.Should().Contain("No items found to parse");
+        _resultSummaryService.Received(1).AddSummaryDataItem("AbilLink", 0, 1, StormLocale.ENUS, null);
+        _console.Output.Should().Contain("0 / 1");
     }
 
     private static void InterlockedMax(ref int location, int value)

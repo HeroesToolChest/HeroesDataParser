@@ -36,9 +36,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("ability link data");
         File.Exists(Path.Combine(outputDirectory, "abillinkdata_97407.json")).Should().BeFalse();
     }
@@ -57,9 +58,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("The provided data file already has gamestrings extracted");
     }
 
@@ -78,9 +80,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("Output file already exists");
     }
 
@@ -104,9 +107,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("Output file already exists");
     }
 
@@ -131,9 +135,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("Output file already exists");
     }
 
@@ -155,9 +160,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("The HDP version of the data file does not match");
     }
 
@@ -179,9 +185,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("The Heroes of the Storm version of the data file does not match");
     }
 
@@ -203,9 +210,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("The gamestrings file already contains the data type");
     }
 
@@ -227,9 +235,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("The map name of the data file does not match");
     }
 
@@ -251,9 +260,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("The map name of the data file does not match");
     }
 
@@ -275,9 +285,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("The map name of the data file does not match");
     }
 
@@ -299,9 +310,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("'gameStringText' properties is missing");
     }
 
@@ -323,9 +335,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("The 'gameStringText' properties of the data file does not match");
     }
 
@@ -347,9 +360,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New data file created");
 
         FileCompare.ShouldBeEqual(_options.Value.OutputDataFilePath, Path.Combine("TestJsonFiles", "LocalizedTextExport", "announcerpackdata_96477_enus_extracted.json"));
@@ -376,9 +390,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("Updated data file");
 
         FileCompare.ShouldBeEqual(_options.Value.OutputDataFilePath, Path.Combine("TestJsonFiles", "LocalizedTextExport", "announcerpackdata_96477_enus_extracted.json"));
@@ -402,9 +417,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New data file created");
         _console.Output.Should().Contain("New gamestring file created");
 
@@ -434,9 +450,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New data file created");
         _console.Output.Should().Contain("Updated gamestring file");
 
@@ -469,9 +486,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().NotContain("data file");
         _console.Output.Should().Contain("New gamestring file");
 
@@ -498,9 +516,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("New data file created");
         _console.Output.Should().Contain("New gamestring file");
 
@@ -527,9 +546,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         _console.Output.Should().NotContain("data file");
         _console.Output.Should().Contain("New gamestring file");
 
@@ -556,9 +576,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeTrue();
         using JsonDocument jsonDocument = JsonDocument.Parse(File.ReadAllText(Path.Combine(_options.Value.OutputDirectory, "gamestrings_96477_enus.json")));
 
         jsonDocument.RootElement.GetProperty("meta").GetProperty("gameStringText").GetProperty("hasLevelExpressions").GetBoolean().Should().BeTrue();
@@ -584,9 +605,10 @@ public class LocalizedTextExportServiceTests
         LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
 
         // act
-        await localizedTextExportService.ExportGameStrings();
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
 
         // assert
+        isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("The 'gameStringText' properties of the data file does not match");
     }
 
