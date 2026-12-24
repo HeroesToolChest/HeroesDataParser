@@ -297,6 +297,39 @@ public class ResultSummaryServiceTests
         _console.Output.Should().NotContain(": [148/734]");
     }
 
+    [TestMethod]
+    [DataRow(0, "Total parsing time: 0s 0ms")]
+    [DataRow(59_999, "Total parsing time: 59s 999ms")]
+    [DataRow(60_000, "Total parsing time: 1m 0s 0ms")]
+    [DataRow(4_505_067, "Total parsing time: 75m 5s 67ms")]
+    public void PrintSummary_TotalParsingTime_ShowsMinutesOnlyFromOneMinute(int milliseconds, string expected)
+    {
+        // arrange
+        ResultSummaryService service = CreateService();
+        service.TotalParsingTime = TimeSpan.FromMilliseconds(milliseconds);
+
+        // act
+        service.PrintSummary();
+
+        // assert
+        _console.Output.Should().Contain(expected);
+    }
+
+    [TestMethod]
+    public void PrintSummary_Cancelled_ShowsTotalParsingTime()
+    {
+        // arrange
+        ResultSummaryService service = CreateService();
+        service.TotalParsingTime = TimeSpan.FromMilliseconds(1_250);
+        service.IsCancelled = true;
+
+        // act
+        service.PrintSummary();
+
+        // assert
+        _console.Output.Should().Contain("Total parsing time: 1s 250ms");
+    }
+
     // with colors, a colored count has an escape sequence between the bracket and the count, and a plain one does not
     private void EmitColors()
     {

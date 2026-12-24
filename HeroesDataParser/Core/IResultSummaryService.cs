@@ -17,6 +17,9 @@ public interface IResultSummaryService
     // set by a service that stopped early because the run was cancelled, so the summary only covers what was done before it stopped
     bool IsCancelled { get; set; }
 
+    // from the first locale to the last image written, so without the initial loading of the heroes data
+    TimeSpan TotalParsingTime { get; set; }
+
     // the data items added so far, in the order they were added
     IReadOnlyList<SummaryDataItem> SummaryDataItems { get; }
 

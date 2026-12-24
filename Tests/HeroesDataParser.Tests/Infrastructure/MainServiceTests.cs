@@ -220,6 +220,47 @@ public class MainServiceTests
     }
 
     [TestMethod]
+    public async Task Start_Completed_TotalParsingTimeIncludesLocalesAndImages()
+    {
+        // arrange
+        _rootOptions.Localizations = [StormLocale.ENUS];
+
+        _mainLocaleProcess.Run(Arg.Any<CancellationToken>()).Returns(_ => Task.Delay(100));
+        _imageWriterService.Write(Arg.Any<CancellationToken>()).Returns(_ => Task.Delay(100));
+
+        MainService service = CreateService();
+
+        // act
+        await service.Start();
+
+        // assert, a delay can end slightly early, but one of them alone is well below this
+        _resultSummaryService.TotalParsingTime.Should().BeGreaterThan(TimeSpan.FromMilliseconds(150));
+    }
+
+    [TestMethod]
+    public async Task Start_CancelledDuringLocale_SetsTotalParsingTime()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+
+        _rootOptions.Localizations = [StormLocale.ENUS, StormLocale.DEDE];
+
+        _mainLocaleProcess.Run(Arg.Any<CancellationToken>()).Returns(_ =>
+        {
+            cancellationTokenSource.Cancel();
+            return Task.CompletedTask;
+        });
+
+        MainService service = CreateService();
+
+        // act
+        await service.Start(cancellationTokenSource.Token);
+
+        // assert
+        _resultSummaryService.TotalParsingTime.Should().BePositive();
+    }
+
+    [TestMethod]
     public async Task Start_OperationCanceledExceptionWithoutCancellation_IsNotTreatedAsCancelled()
     {
         // arrange

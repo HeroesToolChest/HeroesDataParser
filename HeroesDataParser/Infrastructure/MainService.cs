@@ -35,6 +35,7 @@ public class MainService : IMainService
 
     public async Task Start(CancellationToken cancellationToken = default)
     {
+        long startTimestamp = Stopwatch.GetTimestamp();
         int count = 1;
 
         if (_options.LocalizedText == LocalizedTextOption.Extract)
@@ -77,6 +78,7 @@ public class MainService : IMainService
         {
             // the files already written are kept; the images are not written, since their data was not all parsed
             _resultSummaryService.IsCancelled = true;
+            _resultSummaryService.TotalParsingTime = Stopwatch.GetElapsedTime(startTimestamp);
 
             _logger.LogWarning("Data parsing cancelled");
             _console.WriteLine();
@@ -87,6 +89,8 @@ public class MainService : IMainService
 
         // write out all images
         await _imageWriterService.Write(cancellationToken);
+
+        _resultSummaryService.TotalParsingTime = Stopwatch.GetElapsedTime(startTimestamp);
     }
 
     private void LoadGameStrings(CancellationToken cancellationToken)

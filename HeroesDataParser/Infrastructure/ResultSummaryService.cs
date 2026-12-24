@@ -32,6 +32,8 @@ public class ResultSummaryService : IResultSummaryService
 
     public bool IsCancelled { get; set; }
 
+    public TimeSpan TotalParsingTime { get; set; }
+
     public IReadOnlyList<SummaryDataItem> SummaryDataItems => _summaryDataItems;
 
     public void AddSummaryDataItem(string dataType, int parsedCount, int totalCount, StormLocale stormLocale, string? mapName = null)
@@ -73,6 +75,7 @@ public class ResultSummaryService : IResultSummaryService
         RenderDataSummary(renderables);
         RenderImageSummary(renderables);
         FileCountWrittenSummary(renderables);
+        TotalParsingTimeSummary(renderables);
 
         _console.WriteLine();
         _console.Write(new Panel(new Rows(renderables))
@@ -154,6 +157,17 @@ public class ResultSummaryService : IResultSummaryService
 
             renderables.Add(FileCountLine("images", ImageFilesWritten, ImageFilesTotal, hasImageFailures));
         }
+    }
+
+    private void TotalParsingTimeSummary(List<IRenderable> renderables)
+    {
+        // all the locales and maps can take minutes, unlike the times of the single data types
+        string minutes = TotalParsingTime.TotalMinutes >= 1 ? $"{(int)TotalParsingTime.TotalMinutes}m " : string.Empty;
+        string totalParsingTime = $"{minutes}{TotalParsingTime.Seconds}s {TotalParsingTime.Milliseconds}ms";
+
+        _logger.LogInformation("Total parsing time: {TotalParsingTime}", totalParsingTime);
+
+        renderables.Add(new Markup($"{Environment.NewLine}Total parsing time: {totalParsingTime}"));
     }
 
     private Markup FileCountLine(string name, int written, int total, bool hasFailures)
