@@ -381,7 +381,8 @@ public class JsonDataFileWriterServiceTests
         string expectedFilePath = Path.Combine(rootOptions.OutputDirectory, "data", "maps", "map_nameyes", $"herodata_{rootOptions.BuildNumber}_enus.diff.json");
 
         JsonSerializerOptionService jsonSerializerOptionService = new(new OptionsWrapper<RootOptions>(rootOptions), _extractedGameStringsService);
-        JsonDataFileWriterService service = new(_logger, _options, _console, _serializedDataStoreService, jsonSerializerOptionService, _resultSummaryService);
+        TestConsole console = new();
+        JsonDataFileWriterService service = new(_logger, _options, console, _serializedDataStoreService, jsonSerializerOptionService, _resultSummaryService);
 
         // act
         await service.WriteToMapSpecific(new Map("map name!_yes?"), heroesByElementId);
@@ -391,6 +392,7 @@ public class JsonDataFileWriterServiceTests
         _ = _resultSummaryService.DidNotReceive().JsonDataFilesWritten;
         _ = _resultSummaryService.DidNotReceive().JsonDataFilesTotal;
         File.Exists(expectedFilePath).Should().BeFalse();
+        console.Output.Should().Contain("[enus|map name!_yes?] No changes found for herodata patch file");
     }
 
     [TestMethod]

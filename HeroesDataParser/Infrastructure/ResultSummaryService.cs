@@ -185,7 +185,7 @@ public class ResultSummaryService : IResultSummaryService
             if (!string.IsNullOrEmpty(item.MapName))
                 columns[1] = new Text($"{item.MapName}");
             else
-                columns[1] = new Text("(core)");
+                columns[1] = new Text("(base)");
 
             columns[2] = new Text($"{item.Name}");
             columns[3] = new Text($"{item.ParseCount.Parsed,6} / {item.ParseCount.Total}");

@@ -41,12 +41,14 @@ public class MapDataExtractorService : IMapDataExtractorService
         SortedDictionary<string, Map> parsedMaps = new(StringComparer.Ordinal);
 
         // the first call loads the depot cache (for an online storage it downloads it), which a cancel stops
-        IEnumerable<string> mapTitles = _heroesStormLoaderService.HeroesLoader.GetMapTitles(cancellationToken)
-            .OrderBy(x => x);
+        List<string> mapTitles = [.. _heroesStormLoaderService.HeroesLoader.GetMapTitles(cancellationToken).OrderBy(x => x)];
 
         _logger.LogDebug("Map ids: {@MapIds}", mapTitles);
 
         int totalCount = 0;
+
+        // the position in the map titles, which unlike the total also counts the maps that are not added
+        int mapNumber = 0;
 
         try
         {
@@ -56,9 +58,16 @@ public class MapDataExtractorService : IMapDataExtractorService
                 cancellationToken.ThrowIfCancellationRequested();
 
                 totalCount++;
+                mapNumber++;
 
                 using (LogContext.PushProperty("MapId", mapTitle))
                 {
+                    _console.WriteLine();
+                    _console.Write(new Rule(ParsingContextFormatter.GetMapHeader(mapTitle, mapNumber, mapTitles.Count, _options.CurrentLocale, _options.Localizations))
+                    {
+                        Justification = Justify.Left,
+                    });
+
                     _console.MarkupLineInterpolated($"[DarkSeaGreen2]{(_options.StorageLoad.Type == StorageType.Online ? "Downloading" : "Loading")} '{mapTitle}' mod[/]...");
 
                     // a cancel stops the loading between files (and for an online storage, its downloads)
@@ -121,7 +130,9 @@ public class MapDataExtractorService : IMapDataExtractorService
             return parsedMaps;
         }
 
-        _console.Markup("Finished parsing map data...");
+        // not part of the last map, so it is set apart from that map's output
+        _console.WriteLine();
+        _console.Markup($"{ParsingContextFormatter.GetTag(_options.CurrentLocale, "(all maps)")} Finished parsing map data...");
 
         _resultSummaryService.AddSummaryDataItem("MapData", parsedMaps.Count, totalCount, stormLocale: _options.CurrentLocale);
 

@@ -61,8 +61,27 @@ public class DataExtractorServiceTests
         banners.Keys.Should().ContainInConsecutiveOrder("BannerA", "BannerB", "BannerC")
             .And.HaveCount(3);
         _resultSummaryService.Received(1).AddSummaryDataItem(BannerDataObjectType, 3, 3, StormLocale.ENUS, null);
-        _console.Output.Should().Contain("Parsing 'Banner' data...")
-            .And.Contain("3 / 3");
+        _console.Output.Should().Contain("[enus|(base)] Parsing 'Banner' data...3 / 3");
+    }
+
+    [TestMethod]
+    public void Extract_HasMap_OutputIsTaggedWithTheUntranslatedMapTitle()
+    {
+        // arrange
+        Map map = new("Alterac Pass")
+        {
+            Name = new GameStringText("La passe d'Alterac", StormLocale.FRFR),
+        };
+
+        _options.Value.CurrentLocale = StormLocale.FRFR;
+
+        DataExtractorService service = CreateService();
+
+        // act
+        service.Extract<Banner, IDataParser<Banner>>(_bannerParser, map);
+
+        // assert
+        _console.Output.Should().Contain("[frfr|Alterac Pass] Parsing 'Banner' data...3 / 3");
     }
 
     [TestMethod]
@@ -183,16 +202,16 @@ public class DataExtractorServiceTests
         banners.Should().BeEmpty();
         _bannerParser.DidNotReceive().Parse(Arg.Any<string>());
         _resultSummaryService.DidNotReceive().AddSummaryDataItem(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<StormLocale>(), Arg.Any<string?>());
-        _console.Output.Should().Contain("No items found to parse");
+        _console.Output.ReplaceLineEndings("\n").Should().Be("[enus|(base)] Parsing 'Banner' data...No items found to parse\n");
     }
 
     [TestMethod]
-    public void Extract_WithMap_SummaryHasTheMapName()
+    public void Extract_WithMap_SummaryHasTheUntranslatedMapTitle()
     {
         // arrange
-        Map map = new("MapOne")
+        Map map = new("Map One")
         {
-            Name = new GameStringText("Map One"),
+            Name = new GameStringText("Carte Un", StormLocale.FRFR),
         };
 
         DataExtractorService service = CreateService();
@@ -265,8 +284,7 @@ public class DataExtractorServiceTests
         // assert
         idsByAbilLink.Should().HaveCount(2);
         _resultSummaryService.Received(1).AddSummaryDataItem("AbilLink", 2, 2, StormLocale.ENUS, null);
-        _console.Output.Should().Contain("Parsing 'AbilLink' data...")
-            .And.Contain("2 / 2");
+        _console.Output.Should().Contain("[enus|(base)] Parsing 'AbilLink' data...2 / 2");
     }
 
     [TestMethod]

@@ -197,7 +197,7 @@ public abstract class JsonFileWriterBase
         }
         else
         {
-            Console.WriteLine($"No changes found for {dataType.ToString().ToLowerInvariant()} [{Options.CurrentLocale.ToString().ToLowerInvariant()}] patch file");
+            Console.MarkupLine($"{ParsingContextFormatter.GetTag(Options.CurrentLocale, mapName)} No changes found for {dataType.ToString().ToLowerInvariant()} patch file");
         }
     }
 }

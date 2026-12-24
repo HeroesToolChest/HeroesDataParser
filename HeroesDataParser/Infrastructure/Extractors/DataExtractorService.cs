@@ -34,7 +34,7 @@ public class DataExtractorService : IDataExtractorService
     {
         ConcurrentDictionary<string, TElement> parsedItems = new(StringComparer.Ordinal);
 
-        int totalCount = ExtractInternal<TElement, TParser>(parser, typeof(TElement).Name, (id, element) =>
+        int totalCount = ExtractInternal<TElement, TParser>(parser, typeof(TElement).Name, map, (id, element) =>
         {
             // a dropped duplicate still counts in the total, so the summary shows a warning; this says why
             if (!parsedItems.TryAdd(id, element))
@@ -51,7 +51,7 @@ public class DataExtractorService : IDataExtractorService
         _stopwatch.Restart();
 
         _logger.LogDebug("Starting data extractor for data object type {DataObjectType}", parser.DataObjectType);
-        _console.Write($"Parsing '{parser.DataObjectType}' data...");
+        DisplayExtractionStart(parser.DataObjectType, map);
 
         SortedDictionary<int, string> idsByAbilLink = [];
 
@@ -73,14 +73,14 @@ public class DataExtractorService : IDataExtractorService
         return idsByAbilLink;
     }
 
-    private int ExtractInternal<TElement, TParser>(TParser parser, string nameOfElement, Action<string, TElement> itemAdder)
+    private int ExtractInternal<TElement, TParser>(TParser parser, string nameOfElement, Map? map, Action<string, TElement> itemAdder)
         where TElement : IElementObject
         where TParser : IDataParser<TElement>
     {
         _stopwatch.Restart();
 
         _logger.LogDebug("Starting data extractor for data object type {DataObjectType}", parser.DataObjectType);
-        _console.Write($"Parsing '{nameOfElement}' data...");
+        DisplayExtractionStart(nameOfElement, map);
 
         IEnumerable<string> elementIds = _heroesStormLoaderService.HeroesLoader.StormCatalog.GetElementIds(parser.DataObjectType);
 
@@ -125,16 +125,23 @@ public class DataExtractorService : IDataExtractorService
         return totalCount;
     }
 
+    // tagged with the locale and the map, since the headers that name them scroll out of view
+    private void DisplayExtractionStart(string name, Map? map)
+    {
+        _console.Markup($"{ParsingContextFormatter.GetTag(_options.CurrentLocale, map?.Id)} ");
+        _console.Write($"Parsing '{name}' data...");
+    }
+
     private void DisplayExtractionSummary(int totalCount, int parsedItemsCount, string dataObjectType, Map? map)
     {
         if (totalCount < 1)
         {
             _console.MarkupLine("[yellow]No items found to parse[/]");
-            _console.WriteLine();
         }
         else
         {
-            _resultSummaryService.AddSummaryDataItem(dataObjectType, parsedItemsCount, totalCount, _options.CurrentLocale, map?.Name?.PlainText);
+            // the id is the untranslated title, so a map has the same name in every locale
+            _resultSummaryService.AddSummaryDataItem(dataObjectType, parsedItemsCount, totalCount, _options.CurrentLocale, map?.Id);
 
             if (parsedItemsCount == totalCount)
                 _console.MarkupInterpolated($"{parsedItemsCount} / {totalCount}");

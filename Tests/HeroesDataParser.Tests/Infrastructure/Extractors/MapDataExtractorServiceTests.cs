@@ -53,6 +53,29 @@ public class MapDataExtractorServiceTests
     }
 
     [TestMethod]
+    public async Task Extract_MapNotAdded_HeadersShowPositionOfEveryMap()
+    {
+        // arrange
+        _options.Value.Returns(new RootOptions()
+        {
+            CurrentLocale = StormLocale.FRFR,
+            Localizations = [StormLocale.ENUS, StormLocale.FRFR],
+        });
+        _mapDataParser.Parse("Map One").Returns((Map?)null);
+
+        TestConsole console = new();
+        MapDataExtractorService service = CreateService(console);
+
+        // act
+        await service.Extract(_ => Task.CompletedTask);
+
+        // assert
+        console.Output.Should().Contain("[ Map: Map One ... 1 of 2 ] FRFR (2 of 2)")
+            .And.Contain("[ Map: Map Two ... 2 of 2 ] FRFR (2 of 2)")
+            .And.Contain("[frfr|(all maps)] Finished parsing map data...1 / 1");
+    }
+
+    [TestMethod]
     public async Task Extract_CancelledDuringFirstMap_DoesNotLoadNextMapAndUnloadsTheMap()
     {
         // arrange
