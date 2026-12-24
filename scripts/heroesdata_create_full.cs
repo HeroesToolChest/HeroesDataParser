@@ -36,6 +36,16 @@ string heroesdataVersionGameStringMapsDirectory = Path.Combine(heroesdataVersion
 
 Console.WriteLine("Creating new version full...");
 
+// get HeroesDataParser version, done first so that nothing is copied if it fails
+Console.Write("HDP version: ");
+(string version, int versionExitCode) = await ExecuteHDP("--version");
+
+if (versionExitCode != 0)
+{
+    Console.WriteLine($"Error: HDP failed to get its version (exit code {versionExitCode}). No files were copied.");
+    return versionExitCode;
+}
+
 Dictionary<string, object> dataFileNamesByKey = [];
 Dictionary<string, object> gameStringFileNamesByKey = [];
 
@@ -114,10 +124,6 @@ await CopyOverMapFiles(outputGameStringMapsDirectory, heroesdataVersionGameStrin
 
     return null;
 });
-
-// get HeroesDataParser version
-Console.Write("HDP version: ");
-string version = await ExecuteHDP("--version");
 
 // create .hdp.json file
 HdpJsonFile hdpJson = new()
@@ -257,7 +263,7 @@ static string StripEndPatch(ReadOnlySpan<char> fileName)
     return fileName.ToString();
 }
 
-async Task<string> ExecuteHDP(string arguments)
+async Task<(string Output, int ExitCode)> ExecuteHDP(string arguments)
 {
     Process process = new()
     {
@@ -284,7 +290,7 @@ async Task<string> ExecuteHDP(string arguments)
 
     Console.Write(output);
 
-    return output;
+    return (output, process.ExitCode);
 }
 
 class HdpJsonFile

@@ -54,10 +54,17 @@ if (jsonCreate != "full" && jsonCreate != "patch")
 Console.Write("Heroes of the Storm version: ");
 
 string hotsVersion;
+int versionExitCode;
 if (isOnline)
-    hotsVersion = await ExecuteHDP($"online --heroes-version{(usePtr ? " --download-ptr" : string.Empty)}");
+    (hotsVersion, versionExitCode) = await ExecuteHDP($"online --heroes-version{(usePtr ? " --download-ptr" : string.Empty)}");
 else
-    hotsVersion = await ExecuteHDP($"game -s \"{installedHeroesDirectory}\" --heroes-version");
+    (hotsVersion, versionExitCode) = await ExecuteHDP($"game -s \"{installedHeroesDirectory}\" --heroes-version");
+
+if (versionExitCode != 0)
+{
+    Console.WriteLine($"Error: HDP failed to get the Heroes of the Storm version (exit code {versionExitCode}).");
+    return versionExitCode;
+}
 
 hotsVersion = hotsVersion.TrimEnd('\r', '\n');
 
@@ -106,10 +113,20 @@ if (!string.IsNullOrWhiteSpace(hdpRootOptions))
 else
     otherOptions = $"-e all:i -l all --gs-replace-constant-vars --gs-replace-style-vars --gs-preserve-constant-vars --gs-preserve-style-vars --localized-text extract -o \"{outputHeroesVersionDirectory}\"";
 
+int hdpExitCode;
 if (isOnline)
-    await ExecuteHDPNoCapture($"online{(usePtr ? " --download-ptr" : string.Empty)} {otherOptions}");
+    hdpExitCode = await ExecuteHDPNoCapture($"online{(usePtr ? " --download-ptr" : string.Empty)} {otherOptions}");
 else
-    await ExecuteHDPNoCapture($"game -s \"{installedHeroesDirectory}\" {otherOptions}");
+    hdpExitCode = await ExecuteHDPNoCapture($"game -s \"{installedHeroesDirectory}\" {otherOptions}");
+
+if (hdpExitCode != 0)
+{
+    Console.WriteLine($"Error: HDP data extraction failed (exit code {hdpExitCode}). The heroesdata version file and images were not updated.");
+    Console.WriteLine("Delete these directories before running again:");
+    Console.WriteLine($"- {outputHeroesVersionDirectory}");
+    Console.WriteLine($"- {heroesdataVersionDirectory}");
+    return hdpExitCode;
+}
 
 if (jsonCreate == "full")
 {
@@ -151,7 +168,7 @@ Console.WriteLine($"Copied images to: {heroesimagesDirectory}");
 Console.WriteLine($"Hdp auto done.");
 return 0;
 
-async Task<string> ExecuteHDP(string arguments)
+async Task<(string Output, int ExitCode)> ExecuteHDP(string arguments)
 {
     Process process = new()
     {
@@ -169,7 +186,7 @@ async Task<string> ExecuteHDP(string arguments)
     return await ProcessCommand(process);
 }
 
-async Task ExecuteHDPNoCapture(string arguments)
+async Task<int> ExecuteHDPNoCapture(string arguments)
 {
     Process process = new()
     {
@@ -186,6 +203,8 @@ async Task ExecuteHDPNoCapture(string arguments)
 
     process.Start();
     await process.WaitForExitAsync();
+
+    return process.ExitCode;
 }
 
 static async Task<int> ExecuteHeroesDataCreateFull(string arguments)
@@ -230,7 +249,7 @@ static async Task<int> ExecuteHeroesDataCreatePatch(string arguments)
     return process.ExitCode;
 }
 
-static async Task<string> ProcessCommand(Process process)
+static async Task<(string Output, int ExitCode)> ProcessCommand(Process process)
 {
     process.Start();
 
@@ -244,7 +263,7 @@ static async Task<string> ProcessCommand(Process process)
 
     Console.Write(output);
 
-    return output;
+    return (output, process.ExitCode);
 }
 
 static void MoveDirectory(string source, string destination)
