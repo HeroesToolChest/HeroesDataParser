@@ -739,6 +739,72 @@ public class RootCommandTests
     }
 
     [TestMethod]
+    public async Task RootCommand_WithOnlyConstantVarsPreserved_DoesNotReplaceStyleVars()
+    {
+        // arrange
+        RootOptions rootOptions = new();
+        _options.Value.Returns(rootOptions);
+
+        HttpClientOptions httpClientOptions = new();
+        _httpClientOptions.Value.Returns(httpClientOptions);
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            "game",
+            "--storage-path", "TestXmlFiles",
+            "--gs-replace-constant-vars",
+            "--gs-preserve-constant-vars",
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        await AssertCommandSuccessful(result);
+
+        rootOptions.GameStringText.ReplaceFontConstantVars.Should().BeTrue();
+        rootOptions.GameStringText.ReplaceFontStylesVars.Should().BeFalse();
+        rootOptions.GameStringText.PreserveFontConstantVars.Should().BeTrue();
+        rootOptions.GameStringText.PreserveFontStyleVars.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task RootCommand_WithOnlyStyleVarsPreserved_DoesNotReplaceConstantVars()
+    {
+        // arrange
+        RootOptions rootOptions = new();
+        _options.Value.Returns(rootOptions);
+
+        HttpClientOptions httpClientOptions = new();
+        _httpClientOptions.Value.Returns(httpClientOptions);
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            "game",
+            "--storage-path", "TestXmlFiles",
+            "--gs-replace-style-vars",
+            "--gs-preserve-style-vars",
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        await AssertCommandSuccessful(result);
+
+        rootOptions.GameStringText.ReplaceFontConstantVars.Should().BeFalse();
+        rootOptions.GameStringText.ReplaceFontStylesVars.Should().BeTrue();
+        rootOptions.GameStringText.PreserveFontConstantVars.Should().BeFalse();
+        rootOptions.GameStringText.PreserveFontStyleVars.Should().BeTrue();
+    }
+
+    [TestMethod]
     public async Task RootCommand_LocalizedTextOption_ExecutesSuccessfully()
     {
         // arrange

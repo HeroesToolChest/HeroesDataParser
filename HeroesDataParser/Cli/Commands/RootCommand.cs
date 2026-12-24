@@ -142,9 +142,6 @@ public class RootCommand : AsyncCommand<RootSettings>
         _options.GameStringText.PreserveFontStyleVars = settings.GameStringPreserveStyleVars;
         _options.GameStringText.RemoveLevelExpressions = settings.GameStringRemoveLevelExpressions;
 
-        if (settings.GameStringPreserveConstantVars || settings.GameStringPreserveStyleVars)
-            _options.GameStringText.ReplaceFontStylesVars = true;
-
         _options.LocalizedText = settings.LocalizedTextOption;
         _options.DisableMapSpecificJson = settings.DisableMapSpecificJson;
         _options.MapSpecificWriterJsonOutputType = settings.MapSpecificWriterJsonOutputType;
