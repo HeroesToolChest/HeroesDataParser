@@ -134,6 +134,11 @@ public class JsonDataFileWriterService : JsonFileWriterBase, IJsonDataFileWriter
         if (!ShouldWrite())
         {
             JsonSerializer.Serialize(Stream.Null, rootDataElement, JsonSerializerOptionService.JsonSerializerDataOptions);
+
+            // the gamestrings file still needs to list the data type
+            if (!isMap)
+                SerializedDataStoreService.AddDataType(dataType);
+
             return;
         }
 

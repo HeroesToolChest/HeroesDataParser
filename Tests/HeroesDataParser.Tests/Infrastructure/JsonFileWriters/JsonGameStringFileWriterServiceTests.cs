@@ -140,6 +140,59 @@ public class JsonGameStringFileWriterServiceTests
     }
 
     [TestMethod]
+    public async Task WriteMapSpecific_HasAbilLinkData_IsNotInDataTypes()
+    {
+        // arrange
+        RootOptions rootOptions = new()
+        {
+            OutputDirectory = Path.Combine("tests", nameof(WriteMapSpecific_HasAbilLinkData_IsNotInDataTypes)),
+            MapSpecificWriterJsonOutputType = MapSpecificWriterJsonOutputType.Normal,
+        };
+
+        _options.Value.Returns(rootOptions);
+        _serializedDataStoreService.GetDataTypesFromData().Returns([DataType.AbilLinkData, DataType.HeroData, DataType.GameStrings]);
+
+        MetaGameStringProperties? meta = null;
+        _gameStringSerializerService.SerializeGameStrings(Arg.Do<MetaGameStringProperties>(x => meta = x), Arg.Any<JsonSerializerOptions>())
+            .Returns([]);
+
+        JsonGameStringFileWriterService jsonGameStringFileWriterService = new(_logger, _options, _console, _gameStringSerializerService, _serializedDataStoreService, _jsonSerializerOptionService, _resultSummaryService);
+
+        // act
+        await jsonGameStringFileWriterService.WriteMapSpecific(new Map("mapName"));
+
+        // assert
+        meta.Should().NotBeNull();
+        meta.DataTypes.Should().Equal(DataType.HeroData);
+    }
+
+    [TestMethod]
+    public async Task WriteBase_HasAbilLinkData_IsNotInDataTypes()
+    {
+        // arrange
+        RootOptions rootOptions = new()
+        {
+            OutputDirectory = Path.Combine("tests", nameof(WriteBase_HasAbilLinkData_IsNotInDataTypes)),
+        };
+
+        _options.Value.Returns(rootOptions);
+        _serializedDataStoreService.GetDataTypesFromData().Returns([DataType.AbilLinkData, DataType.HeroData, DataType.GameStrings]);
+
+        MetaGameStringProperties? meta = null;
+        _gameStringSerializerService.SerializeGameStrings(Arg.Do<MetaGameStringProperties>(x => meta = x), Arg.Any<JsonSerializerOptions>())
+            .Returns([]);
+
+        JsonGameStringFileWriterService jsonGameStringFileWriterService = new(_logger, _options, _console, _gameStringSerializerService, _serializedDataStoreService, _jsonSerializerOptionService, _resultSummaryService);
+
+        // act
+        await jsonGameStringFileWriterService.WriteBase();
+
+        // assert
+        meta.Should().NotBeNull();
+        meta.DataTypes.Should().Equal(DataType.HeroData);
+    }
+
+    [TestMethod]
     public async Task WriteMapSpecific_JsonOutputTypeIsNone_NoJsonFileCreated()
     {
         // arrange

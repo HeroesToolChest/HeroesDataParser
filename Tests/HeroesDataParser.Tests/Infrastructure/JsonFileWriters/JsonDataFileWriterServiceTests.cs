@@ -678,6 +678,67 @@ public class JsonDataFileWriterServiceTests
     }
 
     [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public async Task Write_LocalizedTextExtract_DataTypeIsStoredForTheGameStrings(bool isLocalizedExtractFirstRun)
+    {
+        // arrange
+        RootOptions rootOptions = new()
+        {
+            OutputDirectory = Path.Combine(TestConstants.TestDirectory, nameof(Write_LocalizedTextExtract_DataTypeIsStoredForTheGameStrings), isLocalizedExtractFirstRun.ToString()),
+            LocalizedText = LocalizedTextOption.Extract,
+            IsLocalizedExtractFirstRun = isLocalizedExtractFirstRun,
+        };
+
+        _options.Value.Returns(rootOptions);
+        _extractedGameStringsService.DataGameStringItemDictionary.Returns([]);
+
+        JsonSerializerOptionService jsonSerializerOptionService = new(new OptionsWrapper<RootOptions>(rootOptions), _extractedGameStringsService); // create real instance
+        SerializedDataStoreService serializedDataStoreService = new(Substitute.For<ILogger<SerializedDataStoreService>>()); // create real instance
+        JsonDataFileWriterService service = new(_logger, _options, _console, serializedDataStoreService, jsonSerializerOptionService, _resultSummaryService);
+
+        SortedDictionary<string, Hero> heroesByElementId = [];
+        heroesByElementId.Add("hero1", new Hero("hero1"));
+
+        // act
+        await service.Write(heroesByElementId);
+
+        // assert
+        // the gamestrings file of every locale lists its data types, also when the data file is not written again for the locale
+        serializedDataStoreService.GetDataTypesFromData().Should().Equal(DataType.HeroData);
+    }
+
+    [TestMethod]
+    public async Task WriteToMapSpecific_LocalizedTextExtractNoFirstRun_DataTypeIsNotStored()
+    {
+        // arrange
+        RootOptions rootOptions = new()
+        {
+            OutputDirectory = Path.Combine(TestConstants.TestDirectory, nameof(WriteToMapSpecific_LocalizedTextExtractNoFirstRun_DataTypeIsNotStored)),
+            LocalizedText = LocalizedTextOption.Extract,
+            IsLocalizedExtractFirstRun = false,
+            MapSpecificWriterJsonOutputType = MapSpecificWriterJsonOutputType.Patch,
+        };
+
+        _options.Value.Returns(rootOptions);
+        _extractedGameStringsService.DataGameStringItemDictionary.Returns([]);
+
+        JsonSerializerOptionService jsonSerializerOptionService = new(new OptionsWrapper<RootOptions>(rootOptions), _extractedGameStringsService); // create real instance
+        SerializedDataStoreService serializedDataStoreService = new(Substitute.For<ILogger<SerializedDataStoreService>>()); // create real instance
+        JsonDataFileWriterService service = new(_logger, _options, _console, serializedDataStoreService, jsonSerializerOptionService, _resultSummaryService);
+
+        SortedDictionary<string, Hero> heroesByElementId = [];
+        heroesByElementId.Add("hero1", new Hero("hero1"));
+
+        // act
+        await service.WriteToMapSpecific(new Map("map1"), heroesByElementId);
+
+        // assert
+        // only the base data types are stored, the same as when the map's file is written
+        serializedDataStoreService.GetDataTypesFromData().Should().BeEmpty();
+    }
+
+    [TestMethod]
     public async Task Write_LocalizedTextExtractFirstRun_CreatesWithoutGamestrings()
     {
         // arrange

@@ -106,6 +106,38 @@ public class SerializedDataStoreServiceTests
         GetPatchJson(jsonPatch).Should().Be(GetExpectedPatchJson(newBaseBytes, mapBytes));
     }
 
+    [TestMethod]
+    public void GetDataTypesFromData_SerializedDataAndDataTypeAdded_ReturnsBoth()
+    {
+        // arrange
+        SerializedDataStoreService service = new(_logger);
+
+        // act
+        service.AddSerializedData(DataType.HeroData, _baseBytes);
+        service.AddDataType(DataType.HeroData);
+        service.AddDataType(DataType.UnitData);
+
+        // assert
+        service.GetDataTypesFromData().Should().BeEquivalentTo([DataType.HeroData, DataType.UnitData]);
+        service.TryGetSerializedData(DataType.HeroData, out _).Should().BeTrue();
+        service.TryGetSerializedData(DataType.UnitData, out _).Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void GetDataTypesFromData_AllDataCleared_ReturnsEmpty()
+    {
+        // arrange
+        SerializedDataStoreService service = new(_logger);
+        service.AddSerializedData(DataType.HeroData, _baseBytes);
+        service.AddDataType(DataType.UnitData);
+
+        // act
+        service.ClearAllSerializedData();
+
+        // assert
+        service.GetDataTypesFromData().Should().BeEmpty();
+    }
+
     private static string GetPatchJson(JsonPatch? jsonPatch) => JsonSerializer.Serialize(jsonPatch);
 
     private static string GetExpectedPatchJson(byte[] baseBytes, byte[] newBytes) => GetPatchJson(JsonNode.Parse(baseBytes).CreatePatch(JsonNode.Parse(newBytes)));

@@ -8,6 +8,9 @@ public class SerializedDataStoreService : ISerializedDataStoreService
 
     private readonly Dictionary<DataType, byte[]> _serializedDataByDataType = [];
 
+    // includes the data types that have no serialized data, see AddDataType
+    private readonly HashSet<DataType> _dataTypes = [];
+
     // the parsed base data, kept so each map's patch does not parse it again; creating a patch does not change it
     private readonly Dictionary<DataType, JsonNode?> _baseJsonNodeByDataType = [];
 
@@ -40,6 +43,12 @@ public class SerializedDataStoreService : ISerializedDataStoreService
     {
         _serializedDataByDataType[dataType] = bytes;
         _baseJsonNodeByDataType.Remove(dataType);
+        _dataTypes.Add(dataType);
+    }
+
+    public void AddDataType(DataType dataType)
+    {
+        _dataTypes.Add(dataType);
     }
 
     public bool TryGetSerializedData(DataType dataType, [NotNullWhen(true)] out byte[]? bytes)
@@ -51,7 +60,8 @@ public class SerializedDataStoreService : ISerializedDataStoreService
     {
         _serializedDataByDataType.Clear();
         _baseJsonNodeByDataType.Clear();
+        _dataTypes.Clear();
     }
 
-    public IEnumerable<DataType> GetDataTypesFromData() => _serializedDataByDataType.Keys;
+    public IEnumerable<DataType> GetDataTypesFromData() => _dataTypes;
 }

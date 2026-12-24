@@ -1,4 +1,4 @@
-﻿namespace HeroesDataParser.Infrastructure.JsonFileWriters;
+namespace HeroesDataParser.Infrastructure.JsonFileWriters;
 
 public class JsonGameStringFileWriterService : JsonFileWriterBase, IJsonGameStringFileWriterService
 {
@@ -20,7 +20,7 @@ public class JsonGameStringFileWriterService : JsonFileWriterBase, IJsonGameStri
     // writes the map specific gamestrings to a json file in the maps sub directory
     public async Task WriteMapSpecific(Map map)
     {
-        SortedSet<DataType> dataTypes = [.. SerializedDataStoreService.GetDataTypesFromData().Where(x => !x.Equals(DataType.GameStrings))];
+        SortedSet<DataType> dataTypes = [.. SerializedDataStoreService.GetDataTypesFromData().Where(x => !x.Equals(DataType.GameStrings) && !IsLocaleIndependent(x))];
         MetaGameStringProperties meta = GetMeta(dataTypes, map.Id);
 
         // get the current extracted gamestrings
@@ -36,7 +36,7 @@ public class JsonGameStringFileWriterService : JsonFileWriterBase, IJsonGameStri
     // writes the base gamestring file (no map data)
     public async Task WriteBase()
     {
-        SortedSet<DataType> dataTypes = [.. SerializedDataStoreService.GetDataTypesFromData().Where(x => !x.Equals(DataType.GameStrings) && !x.Equals(DataType.MapData))];
+        SortedSet<DataType> dataTypes = [.. SerializedDataStoreService.GetDataTypesFromData().Where(x => !x.Equals(DataType.GameStrings) && !x.Equals(DataType.MapData) && !IsLocaleIndependent(x))];
         MetaGameStringProperties meta = GetMeta(dataTypes);
 
         // get the current extracted gamestrings
