@@ -119,7 +119,14 @@ if (isOnline)
 else
     hdpExitCode = await ExecuteHDPNoCapture($"game -s \"{installedHeroesDirectory}\" {otherOptions}");
 
-if (hdpExitCode != 0)
+// 2 is a finished extraction with some data items or images missing, any other is a failure
+bool hasHdpWarnings = hdpExitCode == 2;
+
+if (hasHdpWarnings)
+{
+    Console.WriteLine("Warning: HDP data extraction finished, but some data items or images are missing. Continuing.");
+}
+else if (hdpExitCode != 0)
 {
     Console.WriteLine($"Error: HDP data extraction failed (exit code {hdpExitCode}). The heroesdata version file and images were not updated.");
     Console.WriteLine("Delete these directories before running again:");
@@ -165,7 +172,11 @@ Console.WriteLine($"Copying images to heroesimages repo...");
 MoveDirectory(Path.Combine(outputHeroesVersionDirectory, "images"), heroesimagesDirectory); 
 Console.WriteLine($"Copied images to: {heroesimagesDirectory}");   
 
-Console.WriteLine($"Hdp auto done.");
+if (hasHdpWarnings)
+    Console.WriteLine("Hdp auto done, with warnings: some data items or images are missing, see the HDP result summary above.");
+else
+    Console.WriteLine("Hdp auto done.");
+
 return 0;
 
 async Task<(string Output, int ExitCode)> ExecuteHDP(string arguments)
