@@ -123,6 +123,7 @@ OPTIONS:
         --map-specific-empty-patch                       Allow map-specific patch files without item changes to be created
         --map-specific-empty-directories                 Allow empty map-specific directories to be created
         --custom-configs                                 Display loaded custom config files
+        --map-details                                    Display every step of each map instead of one line per map
         --no-indent                                      Disable indentation in output JSON files
     -t, --threads <NUMBER>                    -1         Number of threads for data parsing and image writing (defaults to max processors)
         --http-timeout <SECONDS>              15         Timeout in seconds for HTTP requests, 0 for infinite timeout
