@@ -3,7 +3,7 @@
 [![Release](https://img.shields.io/github/release/HeroesToolChest/HeroesDataParser.svg)](https://github.com/HeroesToolChest/HeroesDataParser/releases/latest)
 [![NuGet](https://img.shields.io/nuget/v/HeroesDataParser.svg)](https://www.nuget.org/packages/HeroesDataParser/)
 
-Heroes Data Parser is a .NET command line tool that extracts Heroes of the Storm game data into JSON files, including gamestrings and images.
+Heroes Data Parser (HDP) is a .NET command line tool that extracts Heroes of the Storm game data into JSON files, including gamestrings and images.
 
 Extracts the following:
  - Heroes (includes images)
@@ -30,11 +30,12 @@ Extracts the following:
 
 Visit the [wiki](https://github.com/HeroesToolChest/HeroesDataParser/wiki) for more information.
 
-### Other Helpful Repos
-- [Heroes Data](https://github.com/HeroesToolChest/heroes-data2) contains the extracted data and schema files
-- [Heroes Images](https://github.com/HeroesToolChest/heroes-images) complements Heroes Data by providing the extracted image files
-- [Heroes Element](https://github.com/HeroesToolChest/Heroes.Element) is a .NET library to read the extracted JSON files
-- [Heroes XmlData](https://github.com/HeroesToolChest/Heroes.XmlData) is a .NET library which is used to parse the Heroes of the Storm CASC storage and extract the raw data files
+### Other Helpful Repositories
+- [Heroes Data](https://github.com/HeroesToolChest/heroes-data2) contains the data and gamestrings JSON files extracted with HDP for each game version, along with their JSON schema files
+- [Heroes Images](https://github.com/HeroesToolChest/heroes-images) contains the image files extracted with HDP
+- [Heroes Element](https://github.com/HeroesToolChest/Heroes.Element) is a .NET library to read the JSON files from HDP, with support for multiple locales
+- [Heroes Locale Text](https://github.com/HeroesToolChest/Heroes.LocaleText) is a .NET library that turns the gamestrings into readable text, as plain text or with the color and style tags kept
+- [Heroes Storm Data](https://github.com/HeroesToolChest/Heroes.StormData) is a .NET library that loads the game data from a local installation, online, or extracted files, and is what HDP uses to read it
 
 ## Installation
 ### Dotnet Global Tool (Recommended)
@@ -163,7 +164,7 @@ If the `storage-type` argument is set to `game` or `mods`, then this option is r
 
 If on `Linux` or `macOS` and providing an extracted `mods` directory, ensure that all directories and files are in lowercase characters.
 
-See the [`casc-extract`](#casc-extract) command for more information about extracting the data files.
+An extracted `mods` directory must contain the `hdp.info` file that the [`casc-extract`](#casc-extract) command creates, otherwise it cannot be loaded. See the command for more information about extracting the data files.
 
 ***
 
@@ -175,38 +176,41 @@ If the `storage-type` argument is set to `online`, this option downloads from th
 ### -e, --extractor
 The extractors to enable for data and image extraction. Can be specified multiple times to enable multiple extractors. Default is `hero`.
 
-To extract images, if available for the data type, add `:i` or `:images` to the extractor name (e.g. `hero:i` or `hero:images`).
+| Extractor | Data | Images |
+| --- | --- | --- |
+| `all` | All of the below, including `map` | All of the below |
+| `announcerpack` | Announcer packs | Yes |
+| `banner` | Banners | No |
+| `boost` | Boosts | No |
+| `bundle` | Bundles | Yes |
+| `emoticon` | Emoticons | Yes, some animated |
+| `emoticonpack` | Emoticon packs | No |
+| `hero` | Heroes | Portraits, ability icons, and talent icons |
+| `lootchest` | Loot chests | No |
+| `matchaward` | Match awards | Yes |
+| `mount` | Mounts | No |
+| `portraitpack` | Portrait packs | No |
+| `rewardlicense` | Reward license IDs | No |
+| `rewardportrait` | Reward portraits | No, use the [`portrait`](#portrait-extract-auto) commands |
+| `skin` | Hero skins | No |
+| `spray` | Sprays | Yes, some animated |
+| `typedescription` | Type description data | Yes |
+| `unit` | Units | Portraits and ability icons |
+| `veterancy` | Veterancy data | No |
+| `voiceline` | Voice lines | Yes |
+| `abillink` | Ability links | No |
+| `map` | Maps | Replay previews, loading screens, objective icons, and minimaps |
 
-Data JSON files will be created in the `data` subdirectory and image files will be created in the `images` subdirectory of the output directory.
+The data JSON files are created in the `data` subdirectory of the output directory.
 
-Enabling the extractor `map` will run all other enabled extractors for each found map, unless the [`--no-map-specific`](#--no-map-specific) option is enabled.
+#### Images
+To also extract the images of an extractor, add `:i` or `:images` to its name (e.g. `hero:i` or `hero:images`). Use `all:i` to extract all of the data and images. For an extractor that has no images, it does nothing, except for `abillink`, where it is an error.
 
-Map specific JSON files will be created in the `maps` subdirectory of the `data` subdirectory which by default will be JSON patch files. To change this, set the [`--map-specific-json-output`](#--map-specific-json-output) option.
+The image files are created in the `images` subdirectory of the output directory:
+- Static images are `.png` files
+- Animated images are `.apng` files by default (can be changed to `.gif`, see [Additional Settings](#additional-settings))
 
-`all` - extracts all data files  
-`hero` - extracts hero data  
-`unit` - extracts unit data  
-`matchaward` - extracts match awards  
-`skin` - extracts hero skins  
-`mount` - extracts mounts  
-`banner` - extracts banners  
-`spray` - extracts sprays  
-`announcerpack` - extracts announcer packs  
-`voiceline` - extracts voicelines  
-`portraitpack` - extracts portrait packs  
-`rewardportrait` - extracts reward portraits  
-`rewardlicense` - extracts reward license ids  
-`emoticon` - extracts emojis  
-`emoticonpack` - extracts emoji packs  
-`veterancy` - extracts veterancy data  
-`bundle` - extracts bundles  
-`boost` - extracts boosts  
-`lootchest` - extracts loot chests  
-`typedescription` - extracts type description data  
-`abillink` - extracts ability links  
-`map` - extracts map data  
-
-Example selecting multiple data extractors along with spray images:
+Example selecting multiple extractors along with the spray images:
 ```
 -e hero -e spray:i -e emoticon
 ```
@@ -220,14 +224,20 @@ output-directory/
 └── images/
     └── sprays/
         ├── image1.png
-        ├── image2.png
+        ├── image2.apng
         ├── ...
 ```
-Example of having map extractor along with two other data extractors:
+
+#### Maps
+Enabling the `map` extractor also runs all the other enabled extractors for each map, unless the [`--no-map-specific`](#--no-map-specific) option is enabled.
+
+The map-specific JSON files are created in the `maps` subdirectory of the `data` subdirectory, with a directory for each map. By default, these are JSON patch files, which contain only the differences between the map's data and the base data. If a data type is the same on a map, no patch file is created for it, and if all of the data types are the same, no directory is created for that map. To create the full JSON files instead, see the [`--map-specific-json-output`](#--map-specific-json-output) option.
+
+Example of the `map` extractor along with two other extractors:
 ```
 -e hero -e announcerpack -e map
 ```
-The output directory structure:
+The output directory structure, where Lost Cavern has no differences in its announcer packs:
 ```
 output-directory/
 └── data/
@@ -241,21 +251,14 @@ output-directory/
     ├── announcerpackdata_20000_enus.json
     ├── herodata_20000_enus.json
     └── mapdata_20000_enus.json
-
 ```
-
-Notes:
-- Images for hero and unit include the portraits, ability, and talent icons
-- Static image files are extracted in `.png` format
-- Animated image files are extracted in `.apng` format by default (can be changed to `.gif`, see [Additional Settings](#additional-settings))
-  - Sprays and emoticons are the only ones with animated images
 
 ***
 
 ### -l, --localization
 Specifies the gamestring localization to parse. Can be specified multiple times to select multiple localizations. Default is `enUS`.
 
-All enabled extractors will run for each specified localization.
+All enabled extractors will run for each specified localization, except for `abillink`. The ability links have no text and are the same in every localization, so they are only extracted once and the file name has no locale (e.g. `abillinkdata_20000.json`). If `abillink` is the only enabled extractor, the specified localizations are ignored and the default is used.
 
 `all` - selects all locales  
 `enUS` - English   
@@ -279,68 +282,68 @@ Example selecting multiple locales.
 ***
 
 ### -g, --gamestring-text
-Specifies the format of the strings that are parsed from the gamestring files. Default is `RawText`.
+Specifies the format of the gamestrings in the created JSON files, by its name or number. Default is `RawText`.
 
-`RawText` is the recommended choice as it can be converted to a different format later (see [`gamestring-text format`](#gamestring-text-format) command) or be converted with a custom parser.
+| Number | Format | XML tags | Newlines | Scaling info |
+| :---: | --- | :---: | --- | --- |
+| `0` | `RawText` | Yes | `<n/>` | `~~0.04~~` |
+| `1` | `PlainText` | No | Space | No |
+| `2` | `PlainTextWithNewlines` | No | `<n/>` | No |
+| `3` | `PlainTextWithScaling` | No | Space | `(+4% per level)` |
+| `4` | `PlainTextWithScalingWithNewlines` | No | `<n/>` | `(+4% per level)` |
+| `5` | `ColoredText` | Yes | `<n/>` | No |
+| `6` | `ColoredTextWithScaling` | Yes | `<n/>` | `(+4% per level)` |
 
-`ColoredText` is the other recommended choice, as it is the ingame format.
+In `RawText` and `ColoredTextWithScaling`, the scaling info is in a custom constant tag, `<c val="#ColorGray">`, that is added to the gamestring and is not in the game's own text.
 
-Some of these may require additional parsing for a friendly readable output. Visit the [wiki page](https://github.com/HeroesToolChest/HeroesDataParser/wiki/Parsing-GameStrings) for parsing tips.
+Which format to use:
+- `RawText` is recommended, as it keeps everything that the other formats remove. It can be converted to any of them later with the [`gamestring-text format`](#gamestring-text-format) command, or with a custom parser.
+- `ColoredText` is also recommended, as it is the ingame format. With the tags parsed and each level expression (see below) replaced by its value, it is what appears ingame for text and tooltips.
 
-In all of the formats, a value that changes with the hero's level is written as a level expression, `{{value:formula:precision}}`. The `value` is what the tooltip shows at level 0. The `formula` and `precision` are for working out the value at any level, see [Scaled Values at a Level](https://github.com/HeroesToolChest/HeroesDataParser/wiki/Scaled-Values-at-a-Level). If the formula is not known, only the value is written. To write only the values, use [`--gs-remove-level-expressions`](#--gs-remove-level-expressions).
+The XML tags, such as `<c>` for colors and `<s>` for styles, need to be parsed to display the text. See [Parsing GameStrings](https://github.com/HeroesToolChest/HeroesDataParser/wiki/Parsing-GameStrings) for tips.
 
-`0` - `RawText`  
-The raw output of the gamestring. Contains xml tags, level expressions, scaling data `~~x~~`, and newlines `<n/>`. It can also contain error tags `##ERROR##`.
+#### Level expressions
+In all of the formats, a value that changes with the hero's level is written as a level expression, `{{value:formula:precision}}`:
+- `value` - the value that the tooltip shows at level 0
+- `formula` - how to work out the value at any level
+- `precision` - the number of decimal places to round the result of the formula to
 
-Example:  
+See [Scaled Values at a Level](https://github.com/HeroesToolChest/HeroesDataParser/wiki/Scaled-Values-at-a-Level) for how to use them. If the formula is not known, only the value is written. To always write only the value, use [`--gs-remove-level-expressions`](#--gs-remove-level-expressions).
+
+#### Format examples
+The same gamestring in each format:
+
+`RawText`
 ```
 Fires a laser that deals <c val="#TooltipNumbers">{{200:scaled(40,0.0400390625)*5:0}}</c><c val="#ColorGray">~~0.04~~</c> damage.<n/>Does not affect minions.
 ```
 
-`1` - `PlainText`   
-No xml tags, scaling info, or newlines. Newlines are replaced with a single space.
-
-Example:  
+`PlainText`
 ```
 Fires a laser that deals {{200:scaled(40,0.0400390625)*5:0}} damage. Does not affect minions.
 ```
 
-`2` - `PlainTextWithNewlines`    
-Same as `PlainText` but contains newlines.
-
-Example:  
+`PlainTextWithNewlines`
 ```
 Fires a laser that deals {{200:scaled(40,0.0400390625)*5:0}} damage.<n/>Does not affect minions.
 ```
 
-`3` - `PlainTextWithScaling`    
-Same as `PlainText` but contains the scaling info `(+x% per level)`.
-
-Example:  
+`PlainTextWithScaling`
 ```
 Fires a laser that deals {{200:scaled(40,0.0400390625)*5:0}} (+4% per level) damage. Does not affect minions.
 ```
 
-`4` - `PlainTextWithScalingWithNewlines`    
-Same as `PlainTextWithScaling` but contains the newlines.
-
-Example:  
+`PlainTextWithScalingWithNewlines`
 ```
 Fires a laser that deals {{200:scaled(40,0.0400390625)*5:0}} (+4% per level) damage.<n/>Does not affect minions.
 ```
 
-`5` - `ColoredText`    
-Contains xml tags and newlines, when parsed (with each level expression replaced by its value) this is what appears ingame for text and tooltips.
-
-Example:  
+`ColoredText`
 ```
 Fires a laser that deals <c val="#TooltipNumbers">{{200:scaled(40,0.0400390625)*5:0}}</c> damage.<n/>Does not affect minions.
 ```
 
-`6` - `ColoredTextWithScaling`    
-Same as `ColoredText` but contains the scaling info with a custom constant tag.
-
-Example:  
+`ColoredTextWithScaling`
 ```
 Fires a laser that deals <c val="#TooltipNumbers">{{200:scaled(40,0.0400390625)*5:0}}</c><c val="#ColorGray"> (+4% per level)</c> damage.<n/>Does not affect minions.
 ```
@@ -387,17 +390,38 @@ For example, `{{200:scaled(40,0.0400390625)*5:0}}` would be changed to `200`.
 ***
 
 ### --localized-text
-Can be set to `None`, `Extract`, or `Copy`. Default is `None`.
+Specifies where the gamestrings are saved. Default is `None`.
 
-`None` - Gamestrings will be in the data JSON files.  
-`Extract` - Gamestrings will NOT be in the data JSON files and instead the gamestrings will be saved in a created gamestrings JSON file.  
-`Copy` - Gamestrings will be in both the data JSON files and a created gamestrings JSON file. 
+| Option | In the data JSON files | In a gamestrings JSON file | Data file name |
+| --- | :---: | :---: | --- |
+| `None` | Yes | No | `herodata_20000_enus.json` |
+| `Extract` | No | Yes | `herodata_20000.json` |
+| `Copy` | Yes | Yes | `herodata_20000_enus.json` |
 
-The gamestrings JSON file will be created in the `gamestrings` subdirectory of the output directory.
+`Extract` is useful for multiple localizations. Without the gamestrings, the data is the same in every localization, so the data JSON files are only created once and have no locale in their names.
 
-If set to `Extract` or `Copy` and the `map` extractor is enabled, the map gamestrings will get its own gamestrings JSON file. The map-specific gamestrings JSON files will be created in the `maps` subdirectory of the `gamestrings` subdirectory.
+The gamestrings JSON files are created in the `gamestrings` subdirectory of the output directory. There is one file for each localization, which has the gamestrings of all the enabled extractors, except for `map`. This file is not created if only `abillink`, `map`, or both are enabled, since the ability links have no text and the map data has its own file.
 
-Also see [localized-text import](#localized-text-import) and [localized-text export](#localized-text-export) commands.
+Example of extracting the gamestrings of two localizations:
+```
+-e hero -e announcerpack -l enus -l dede --localized-text extract
+```
+The output directory structure:
+```
+output-directory/
+├── data/
+│   ├── announcerpackdata_20000.json
+│   └── herodata_20000.json
+└── gamestrings/
+    ├── gamestrings_20000_dede.json
+    └── gamestrings_20000_enus.json
+```
+
+If the `map` extractor is enabled, these are also created for each localization:
+- `gamestrings_mapdata_20000_enus.json` - the gamestrings of the map data itself, such as the map names
+- `maps/<map>/gamestrings_20000_enus.patch.json` - the gamestrings of the other enabled extractors that are different on that map. To create the full JSON files instead, see the [`--map-specific-json-output`](#--map-specific-json-output) option. To not create them, see the [`--no-map-specific`](#--no-map-specific) option.
+
+To move the gamestrings of existing files, see the [`localized-text import`](#localized-text-import) and [`localized-text export`](#localized-text-export) commands.
 
 ***
 
@@ -442,6 +466,13 @@ Example command that keeps the cache under 2 GiB:
 ```
 online -e hero --cdn-cache-max-size 2048
 ```
+
+***
+
+### --set-heroes-version
+Sets the Heroes of the Storm version to use instead of the version of the loaded storage. The format is `major.minor.revision.build`, with `_ptr` added to the end for a PTR version (e.g. `1.2.3.4` or `1.2.3.4_ptr`).
+
+The build number is used in the names of the created JSON files and to select which of the app's configuration files are used for parsing.
 
 ## Commands
 ### casc-extract
@@ -659,7 +690,7 @@ gamestring-text format "path\to\gamestrings_96477_enus.json" 1 --overwrite
 
 Example command of gamestrings file of `RawText` keeping the same format, but with `hlt-name` attributes removed:
 ```
-gamestring-text format "path\to\gamestrings_96477_enus.json" 0 --hlt-constant-mode 1 --hlt-style-mode 1
+gamestring-text format "path\to\gamestrings_96477_enus.json" 0 --hlt-constant-mode 1 --hlt-style-mode 1 --overwrite
 ```
 
 Example command of gamestrings file of `RawText` format being converted to `PlainText` format, without the level expressions:
@@ -784,7 +815,9 @@ For argument `<extract-type>`, the types are as follows:
 `1` - `Extract` - Gamestring properties will be extracted to a gamestrings file and removed from the data file.  
 `2` - `Remove` - Gamestring properties will be removed from the data file but will NOT be saved to a gamestrings file.
 
-If option `-g, --gamestrings-file-path` is not specified, a new gamestrings file will be created. If it is specified, then the gamestrings file will be updated with the gamestrings from the data file.
+If option `-g, --gamestrings-file-path` is not specified, a new gamestrings file will be created. If it is specified, then the gamestrings from the data file are added to the ones from the gamestrings file.
+
+The resulting gamestrings file is created in the output directory with the same name as the specified gamestrings file. To update the specified file itself, the output directory (by default, the data file's directory) must be the directory that it is in, and the `--overwrite` option is required.
 
 If option `-g, --gamestrings-file-path` is specified, the `heroesVersion`, `hdpVersion`, `mapName`, and `gameStringText` properties must match between the data file and the gamestrings file.
 Also, the `dataTypes` property of the gamestrings file must NOT already contain the `dataType` of the data file.
@@ -794,7 +827,7 @@ Example command of extracting the gamestrings from the data file, two files will
 localized-text export "path\to\herodata_96477_enus.json" extract -o "path\to\output\directory"
 ```
 
-Example command of copying the gamestrings from the data file to an existing gamestrings file, the gamestrings file will be updated:
+Example command of copying the gamestrings from the data file to an existing gamestrings file. Both files are in the same directory, so the gamestrings file will be updated:
 ```
 localized-text export "path\to\spraydata_96881_enus.json" copy -g "path\to\gamestrings_96881_enus.json" --overwrite
 ```
@@ -849,7 +882,7 @@ If `-o, --output-path` is not specified, the files will be copied to a `battle.n
 The file extensions of the files are automatically converted into their proper image format (`.dds`, `.png`, `.jpg`, etc).
 
 > [!NOTE]
-> This copies ALL .wafl files, which Starcraft II uses as well.
+> This copies ALL .wafl files, which StarCraft II uses as well.
 
 Example command:
 ```
@@ -876,7 +909,7 @@ OPTIONS:
         --delete-texture-sheet                    Delete texture sheet after extracting portraits
     -o, --output-path <PATH>                      Output directory for extracted portraits (defaults to images/portraitrewards in the current directory)
 ```
-If either `-i, --texture-sheet-image` or `-c, --cache-texture-sheet-image` option is not specified, the user will be prompted for the missing option.
+If the `-i, --texture-sheet-image` or `-c, --cache-texture-sheet-image` option is not specified, the user will be prompted for the missing option.
 
 If `-o, --output-path` is not specified, the portraits will be extracted to an `images/portraitrewards` directory in the current directory.
 
@@ -934,6 +967,8 @@ A data extraction returns `1` instead of `2` if a data or gamestrings file could
 
 Instead of directly modifying `appsettings.json`, create a file named `appsettings.release.json` in the same directory to override these settings.
 
+> [!NOTE]
+> For a .NET tool installation, this directory is specific to the installed version, so `appsettings.release.json` has to be copied over after updating the tool.
 
 ## Logs and CDN Cache
 Logs and the CDN cache are stored in the following locations depending on the installation type:
@@ -952,7 +987,7 @@ Another option is to use the dotnet CLI tools from the latest [.NET SDK](https:/
 
 This repository uses [ImageSharp](https://github.com/SixLabors/ImageSharp). In accordance with its licensing terms, a [SixLabors License](https://licensing.sixlabors.com/) is required to build the code.
 
-Place the license file in the root directory of the repository.
+Place the license file, named `sixlabors.lic`, in the root directory of the repository.
 
 ## License
 [MIT license](https://github.com/HeroesToolChest/HeroesDataParser/blob/main/LICENSE)
