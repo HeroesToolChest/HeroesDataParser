@@ -136,6 +136,7 @@ OPTIONS:
 
 COMMANDS:
     casc-extract <storage-type>    Extract data files from a Heroes of the Storm directory or from online
+    mpq-extract <file-path>        Extract the files from an MPQ file (.s2ma or .StormReplay)
     json-patch                     JSON patching operations
     gamestring-text                Gamestring text formatting and conversion operations
     localized-text                 Localized text operations
@@ -510,6 +511,46 @@ All extracted directories and file names will be in lowercase.
 Example command that filters by `:hdp:` and `.dds`. The extracted files can be used by the root command:
 ```
 casc-extract game -s "E:\Games\Heroes of the Storm" -i ":hdp:" -i "**/*.dds"
+```
+
+***
+
+### mpq-extract
+```
+DESCRIPTION:
+Extract the files from an MPQ file (.s2ma or .StormReplay)
+
+USAGE:
+    heroesdataparser mpq-extract <file-path> [OPTIONS]
+
+ARGUMENTS:
+    <file-path>    Path to the MPQ file (.s2ma or .StormReplay)
+
+OPTIONS:
+                                      DEFAULT
+    -h, --help                                   Prints help information
+    -i, --include-filter <PATTERN>    **/*       Glob pattern to include file paths for extraction (can be specified multiple times)
+    -e, --exclude-filter <PATTERN>               Glob pattern to exclude file paths from extraction (can be specified multiple times)
+        --flatten                                Extract all files into a single directory instead of preserving the directory structure
+        --duplicates <MODE>                      How to handle duplicate file names (--flatten option only, defaults to error)
+    -o, --output-path <PATH>                     Output directory for extracted files (defaults to a directory with the name of the MPQ file in the current directory)
+```
+The files are extracted with the same directory structure and names (including the casing) as in the MPQ file. Files that already exist in the output directory are overwritten.
+
+The `-i, --include-filter`, `-e, --exclude-filter`, `--flatten`, and `--duplicates` options work the same as in the [`casc-extract`](#casc-extract) command, except that there is no `:hdp:` shorthand. The patterns are for the file paths inside the MPQ file and are case-insensitive.
+
+If `-o, --output-path` is not specified, the files will be extracted to a directory with the name of the MPQ file (without the extension) in the current directory.
+
+A file that has no known name in the MPQ file is extracted as `unknown_` followed by its number (e.g., `unknown_0012`). Encrypted files are not supported and are reported as failed.
+
+Example command that extracts the files of a replay to a `my replay` directory:
+```
+mpq-extract "path\to\my replay.StormReplay"
+```
+
+Example command that extracts the gamestrings of all the locales of a map into a single directory:
+```
+mpq-extract "path\to\map.s2ma" -i "**/gamestrings.txt" --flatten --duplicates append
 ```
 
 ***
