@@ -875,6 +875,16 @@ Example command:
 portrait extract-auto "path\to\rewardportraitdata_96477_enus.json" -c "path\to\battlenet\cache"
 ```
 
+## Exit Codes
+| Code | Description |
+| ---- | ----------- |
+| `0`  | Successful, or there was nothing to do |
+| `1`  | Failed or cancelled |
+| `2`  | Data extraction only (no command): finished and the output is usable, but some data items or images are missing |
+| `-1` | Invalid arguments or options (`255` on macOS and Linux) |
+
+A data extraction returns `1` instead of `2` if a data or gamestrings file could not be written, if none of the items of a data type could be parsed, if any map could not be parsed, or if none of the images could be written. The result summary shows what is missing.
+
 ## Additional Settings
 `appsettings.json` contains additional settings that cannot be configured through the command line, such as:
 - `Serilog:MinimumLevel:Default` - the log level (`Verbose`, `Debug`, `Information`, `Warning`, `Error`, or `Fatal`)
