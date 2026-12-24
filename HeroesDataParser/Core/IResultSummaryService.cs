@@ -17,8 +17,12 @@ public interface IResultSummaryService
     // set by a service that stopped early because the run was cancelled, so the summary only covers what was done before it stopped
     bool IsCancelled { get; set; }
 
-    // whether any data was not parsed or any file was not written; in a cancelled run that includes the images the cancel skipped
+    // whether the output can't be relied on: nothing of a data type was parsed, a map was not parsed, a data or gamestrings file was not written, or none of the images were written
     bool HasFailures { get; }
+
+    // whether any data item was not parsed or any image was not written; also true for the ones that are failures
+    // in a cancelled run that includes the images the cancel skipped
+    bool HasWarnings { get; }
 
     // from the first locale to the last image written, so without the initial loading of the heroes data
     TimeSpan TotalParsingTime { get; set; }

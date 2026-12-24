@@ -148,6 +148,25 @@ public class MapDataExtractorServiceTests
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task Extract_MapParserThrows_SummaryHasFailures(bool isThrown)
+    {
+        // arrange
+        if (isThrown)
+            _mapDataParser.Parse("Map One").Returns(_ => throw new InvalidOperationException());
+
+        ResultSummaryService resultSummaryService = new(Substitute.For<ILogger<ResultSummaryService>>(), _options, _console);
+        MapDataExtractorService service = new(_logger, _options, _console, _heroesStormLoaderService, _mapDataParser, resultSummaryService);
+
+        // act
+        await service.Extract(_ => Task.CompletedTask);
+
+        // assert
+        resultSummaryService.HasFailures.Should().Be(isThrown);
+    }
+
+    [TestMethod]
     public async Task Extract_NoMapDetailsAndMapSpecificJsonDisabled_LinesHaveNoCounts()
     {
         // arrange

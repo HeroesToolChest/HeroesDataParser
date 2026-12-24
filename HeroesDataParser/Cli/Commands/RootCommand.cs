@@ -74,7 +74,11 @@ public class RootCommand : AsyncCommand<RootSettings>
         _resultSummaryService.PrintSummary();
 
         // cancelled is set by the services that stopped early, so a cancel that came after all the files were written is not counted
-        return _resultSummaryService.IsCancelled || _resultSummaryService.HasFailures ? 1 : 0;
+        if (_resultSummaryService.IsCancelled || _resultSummaryService.HasFailures)
+            return 1;
+
+        // finished and the output is usable, but some of the data items or images are missing
+        return _resultSummaryService.HasWarnings ? 2 : 0;
     }
 
     private void SetOptions(RootSettings settings)

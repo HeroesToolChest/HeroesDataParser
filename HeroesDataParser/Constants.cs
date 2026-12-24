@@ -13,6 +13,7 @@ public static class Constants
     public const string CASCFileExtractorPipeline = "casc-file-extractor-pipeline";
     public const string ElementDataSuffix = "data";
     public const string MapDirectory = "maps";
+    public const string MapDataSummaryName = "MapData";
     public const string JsonDataDirectory = "data";
     public const string JsonGameStringsDirectory = "gamestrings";
     public const string ImagesDirectory = "images";

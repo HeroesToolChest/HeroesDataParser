@@ -21,22 +21,26 @@ public class ResultSummaryServiceTests
     }
 
     [TestMethod]
-    public void HasFailures_NothingAdded_ReturnsFalse()
+    public void HasFailuresAndHasWarnings_NothingAdded_ReturnsFalse()
     {
         // arrange
         ResultSummaryService service = CreateService();
 
         // act & assert
         service.HasFailures.Should().BeFalse();
+        service.HasWarnings.Should().BeFalse();
     }
 
     [TestMethod]
-    [DataRow(91, 5, 3, 10, false)]
-    [DataRow(90, 5, 3, 10, true)]
-    [DataRow(91, 4, 3, 10, true)]
-    [DataRow(91, 5, 2, 10, true)]
-    [DataRow(91, 5, 3, 9, true)]
-    public void HasFailures_CountsBelowTotals_ReturnsTrue(int parsed, int jsonDataFiles, int gameStringFiles, int imageFiles, bool expected)
+    [DataRow(91, 5, 3, 10, false, false, DisplayName = "nothing missing")]
+    [DataRow(90, 5, 3, 10, false, true, DisplayName = "an item not parsed")]
+    [DataRow(0, 5, 3, 10, true, true, DisplayName = "no items parsed")]
+    [DataRow(91, 4, 3, 10, true, false, DisplayName = "a data file not written")]
+    [DataRow(91, 5, 2, 10, true, false, DisplayName = "a gamestrings file not written")]
+    [DataRow(91, 5, 3, 9, false, true, DisplayName = "an image not written")]
+    [DataRow(91, 5, 3, 0, true, true, DisplayName = "no images written")]
+    [DataRow(90, 4, 3, 10, true, true, DisplayName = "an item not parsed and a data file not written")]
+    public void HasFailuresAndHasWarnings_Counts_ReturnsExpected(int parsed, int jsonDataFiles, int gameStringFiles, int imageFiles, bool expectedFailures, bool expectedWarnings)
     {
         // arrange
         ResultSummaryService service = CreateService();
@@ -49,7 +53,35 @@ public class ResultSummaryServiceTests
         service.ImageFilesTotal = 10;
 
         // act & assert
+        service.HasFailures.Should().Be(expectedFailures);
+        service.HasWarnings.Should().Be(expectedWarnings);
+    }
+
+    [TestMethod]
+    [DataRow(15, false)]
+    [DataRow(14, true)]
+    public void HasFailures_MapNotParsed_ReturnsTrue(int parsedMaps, bool expected)
+    {
+        // arrange
+        ResultSummaryService service = CreateService();
+        service.AddSummaryDataItem("HeroData", 90, 91, StormLocale.ENUS, "Cursed Hollow");
+        service.AddSummaryDataItem(Constants.MapDataSummaryName, parsedMaps, 15, StormLocale.ENUS);
+
+        // act & assert
         service.HasFailures.Should().Be(expected);
+        service.HasWarnings.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void HasFailures_NothingParsedForOneOfTheDataTypes_ReturnsTrue()
+    {
+        // arrange
+        ResultSummaryService service = CreateService();
+        service.AddSummaryDataItem("HeroData", 91, 91, StormLocale.ENUS);
+        service.AddSummaryDataItem("UnitData", 0, 5, StormLocale.ENUS);
+
+        // act & assert
+        service.HasFailures.Should().BeTrue();
     }
 
     [TestMethod]

@@ -33,9 +33,14 @@ public class ResultSummaryService : IResultSummaryService
     public bool IsCancelled { get; set; }
 
     public bool HasFailures =>
-        _summaryDataItems.Any(x => x.ParseCount.Parsed < x.ParseCount.Total)
+        _summaryDataItems.Any(x => x.ParseCount.Parsed == 0 && x.ParseCount.Total > 0)
+        || _summaryDataItems.Any(x => x.Name == Constants.MapDataSummaryName && x.ParseCount.Parsed < x.ParseCount.Total) // a map that is not parsed is missing all of its data
         || JsonDataFilesWritten < JsonDataFilesTotal
         || GameStringFilesWritten < GameStringFilesTotal
+        || (ImageFilesWritten == 0 && ImageFilesTotal > 0);
+
+    public bool HasWarnings =>
+        _summaryDataItems.Any(x => x.ParseCount.Parsed < x.ParseCount.Total)
         || ImageFilesWritten < ImageFilesTotal;
 
     public TimeSpan TotalParsingTime { get; set; }

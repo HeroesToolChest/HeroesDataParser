@@ -1390,15 +1390,21 @@ public class RootCommandTests
     }
 
     [TestMethod]
-    public async Task RootCommand_HasFailures_PrintsSummaryAndReturnsError()
+    [DataRow(false, false, false, 0)]
+    [DataRow(false, false, true, 2)]
+    [DataRow(false, true, false, 1)]
+    [DataRow(false, true, true, 1)]
+    [DataRow(true, false, true, 1)]
+    public async Task RootCommand_ResultSummary_PrintsSummaryAndReturnsExitCode(bool isCancelled, bool hasFailures, bool hasWarnings, int expectedExitCode)
     {
         // arrange
         _options.Value.Returns(new RootOptions());
         _httpClientOptions.Value.Returns(new HttpClientOptions());
         _cdnCacheOptions.Value.Returns(new CDNCacheOptions());
 
-        // some of the data was not parsed or some of the files were not written
-        _resultSummaryService.HasFailures.Returns(true);
+        _resultSummaryService.IsCancelled.Returns(isCancelled);
+        _resultSummaryService.HasFailures.Returns(hasFailures);
+        _resultSummaryService.HasWarnings.Returns(hasWarnings);
 
         TypeRegistrar registrar = new(GetServiceCollection());
         CommandAppTester app = new(registrar);
@@ -1412,7 +1418,7 @@ public class RootCommandTests
         TestContext.CancellationToken);
 
         // assert
-        result.ExitCode.Should().Be(1);
+        result.ExitCode.Should().Be(expectedExitCode);
         _postCleanupService.Received(1).Start();
         _resultSummaryService.Received(1).PrintSummary();
     }

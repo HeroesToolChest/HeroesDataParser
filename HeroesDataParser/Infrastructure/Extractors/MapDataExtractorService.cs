@@ -155,7 +155,7 @@ public class MapDataExtractorService : IMapDataExtractorService
         _console.WriteLine();
         _console.Markup($"{ParsingContextFormatter.GetTag(_options.CurrentLocale, "(all maps)")} Finished parsing map data...");
 
-        _resultSummaryService.AddSummaryDataItem("MapData", parsedMaps.Count, totalCount, stormLocale: _options.CurrentLocale);
+        _resultSummaryService.AddSummaryDataItem(Constants.MapDataSummaryName, parsedMaps.Count, totalCount, stormLocale: _options.CurrentLocale);
 
         string message = $"{parsedMaps.Count} / {totalCount} ({FormatElapsed(_stopwatch.Elapsed)})";
         if (parsedMaps.Count == totalCount)
