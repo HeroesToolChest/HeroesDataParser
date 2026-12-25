@@ -1,3 +1,4 @@
+using Polly.Timeout;
 using Serilog;
 using System.Text;
 
@@ -157,7 +158,14 @@ catch (CommandRuntimeException ex)
 
     exitCode = -1;
 }
-catch (Exception ex) when (FindCanceled(ex) is { } canceledEx)
+catch (Exception ex) when (Find<TimeoutRejectedException>(ex) is { } timeoutEx)
+{
+    // the last try of a request timed out. It has an inner OperationCanceledException, so it is checked before those
+    WriteTimeout(ex, timeoutEx);
+
+    exitCode = 1;
+}
+catch (Exception ex) when (Find<OperationCanceledException>(ex) is { } canceledEx)
 {
     // the commands handle their own cancellation, so this is only reached by a cancel that was not plumbed through
     if (cancellationTokenSource.IsCancellationRequested)
@@ -167,11 +175,8 @@ catch (Exception ex) when (FindCanceled(ex) is { } canceledEx)
     }
     else if (canceledEx.InnerException is TimeoutException)
     {
-        // HttpClient.Timeout. TACTLib tries the next CDN host when a download times out, so in practice this is a request to the version server
-        Log.Error(ex, "A request to Blizzard's servers timed out");
-
-        WriteMessages(ex, canceledEx);
-        AnsiConsole.MarkupLine("[yellow]A request to Blizzard's servers timed out. Try again, or use a larger --http-timeout (0 for no timeout).[/]");
+        // HttpClient.Timeout, which covers all the tries of a request
+        WriteTimeout(ex, canceledEx);
     }
     else
     {
@@ -179,6 +184,16 @@ catch (Exception ex) when (FindCanceled(ex) is { } canceledEx)
 
         WriteMessages(ex, canceledEx);
     }
+
+    exitCode = 1;
+}
+catch (Exception ex) when (Find<HttpRequestException>(ex) is { StatusCode: null } requestEx)
+{
+    // no response, after all the tries of a request
+    Log.Error(ex, "Could not connect to Blizzard's servers");
+
+    WriteMessages(ex, requestEx);
+    AnsiConsole.MarkupLine("[yellow]Could not connect to Blizzard's servers. Check the internet connection and try again.[/]");
 
     exitCode = 1;
 }
@@ -210,16 +225,26 @@ static void SetAppCulture()
     CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
 }
 
-// the first OperationCanceledException (TaskCanceledException included) in the exception or its inner exceptions
-static OperationCanceledException? FindCanceled(Exception ex)
+// the first exception of a type (or derived from it) in the exception or its inner exceptions
+static TException? Find<TException>(Exception ex)
+    where TException : Exception
 {
     for (Exception? current = ex; current is not null; current = current.InnerException)
     {
-        if (current is OperationCanceledException canceledEx)
-            return canceledEx;
+        if (current is TException foundEx)
+            return foundEx;
     }
 
     return null;
+}
+
+// TACTLib tries the next CDN host when a download times out, so in practice this is a request to the version server
+static void WriteTimeout(Exception ex, Exception timeoutEx)
+{
+    Log.Error(ex, "A request to Blizzard's servers timed out");
+
+    WriteMessages(ex, timeoutEx);
+    AnsiConsole.MarkupLine("[yellow]A request to Blizzard's servers timed out. Try again, or use a larger --http-timeout (0 for no timeout).[/]");
 }
 
 // the messages of the exception and its inner exceptions, down to and including the last one
