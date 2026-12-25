@@ -33,6 +33,15 @@ public class JsonApplyCommand : AsyncCommand<JsonApplySettings>
         _options.DeletePatchFile = settings.DeletePatchFile;
         _options.JsonIndent = !settings.DisableJsonIndent;
 
+        // happens if the patch file has no .patch in its name. It would be overwritten, and --delete-patch-file would then delete the created file
+        if (Path.GetRelativePath(_options.JsonPatchFilePath, _options.OutputFilePath) == ".")
+        {
+            _logger.LogError("Output file is the same as the patch file: {OutputFilePath}", _options.OutputFilePath);
+            _console.MarkupLineInterpolated($"[red]Output file would be the same as the patch file: {_options.OutputFilePath}[/]");
+            _console.MarkupLine("[red]Use --output-path to create it in another directory[/]");
+            return 1;
+        }
+
         if (!_options.AllowOverwrite)
         {
             if (File.Exists(_options.OutputFilePath))

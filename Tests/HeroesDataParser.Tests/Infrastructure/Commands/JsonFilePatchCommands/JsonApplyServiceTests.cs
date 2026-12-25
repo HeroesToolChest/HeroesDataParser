@@ -76,6 +76,39 @@ public class JsonApplyServiceTests
     }
 
     [TestMethod]
+    [DataRow("[{\"op\":\"replace\",\"path\":\"/items/NotInFile/name\",\"value\":\"x\"}]")]
+    [DataRow("[{\"op\":\"test\",\"path\":\"/meta/dataType\",\"value\":\"Other\"}]")]
+    public async Task ApplyJsonPatch_PatchIsForAnotherFile_ReturnsFalse(string patchFileText)
+    {
+        // arrange
+        string directory = Directory.CreateDirectory(Path.Combine(TestConstants.TestDirectory, nameof(ApplyJsonPatch_PatchIsForAnotherFile_ReturnsFalse))).FullName;
+        string patchFilePath = Path.Combine(directory, $"{Guid.NewGuid()}.patch.json");
+        string outputFilePath = Path.Combine(directory, $"{Guid.NewGuid()}.json");
+        await File.WriteAllTextAsync(patchFilePath, patchFileText, TestContext.CancellationToken);
+
+        _options.Value.Returns(new JsonApplyOptions()
+        {
+            JsonFilePath = Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.json"),
+            JsonPatchFilePath = patchFilePath,
+            OutputFilePath = outputFilePath,
+            DeletePatchFile = true,
+        });
+
+        _jsonSerializerOptionService.GeneralJsonSerializerOptions.Returns(JsonGeneralSerializerOptions.GetGeneralJsonSerializerOptions());
+
+        JsonApplyService jsonApplyService = new(_logger, _options, _console, _jsonSerializerOptionService);
+
+        // act
+        bool isSuccessful = await jsonApplyService.ApplyJsonPatch();
+
+        // assert
+        isSuccessful.Should().BeFalse();
+        _console.Output.Should().Contain("The patch does not fit the JSON file");
+        File.Exists(outputFilePath).Should().BeFalse();
+        File.Exists(patchFilePath).Should().BeTrue();
+    }
+
+    [TestMethod]
     public async Task ApplyJsonPatch_OutputPathHasBrackets_ReturnsTrue()
     {
         // arrange

@@ -115,6 +115,38 @@ public class JsonApplyCommandTests
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task JsonApplyCommand_OutputFileIsPatchFile_ReturnsError(bool overwriteAndDelete)
+    {
+        // arrange
+        string directory = Directory.CreateDirectory(Path.Combine(TestConstants.TestDirectory, nameof(JsonApplyCommand_OutputFileIsPatchFile_ReturnsError))).FullName;
+        string patchFilePath = Path.Combine(directory, $"{Guid.NewGuid()}.json"); // no .patch in the name
+        await File.WriteAllTextAsync(patchFilePath, "[]", TestContext.CancellationToken);
+
+        _options.Value.Returns(new JsonApplyOptions());
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<JsonApplyCommand>();
+
+        string[] options = overwriteAndDelete ? ["--overwrite", "--delete-patch-file"] : [];
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.json"), patchFilePath, .. options,
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        result.ExitCode.Should().Be(1);
+        result.Output.Should().Contain("same as the patch file");
+        await _jsonApplyService.DidNotReceive().ApplyJsonPatch();
+    }
+
+    [TestMethod]
     public async Task JsonApplyCommand_HasDefaultOutputDirectoryWithOverwrite_ReturnsSuccess()
     {
         // arrange

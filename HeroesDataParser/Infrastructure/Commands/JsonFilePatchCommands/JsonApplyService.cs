@@ -50,7 +50,21 @@ public class JsonApplyService : IJsonApplyService
             SetDataOnlySerializationOptions(localizedTextOption);
         }
 
-        JsonDocument? patchedDocument = patch.Apply(originalDocument);
+        JsonDocument? patchedDocument;
+
+        try
+        {
+            patchedDocument = patch.Apply(originalDocument);
+        }
+        catch (InvalidOperationException ex)
+        {
+            // e.g. the patch changes an item that the file does not have
+            _logger.LogError(ex, "The patch {PatchFilePath} does not fit the JSON file {JsonFilePath}", _options.JsonPatchFilePath, _options.JsonFilePath);
+            _console.MarkupLineInterpolated($"[red]The patch does not fit the JSON file: {ex.Message}[/]");
+            _console.MarkupLine("[red]Use the JSON file that the patch was created from[/]");
+            return false;
+        }
+
         if (patchedDocument is null)
         {
             _logger.LogError("Failed to apply JSON patch, result is null");
