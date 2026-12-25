@@ -26,26 +26,53 @@ public class LocalizedTextExportService : ILocalizedTextExportService
 
     public async Task<bool> ExportGameStrings()
     {
-        if (ShouldSkipFileWrite(_options.OutputDataFilePath, true))
+        // copy does not write the data file as it stays the same
+        if (_options.ExtractType != ExtractType.Copy && ShouldSkipFileWrite(_options.OutputDataFilePath, true))
             return false;
 
-        Func<Task>? dataOutputFileTask = await CreateDataOutputFile();
+        using JsonDocument? dataJsonDocument = await ItemsJsonFile.Load(_options.DataFilePath, ItemsType.Data, _logger, _console);
+        if (dataJsonDocument is null)
+            return false;
 
-        // the data file has no gamestrings to export
-        if (dataOutputFileTask is null)
+        if (dataJsonDocument.IsAbilLinkData())
+        {
+            _logger.LogInformation("The provided data file is ability link data, which has no gamestrings");
+            _console.MarkupLine("The provided data file is ability link data, no gamestrings to extract");
+
             return true;
+        }
+
+        using IElementDocument elementDocument = DataDocument.Load(dataJsonDocument);
+
+        if (elementDocument.Meta.LocalizedText == LocalizedText.Extracted)
+        {
+            _logger.LogInformation("The provided data file already has gamestrings extracted");
+            _console.MarkupLine("The provided data file already has gamestrings extracted");
+
+            return true;
+        }
+
+        RootJsonDataElement rootJsonDataElement = GetRootJsonDataElement(elementDocument);
 
         if (_options.ExtractType == ExtractType.Remove)
         {
-            await dataOutputFileTask.Invoke();
+            await WriteDataOutputFile(rootJsonDataElement);
             return true;
+        }
+
+        if (elementDocument.Meta.GameStringTextProperties is null)
+        {
+            _logger.LogError("gameStringText properties is missing in the data file.");
+            _console.MarkupLine("[red]'gameStringText' properties is missing in the data file.[/]");
+
+            return false;
         }
 
         // if no output gamestring file path provided, create a new one, otherwise update the existing one
         if (string.IsNullOrWhiteSpace(_options.GameStringFilePath))
-            return await CreateGameStringOutputFile(dataOutputFileTask);
+            return await CreateGameStringOutputFile(rootJsonDataElement);
         else
-            return await UpdateGameStringFile(dataOutputFileTask);
+            return await UpdateGameStringFile(rootJsonDataElement);
     }
 
     private static RootJsonDataElement GetRootJsonDataElement(IElementDocument elementDocument)
@@ -95,16 +122,8 @@ public class LocalizedTextExportService : ILocalizedTextExportService
         };
     }
 
-    // defer the file writing until we know whether we can successfully create/update the gamestring file
-    private async Task<Func<Task>?> CreateDataOutputFile()
-    {
-        RootJsonDataElement? rootJsonDataElement = await GetRootJsonDataElement();
-        if (rootJsonDataElement is null)
-            return null;
-
-        return async () => await WriteDataOutputFile(rootJsonDataElement);
-    }
-
+    // must only be called once the gamestring file is known to be able to be created or updated, as it also removes the gamestring properties from the meta.
+    // the gamestrings are added to the serializer service when the data is serialized
     private async Task WriteDataOutputFile(RootJsonDataElement rootJsonDataElement)
     {
         if (_options.ExtractType == ExtractType.Remove || _options.ExtractType == ExtractType.Extract)
@@ -135,22 +154,24 @@ public class LocalizedTextExportService : ILocalizedTextExportService
         }
     }
 
-    private async Task<bool> CreateGameStringOutputFile(Func<Task> dataOutputFileTask)
+    private async Task<bool> CreateGameStringOutputFile(RootJsonDataElement rootJsonDataElement)
     {
-        RootJsonDataElement rootJsonDataElement = (await GetRootJsonDataElement())!; // not null here since we already dealt with the data file
         MetaDataProperties meta = rootJsonDataElement.MetaDataProperties;
+        MetaGameStringProperties metaGameStringProperties = GetMetaGameStringProperties(meta);
 
-        string fileName = $"{DataType.GameStrings}_{meta.HeroesVersion.Build}_{meta.GameStringTextProperties!.Locale}.json".ToLowerInvariant();
+        // the gamestrings of the map data have their own file, the same as when they are created by the map extractor
+        string namePrefix = meta.DataType == DataType.MapData ? $"{DataType.GameStrings}_{DataType.MapData}" : $"{DataType.GameStrings}";
+        string fileName = $"{namePrefix}_{meta.HeroesVersion.Build}_{meta.GameStringTextProperties!.Locale}.json".ToLowerInvariant();
 
         string outputFilePath = Path.Combine(_options.OutputDirectory, fileName);
         if (ShouldSkipFileWrite(outputFilePath, false))
             return false;
 
-        await dataOutputFileTask.Invoke();
+        await WriteDataOutputFile(rootJsonDataElement);
 
         Directory.CreateDirectory(_options.OutputDirectory);
 
-        byte[] bytes = _gameStringSerializerService.SerializeGameStrings(GetMetaGameStringProperties(meta), GetGameStringJsonSerializerOptions());
+        byte[] bytes = _gameStringSerializerService.SerializeGameStrings(metaGameStringProperties, GetGameStringJsonSerializerOptions());
 
         using FileStream stream = File.Create(outputFilePath);
         await stream.WriteAsync(bytes);
@@ -160,14 +181,11 @@ public class LocalizedTextExportService : ILocalizedTextExportService
         return true;
     }
 
-    private async Task<bool> UpdateGameStringFile(Func<Task> dataOutputFileTask)
+    private async Task<bool> UpdateGameStringFile(RootJsonDataElement rootJsonDataElement)
     {
-        RootJsonDataElement rootJsonDataElement = (await GetRootJsonDataElement())!; // not null here since we already dealt with the data file
-        MetaDataProperties meta = rootJsonDataElement.MetaDataProperties;
-
         string outputFilePath = Path.Combine(_options.OutputDirectory, Path.GetFileName(_options.GameStringFilePath!));
 
-        MetaGameStringProperties? metaGameStringProperties = await GetUpdatedMetaGameStringProperties(outputFilePath, meta, dataOutputFileTask);
+        MetaGameStringProperties? metaGameStringProperties = await GetUpdatedMetaGameStringProperties(outputFilePath, rootJsonDataElement);
         if (metaGameStringProperties is null)
             return false;
 
@@ -182,10 +200,13 @@ public class LocalizedTextExportService : ILocalizedTextExportService
         return true;
     }
 
-    private async Task<MetaGameStringProperties?> GetUpdatedMetaGameStringProperties(string outputFilePath, MetaDataProperties meta, Func<Task> dataOutputFileTask)
+    private async Task<MetaGameStringProperties?> GetUpdatedMetaGameStringProperties(string outputFilePath, RootJsonDataElement rootJsonDataElement)
     {
-        using FileStream gameStringFileStream = File.OpenRead(_options.GameStringFilePath!);
-        using JsonDocument gameStringJsonDocument = await JsonDocument.ParseAsync(gameStringFileStream);
+        MetaDataProperties meta = rootJsonDataElement.MetaDataProperties;
+
+        using JsonDocument? gameStringJsonDocument = await ItemsJsonFile.Load(_options.GameStringFilePath!, ItemsType.GameStrings, _logger, _console);
+        if (gameStringJsonDocument is null)
+            return null;
 
         using GameStringsDocument gameStringsDocument = GameStringsDocument.Load(gameStringJsonDocument);
 
@@ -195,7 +216,7 @@ public class LocalizedTextExportService : ILocalizedTextExportService
         if (!IsValidateGameStringFile(meta, gameStringsDocument.Meta))
             return null;
 
-        await dataOutputFileTask.Invoke();
+        await WriteDataOutputFile(rootJsonDataElement);
 
         AddToSerializer(MergeItems(gameStringsDocument));
 
@@ -204,31 +225,6 @@ public class LocalizedTextExportService : ILocalizedTextExportService
         metaGameStringProperties.DataTypes.Add(meta.DataType);
 
         return metaGameStringProperties;
-    }
-
-    private async Task<RootJsonDataElement?> GetRootJsonDataElement()
-    {
-        using FileStream dataFileStream = File.OpenRead(_options.DataFilePath);
-        using JsonDocument dataJsonDocument = await JsonDocument.ParseAsync(dataFileStream);
-
-        if (dataJsonDocument.IsAbilLinkData())
-        {
-            _logger.LogInformation("The provided data file is ability link data, which has no gamestrings");
-            _console.MarkupLine("The provided data file is ability link data, no gamestrings to extract");
-
-            return null;
-        }
-
-        using IElementDocument elementDocument = DataDocument.Load(dataJsonDocument);
-
-        if (elementDocument.Meta.LocalizedText == LocalizedText.Extracted)
-        {
-            _logger.LogInformation("The provided data file already has gamestrings extracted");
-            _console.MarkupLine("The provided data file already has gamestrings extracted");
-            return null;
-        }
-
-        return GetRootJsonDataElement(elementDocument);
     }
 
     private LocalizedTextOption GetLocalizedTextOption()
@@ -410,14 +406,7 @@ public class LocalizedTextExportService : ILocalizedTextExportService
             return false;
         }
 
-        if (metaDataProperties.GameStringTextProperties is null)
-        {
-            _logger.LogError("gameStringText properties is missing in the data file.");
-            _console.MarkupLine("[red]'gameStringText' properties is missing in the data file.[/]");
-            return false;
-        }
-
-        if (!metaDataProperties.GameStringTextProperties.Equals(metaGameStringProperties.GameStringTextProperties))
+        if (!metaDataProperties.GameStringTextProperties!.Equals(metaGameStringProperties.GameStringTextProperties))
         {
             _logger.LogError("The gameStringText properties of the data file does not match the gameStringText properties in the gamestrings file.");
             _console.MarkupLine("[red]The 'gameStringText' properties of the data file does not match the 'gameStringText' properties in the gamestrings file.[/]");

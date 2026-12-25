@@ -5,6 +5,9 @@ namespace HeroesDataParser.Infrastructure.Commands.LocalizedTextCommands.Tests;
 [TestClass]
 public class LocalizedTextExportServiceTests
 {
+    private const string ValidDataText = """{"meta":{"heroesVersion":"2.57.1.98858","hdpVersion":"6.0.0","itemsType":"Data","dataType":"BannerData","localizedText":"None","gameStringText":{"locale":"ENUS","textType":"RawText"}},"items":{"Id1":{"name":"Banner 1"}}}""";
+    private const string ValidGameStringsText = """{"meta":{"heroesVersion":"2.57.1.98858","hdpVersion":"6.0.0","itemsType":"GameStrings","dataTypes":["SprayData"],"gameStringText":{"locale":"ENUS","textType":"RawText"}},"items":{"spray":{"name":{"Id2":"Spray 2"}}}}""";
+
     private readonly ILogger<LocalizedTextExportService> _logger;
     private readonly IOptions<LocalizedTextExportOptions> _options;
     private readonly TestConsole _console;
@@ -73,6 +76,7 @@ public class LocalizedTextExportServiceTests
         {
             DataFilePath = Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.json"),
             OutputDirectory = "TestJsonFiles",
+            ExtractType = ExtractType.Extract,
             JsonIndent = true,
             AllowOverwrite = false,
         });
@@ -85,6 +89,88 @@ public class LocalizedTextExportServiceTests
         // assert
         isSuccessful.Should().BeFalse();
         _console.Output.Should().Contain("Output file already exists");
+    }
+
+    // the data file is not changed by copy, so it does not have to be allowed to be overwritten
+    [TestMethod]
+    public async Task ExportGameStrings_CopyInSameDirectoryNoOverwrite_GameStringsFileCreated()
+    {
+        // arrange
+        string directory = CreateFiles(nameof(ExportGameStrings_CopyInSameDirectoryNoOverwrite_GameStringsFileCreated), ValidDataText, null, ExtractType.Copy);
+        _options.Value.OutputDirectory = directory;
+
+        LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
+
+        // act
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
+
+        // assert
+        isSuccessful.Should().BeTrue();
+        File.ReadAllText(Path.Combine(directory, "data.json")).Should().Be(ValidDataText);
+        File.ReadAllText(Path.Combine(directory, "gamestrings_98858_enus.json")).Should().Contain("Banner 1");
+    }
+
+    // the same file name as when the files are created by the map extractor
+    [TestMethod]
+    [DataRow(ExtractType.Copy)]
+    [DataRow(ExtractType.Extract)]
+    public async Task ExportGameStrings_MapData_GameStringsFileHasMapDataName(ExtractType extractType)
+    {
+        // arrange
+        string directory = CreateFiles(nameof(ExportGameStrings_MapData_GameStringsFileHasMapDataName), ValidDataText.Replace("BannerData", "MapData", StringComparison.Ordinal), null, extractType);
+
+        LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
+
+        // act
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
+
+        // assert
+        isSuccessful.Should().BeTrue();
+        File.Exists(Path.Combine(directory, "output", "gamestrings_mapdata_98858_enus.json")).Should().BeTrue();
+        File.Exists(Path.Combine(directory, "output", "gamestrings_98858_enus.json")).Should().BeFalse();
+    }
+
+    [TestMethod]
+    [DataRow("not json", null, "Failed to parse JSON file from", "data.json")]
+    [DataRow("[]", null, "json-patch apply", "data.json")]
+    [DataRow(ValidGameStringsText, null, "Not a data file:", "data.json")]
+    [DataRow(ValidDataText, "not json", "Failed to parse JSON file from", "gamestrings.json")]
+    [DataRow(ValidDataText, "[]", "json-patch apply", "gamestrings.json")]
+    [DataRow(ValidDataText, ValidDataText, "Not a gamestrings file:", "gamestrings.json")]
+    public async Task ExportGameStrings_InvalidFile_ReturnsFalse(string dataText, string? gameStringsText, string expected, string expectedFileName)
+    {
+        // arrange
+        string directory = CreateFiles(nameof(ExportGameStrings_InvalidFile_ReturnsFalse), dataText, gameStringsText, ExtractType.Extract);
+
+        LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
+
+        // act
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
+
+        // assert
+        isSuccessful.Should().BeFalse();
+        _console.Output.Should().Contain(expected);
+        _console.Output.Should().Contain(Path.Combine(directory, expectedFileName));
+        Directory.Exists(Path.Combine(directory, "output")).Should().BeFalse();
+    }
+
+    [TestMethod]
+    [DataRow(ExtractType.Copy)]
+    [DataRow(ExtractType.Extract)]
+    public async Task ExportGameStrings_NoGameStringTextPropertyWithNewGameStringsFile_ReturnsFalse(ExtractType extractType)
+    {
+        // arrange
+        string directory = CreateFiles(nameof(ExportGameStrings_NoGameStringTextPropertyWithNewGameStringsFile_ReturnsFalse), ValidDataText.Replace(",\"gameStringText\":{\"locale\":\"ENUS\",\"textType\":\"RawText\"}", string.Empty, StringComparison.Ordinal), null, extractType);
+
+        LocalizedTextExportService localizedTextExportService = new(_logger, _options, _console, _jsonSerializerOptionService, _gameStringSerializerService);
+
+        // act
+        bool isSuccessful = await localizedTextExportService.ExportGameStrings();
+
+        // assert
+        isSuccessful.Should().BeFalse();
+        _console.Output.Should().Contain("'gameStringText' properties is missing");
+        Directory.Exists(Path.Combine(directory, "output")).Should().BeFalse();
     }
 
     [TestMethod]
@@ -624,5 +710,31 @@ public class LocalizedTextExportServiceTests
         File.WriteAllText(newDataFilePath, rootNode.ToJsonString());
 
         return newDataFilePath;
+    }
+
+    // creates the files in their own directory, and selects them in the options
+    private string CreateFiles(string testName, string dataText, string? gameStringsText, ExtractType extractType)
+    {
+        string directory = Directory.CreateDirectory(Path.Combine(TestConstants.TestDirectory, testName, Guid.NewGuid().ToString())).FullName;
+        string dataFilePath = Path.Combine(directory, "data.json");
+        string gameStringsFilePath = Path.Combine(directory, "gamestrings.json");
+
+        File.WriteAllText(dataFilePath, dataText);
+
+        if (gameStringsText is not null)
+            File.WriteAllText(gameStringsFilePath, gameStringsText);
+
+        _console.Profile.Width = 1000; // so the text is not wrapped
+        _options.Value.Returns(new LocalizedTextExportOptions()
+        {
+            DataFilePath = dataFilePath,
+            GameStringFilePath = gameStringsText is null ? null : gameStringsFilePath,
+            OutputDirectory = Path.Combine(directory, "output"),
+            ExtractType = extractType,
+        });
+
+        _jsonSerializerOptionService.GeneralJsonSerializerOptions.Returns(JsonGeneralSerializerOptions.GetGeneralJsonSerializerOptions());
+
+        return directory;
     }
 }
