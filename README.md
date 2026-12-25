@@ -725,7 +725,7 @@ Any JSON files can be used, but the `json-patch apply` command only supports the
 
 ***
 
-### gamestring-text format 
+### gamestring-text format
 ```
 DESCRIPTION:
 Format gamestring text in a data or gamestring file
@@ -785,7 +785,7 @@ gamestring-text format "path\to\gamestrings_20000_enus.json" RawText --hlt-const
 
 ***
 
-### schema export data 
+### schema export data
 ```
 DESCRIPTION:
 Export JSON schema for data files
@@ -800,23 +800,27 @@ OPTIONS:
         --overwrite                Allow created files to overwrite existing files
         --no-indent                Disable indentation in output JSON files
 ```
-For option `-e, --extractor` at least one extractor is required and the extractor types are the same as the ones in the [`-e, --extractor`](#-e---extractor) option in the root command.
+Creates the JSON schema files for the data files, which can be used to validate the data files or to generate classes for them. There is one schema for each extractor, which is the same for all the localizations and gamestring options.
 
-If `-o, --output-path` is not specified, the data JSON schema files will be created in a `schema` directory in the current directory. Otherwise, they will be created directly in the specified output directory.
+The schema files are also in the [Heroes Data](https://github.com/HeroesToolChest/heroes-data2) repository, along with the data files of each game version.
 
-Example command of exporting the hero and announcer pack data schema:
+At least one extractor is required. The extractors are the same as in the [`-e, --extractor`](#-e---extractor) option of the root command.
+
+The file names have the version of HDP, not of the game, such as `herodata_6.0.0.schema.json`. Files that already exist are not replaced and are shown as an error, unless `--overwrite` is used. The other files are still created.
+
+Example that creates the schemas for the hero and announcer pack data in a `schema` directory in the current directory:
 ```
 schema export data -e hero -e announcerpack
 ```
 
-Example command of exporting all the data schemas:
+Example that creates all of the data schemas in another directory:
 ```
-schema export data -e all
+schema export data -e all -o "path\to\output"
 ```
 
 ***
 
-### schema export gamestrings 
+### schema export gamestrings
 ```
 DESCRIPTION:
 Export JSON schema for the gamestrings file
@@ -826,15 +830,15 @@ USAGE:
 
 OPTIONS:
     -h, --help                  Prints help information
-    -o, --output-path <PATH>    Output directory for the created files (defaults to a schema directory in the current directory)
-        --overwrite             Allow created files to overwrite existing files
+    -o, --output-path <PATH>    Output directory for the created file (defaults to a schema directory in the current directory)
+        --overwrite             Allow the created file to overwrite an existing file
         --no-indent             Disable indentation in output JSON files
 ```
-If `-o, --output-path` is not specified, the gamestrings JSON schema file will be created in a `schema` directory in the current directory. Otherwise, it will be created directly in the specified output directory.
+Creates the JSON schema file for the gamestrings files, which has the same uses as the [data schemas](#schema-export-data). One schema is for all of the gamestrings files, including the ones for the map data and for each map, but not for the JSON patch files.
 
-There is only one gamestrings JSON schema file.
+The file name has the version of HDP, such as `gamestrings_6.0.0.schema.json`. If the file already exists, use `--overwrite` to replace it.
 
-Example command:
+Example that creates the schema in a `schema` directory in the current directory:
 ```
 schema export gamestrings
 ```
