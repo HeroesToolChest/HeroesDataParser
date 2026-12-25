@@ -21,7 +21,7 @@ public class CASCExtractSettings : CommandSettings, ICDNCacheSettings
     public bool IsPtr { get; init; }
 
     [CommandOption(NoDownloadMissingOption)]
-    [Description("Do not download the files that are missing from the Heroes of the Storm directory (game storage-type only)")]
+    [Description("Skip the files that are missing from the Heroes of the Storm directory instead of downloading them (game storage-type only)")]
     public bool DisableDownloadMissing { get; init; }
 
     [CommandOption("-i|--include-filter <PATTERN>")]

@@ -788,6 +788,38 @@ public class CASCExtractServiceTests
     }
 
     [TestMethod]
+    [DataRow(false, typeof(FileNotFoundException), true)]
+    [DataRow(false, typeof(Exception), false)] // what TACTLib throws for an installed file that can't be read
+    [DataRow(false, typeof(IOException), false)]
+    [DataRow(false, typeof(DirectoryNotFoundException), false)]
+    [DataRow(true, typeof(FileNotFoundException), false)] // could not be downloaded, which is a failure
+    public void IsNotInstalled_LocalStorage_ReturnsWhetherFileIsSkipped(bool downloadMissing, Type exceptionType, bool expected)
+    {
+        // arrange
+        CASCStorageConfig cascConfig = HeroesLoader.GetCASCConfig(TestConstants.TestDirectory);
+        cascConfig.DownloadMissingLocalFiles = downloadMissing;
+
+        // act
+        bool result = CASCExtractService.IsNotInstalled((Exception)Activator.CreateInstance(exceptionType)!, cascConfig);
+
+        // assert
+        result.Should().Be(expected);
+    }
+
+    [TestMethod]
+    public void IsNotInstalled_OnlineStorage_ReturnsFalse()
+    {
+        // arrange
+        CASCStorageConfig cascConfig = HeroesLoader.GetOnlineCASCConfig(false);
+
+        // act
+        bool result = CASCExtractService.IsNotInstalled(new FileNotFoundException(), cascConfig);
+
+        // assert
+        result.Should().BeFalse();
+    }
+
+    [TestMethod]
     public void IsMissingFileDownloadFailure_OnlineStorage_ReturnsFalse()
     {
         // arrange

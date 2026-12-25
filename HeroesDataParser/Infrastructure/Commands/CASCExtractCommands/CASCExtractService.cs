@@ -106,6 +106,11 @@ public class CASCExtractService : ICASCExtractService
     internal static bool IsMissingFileDownloadFailure(Exception exception, CASCStorageConfig cascConfig) =>
         !cascConfig.IsOnline && cascConfig.DownloadMissingLocalFiles && exception.GetType() == typeof(Exception);
 
+    // whether opening a file threw this because it is not installed in a local storage, and it was chosen to not download those files, so it is skipped.
+    // a file that is installed but can't be read (e.g. damaged) throws another exception
+    internal static bool IsNotInstalled(Exception exception, CASCStorageConfig cascConfig) =>
+        !cascConfig.IsOnline && !cascConfig.DownloadMissingLocalFiles && exception is FileNotFoundException;
+
     // the number of files extracted at a time. concurrency is the --concurrency option, -1 for the default.
     // an online storage spends most of its time waiting on downloads, so by default it extracts as many files at a time as the storage downloads at a time.
     // a local storage is limited by the disk and decompression, so by default it uses one per processor (-1)
@@ -454,12 +459,18 @@ public class CASCExtractService : ICASCExtractService
         _stopwatch.Stop();
 
         if (isStopped)
-            DisplayStopped(totalFiles - counts.Extracted - counts.Skipped - counts.Failed, isCancelled: cancellationToken.IsCancellationRequested);
+            DisplayStopped(totalFiles - counts.Extracted - counts.Skipped - counts.NotInstalled - counts.Failed, isCancelled: cancellationToken.IsCancellationRequested);
 
         if (counts.Skipped > 0)
         {
             _console.MarkupLineInterpolated($"[yellow]Skipped {counts.Skipped} file(s) with a path outside the output directory[/]");
             _logger.LogWarning("Skipped {SkippedCount} file(s) with a path outside the output directory", counts.Skipped);
+        }
+
+        if (counts.NotInstalled > 0)
+        {
+            _console.MarkupLineInterpolated($"[yellow]Skipped {counts.NotInstalled} file(s) that are not installed[/]");
+            _logger.LogWarning("Skipped {NotInstalledCount} file(s) that are not installed", counts.NotInstalled);
         }
 
         if (counts.Failed > 0)
@@ -528,6 +539,11 @@ public class CASCExtractService : ICASCExtractService
         {
             // not a failure of this file; ends the extraction
             throw;
+        }
+        catch (Exception ex) when (IsNotInstalled(ex, cascStorage.Config))
+        {
+            _logger.LogDebug("Skipping file that is not installed: {FilePath}", originalFilePath);
+            counts.AddNotInstalled();
         }
         catch (Exception ex)
         {
@@ -685,11 +701,14 @@ public class CASCExtractService : ICASCExtractService
 
         private int _extracted;
         private int _skipped;
+        private int _notInstalled;
         private long _extractedSize;
 
         public int Extracted => Volatile.Read(ref _extracted);
 
         public int Skipped => Volatile.Read(ref _skipped);
+
+        public int NotInstalled => Volatile.Read(ref _notInstalled);
 
         public int Failed => _failures.Count;
 
@@ -704,6 +723,8 @@ public class CASCExtractService : ICASCExtractService
         }
 
         public void AddSkipped() => Interlocked.Increment(ref _skipped);
+
+        public void AddNotInstalled() => Interlocked.Increment(ref _notInstalled);
 
         public void AddFailed(string filePath, string reason) => _failures.Enqueue((filePath, reason));
     }
