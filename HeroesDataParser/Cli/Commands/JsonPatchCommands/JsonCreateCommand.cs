@@ -17,7 +17,7 @@ public class JsonCreateCommand : AsyncCommand<JsonCreateSettings>
 
     public override async Task<int> ExecuteAsync(CommandContext context, JsonCreateSettings settings, CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Starting {CommandName}", nameof(JsonApplyCommand));
+        _logger.LogInformation("Starting {CommandName}", nameof(JsonCreateCommand));
 
         _options.OldJsonFilePath = settings.OldJsonFilePath.FullName;
         _options.NewJsonFilePath = settings.NewJsonFilePath.FullName;
@@ -32,6 +32,10 @@ public class JsonCreateCommand : AsyncCommand<JsonCreateSettings>
         _options.AllowOverwrite = settings.Overwrite;
         _options.JsonIndent = !settings.DisableJsonIndent;
 
+        // happens if the new file has .patch in its name, or the old file has the name of the patch file
+        if (IsOutputFile(_options.NewJsonFilePath, "new") || IsOutputFile(_options.OldJsonFilePath, "old"))
+            return 1;
+
         if (!_options.AllowOverwrite)
         {
             if (File.Exists(_options.OutputFilePath))
@@ -45,6 +49,18 @@ public class JsonCreateCommand : AsyncCommand<JsonCreateSettings>
         bool result = await _jsonCreateService.CreateJsonPatch();
 
         return result ? 0 : 1;
+    }
+
+    private bool IsOutputFile(string filePath, string fileType)
+    {
+        if (Path.GetRelativePath(filePath, _options.OutputFilePath) != ".")
+            return false;
+
+        _logger.LogError("Output file is the same as the {FileType} file: {OutputFilePath}", fileType, _options.OutputFilePath);
+        _console.MarkupLineInterpolated($"[red]Output file would be the same as the {fileType} file: {_options.OutputFilePath}[/]");
+        _console.MarkupLine("[red]Use --output-path to create it in another directory[/]");
+
+        return true;
     }
 
     private string GetOutputFilePath(string outputDirectory)

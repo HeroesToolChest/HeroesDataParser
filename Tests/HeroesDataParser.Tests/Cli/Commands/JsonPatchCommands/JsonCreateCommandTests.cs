@@ -108,14 +108,46 @@ public class JsonCreateCommandTests
         // act
         CommandAppResult result = await app.RunAsync(
         [
+            Path.Combine("TestJsonFiles", "announcerpackdata_96881_enus.json"),
             Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.json"),
-            Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.patch.json"),
         ],
         TestContext.CancellationToken);
 
         // assert
         result.ExitCode.Should().Be(1);
         result.Output.Should().Contain("already exists");
+    }
+
+    [TestMethod]
+    [DataRow("old.json", "data.patch.json", false, "same as the new file")]
+    [DataRow("old.json", "data.patch.json", true, "same as the new file")]
+    [DataRow("data.patch.json", "data.json", false, "same as the old file")]
+    [DataRow("data.patch.json", "data.json", true, "same as the old file")]
+    public async Task JsonCreateCommand_OutputFileIsInputFile_ReturnsError(string oldFileName, string newFileName, bool overwrite, string expected)
+    {
+        // arrange
+        string directory = Directory.CreateDirectory(Path.Combine(TestConstants.TestDirectory, nameof(JsonCreateCommand_OutputFileIsInputFile_ReturnsError), Guid.NewGuid().ToString())).FullName;
+        string oldFilePath = Path.Combine(directory, oldFileName);
+        string newFilePath = Path.Combine(directory, newFileName);
+        await File.WriteAllTextAsync(oldFilePath, "{}", TestContext.CancellationToken);
+        await File.WriteAllTextAsync(newFilePath, "{}", TestContext.CancellationToken);
+
+        _options.Value.Returns(new JsonCreateOptions());
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<JsonCreateCommand>();
+
+        string[] options = overwrite ? ["--overwrite"] : [];
+
+        // act
+        CommandAppResult result = await app.RunAsync([oldFilePath, newFilePath, .. options], TestContext.CancellationToken);
+
+        // assert
+        result.ExitCode.Should().Be(1);
+        result.Output.Should().Contain(expected);
+        await _jsonCreateService.DidNotReceive().CreateJsonPatch();
     }
 
     [TestMethod]
@@ -133,8 +165,8 @@ public class JsonCreateCommandTests
         // act
         CommandAppResult result = await app.RunAsync(
         [
+            Path.Combine("TestJsonFiles", "announcerpackdata_96881_enus.json"),
             Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.json"),
-            Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.patch.json"),
             "--overwrite",
         ],
         TestContext.CancellationToken);
@@ -142,8 +174,8 @@ public class JsonCreateCommandTests
         // assert
         await AssertCommandSuccessful(result);
 
-        jsonCreateOptions.OldJsonFilePath.Should().Be(Path.GetFullPath(Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.json")));
-        jsonCreateOptions.NewJsonFilePath.Should().Be(Path.GetFullPath(Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.patch.json")));
+        jsonCreateOptions.OldJsonFilePath.Should().Be(Path.GetFullPath(Path.Combine("TestJsonFiles", "announcerpackdata_96881_enus.json")));
+        jsonCreateOptions.NewJsonFilePath.Should().Be(Path.GetFullPath(Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.json")));
         jsonCreateOptions.OutputFilePath.Should().Be(Path.GetFullPath(Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.patch.json")));
         jsonCreateOptions.AllowOverwrite.Should().BeTrue();
         jsonCreateOptions.JsonIndent.Should().BeTrue();

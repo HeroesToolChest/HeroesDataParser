@@ -26,11 +26,18 @@ public class JsonCreateService : IJsonCreateService
 
         _logger.LogInformation("Creating JSON patch from {OldJsonFilePath} to {NewJsonFilePath}", _options.OldJsonFilePath, _options.NewJsonFilePath);
 
-        using FileStream startStream = File.OpenRead(_options.OldJsonFilePath);
-        using FileStream targetStream = File.OpenRead(_options.NewJsonFilePath);
+        JsonNode? start;
+        JsonNode? target;
 
-        JsonNode? start = await JsonNode.ParseAsync(startStream);
-        JsonNode? target = await JsonNode.ParseAsync(targetStream);
+        try
+        {
+            start = await ParseFile(_options.OldJsonFilePath);
+            target = await ParseFile(_options.NewJsonFilePath);
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
 
         if (start is null || target is null)
         {
@@ -58,6 +65,24 @@ public class JsonCreateService : IJsonCreateService
         _console.MarkupLineInterpolated($"JSON patch created successfully at {_options.OutputFilePath}");
 
         return true;
+    }
+
+    // the exception is only logged and displayed here, as null is a valid result
+    private async Task<JsonNode?> ParseFile(string filePath)
+    {
+        using FileStream fileStream = File.OpenRead(filePath);
+
+        try
+        {
+            return await JsonNode.ParseAsync(fileStream);
+        }
+        catch (JsonException ex)
+        {
+            _logger.LogError(ex, "Failed to parse JSON file from {JsonFilePath}", filePath);
+            _console.MarkupLineInterpolated($"[red]Failed to parse JSON file from {filePath}[/]");
+
+            throw;
+        }
     }
 
     private void CreateDirectory()

@@ -225,7 +225,7 @@ public class CASCExtractService : ICASCExtractService
             return;
 
         _logger.LogWarning("No include filter, so all the files that are not installed are downloaded");
-        _console.MarkupLine("[yellow]Warning: Without an --include-filter, all the files that are not installed are also downloaded, such as the voices of the other languages. This can be more than 20 GiB and could take hours. Use --no-download-missing to only extract the installed files.[/]");
+        _console.MarkupLine("[yellow]Warning: Without an --include-filter, all the files that are not installed are also downloaded, such as the voices of the other languages. This can be more than 20 GiB and can take a very long time. Use --no-download-missing to only extract the installed files.[/]");
     }
 
     // whether the connection was lost since the snapshot. Only for an online storage, as the installed files of a local one can still be extracted
