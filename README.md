@@ -677,12 +677,17 @@ OPTIONS:
         --delete-patch-file     Delete the patch file after applying it
         --no-indent             Disable indentation in output JSON files
 ```
-The file name of the created (patched) file is based on the patch file name. It will be the same file name but with `.patch` removed from the name.
+Creates a full JSON file from a JSON file and a patch file. It is mainly for the patch files of the maps, see [`--map-specific-json-output`](#--map-specific-json-output). Only the data and gamestring files that HDP creates are supported.
 
-Example command of applying a patch where the patch file is in a different directory:
+Example that creates the full `herodata` file of a map:
 ```
-json-patch apply "path\to\announcerpackdata_96477_enus.json" "path\to\patch\announcerpackdata_96477_enus.patch.json"
+json-patch apply "output\data\herodata_20000_enus.json" "output\data\maps\lost_cavern\herodata_20000_enus.patch.json"
 ```
+
+The created file has the same name as the patch file, but without `.patch`, and is created in the directory of the patch file. If the file already exists, use `--overwrite` to replace it, or `-o, --output-path` to create it in another directory.
+
+> [!IMPORTANT]
+> Use the JSON file that the patch file was created from, which has the same version, locale, and options. With a different file, the command shows an error or creates a file with incorrect data.
 
 ***
 
@@ -694,7 +699,7 @@ Create a JSON patch file from two JSON files
 USAGE:
     heroesdataparser json-patch create <old-file-path> <new-file-path> [OPTIONS]
 
-ARGUMENTS:  
+ARGUMENTS:
     <old-file-path>    Path to the original JSON file
     <new-file-path>    Path to the updated JSON file
 
@@ -704,12 +709,19 @@ OPTIONS:
         --overwrite             Allow the created patch file to overwrite an existing file
         --no-indent             Disable indentation in output JSON files
 ```
-The file name of the created patch file is based on the new file name. It will be the same file name but with `.patch` inserted before the file extension.
+Creates a patch file with only the differences between two JSON files, such as the data files of two game versions. The patch files of the maps are already created by the `map` extractor, see [`--map-specific-json-output`](#--map-specific-json-output).
 
-Example command of creating JSON patch file where the new file is in a different directory than the old file:
+Example that creates a patch file from the `herodata` files of two versions:
 ```
-json-patch create "path\to\old\announcerpackdata_20000_enus.json" "path\to\new\announcerpackdata_20000_enus.json"
+json-patch create "path\to\old\herodata_20000_enus.json" "path\to\new\herodata_20001_enus.json"
 ```
+To get the new file back, apply the patch file to the old file with the [`json-patch apply`](#json-patch-apply) command.
+
+The patch file has the same name as the new file, but with `.patch` before the file extension (`herodata_20001_enus.patch.json` in the example), and is created in the directory of the new file. If the file already exists, use `--overwrite` to replace it, or `-o, --output-path` to create it in another directory.
+
+If there are no differences, no patch file is created. The files of two versions always have a difference, since the version is in the `meta` property.
+
+Any JSON files can be used, but the `json-patch apply` command only supports the data and gamestring files that HDP creates.
 
 ***
 
