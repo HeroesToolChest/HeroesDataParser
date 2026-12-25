@@ -170,6 +170,24 @@ public class JsonSchemaExporterService : IJsonSchemaExporterService
                         },
                     };
                 }
+                else if (resolvedType == typeof(GameStringFilePropertyId))
+                {
+                    // the converter of the gamestrings file writes the ids directly, each with either a text or an array of texts
+                    return new JsonObject
+                    {
+                        ["type"] = "object",
+                        ["additionalProperties"] = new JsonObject
+                        {
+                            ["type"] = new JsonArray(
+                                JsonValue.Create("string"),
+                                JsonValue.Create("array")),
+                            ["items"] = new JsonObject
+                            {
+                                ["type"] = "string",
+                            },
+                        },
+                    };
+                }
                 else if (resolvedType == typeof(HeroesDataVersion))
                 {
                     bool isNullable = context.PropertyInfo?.IsGetNullable ?? false;
