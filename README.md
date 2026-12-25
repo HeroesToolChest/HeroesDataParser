@@ -517,7 +517,7 @@ OPTIONS:
     -h, --help                                           Prints help information
     -s, --storage-path <PATH>                            Path to the Heroes of the Storm directory
         --download-ptr                                   Download from the PTR server instead of live (online storage-type only)
-        --no-download-missing                            Do not download the files that are missing from the Heroes of the Storm directory (game storage-type only)
+        --no-download-missing                            Skip the files that are missing from the Heroes of the Storm directory instead of downloading them (game storage-type only)
     -i, --include-filter <PATTERN>            **/*       Glob pattern to include file paths for extraction (can be specified multiple times)
     -e, --exclude-filter <PATTERN>                       Glob pattern to exclude file paths from extraction (can be specified multiple times)
     -o, --output-path <PATH>                             Output directory for extracted files (defaults to current directory)
@@ -572,9 +572,11 @@ casc-extract online -i "**/enus.stormdata/**/gamestrings.txt"
 #### Missing files
 The game only installs some files, such as voices and some of the images, for its speech language. With the `game` storage type, the selected files that are not installed are downloaded from Blizzard's servers and kept in the [CDN cache](#logs-and-cdn-cache). The Heroes of the Storm directory is not changed.
 
-For the filters `:hdp:` and `**/*.dds`, this is about 180 MiB. Without any filters, the voices of all the other languages are also downloaded, which is more than 20 GiB and can take hours.
+For the filters `:hdp:` and `**/*.dds`, this is about 180 MiB. Without any filters, the voices of all the other languages are also downloaded, which is more than 20 GiB and can take a very long time.
 
-Use `--no-download-missing` to not download anything. The missing files are then reported as failed and the exit code is `1`, but all the installed files are still extracted. The same happens if there is no connection. The root command does not need the missing images, so the extracted files can still be used.
+Use `--no-download-missing` to not download anything and skip the missing files. The root command does not need the missing images, so the extracted files can still be used.
+
+Without this option, a missing file that could not be downloaded, such as when there is no connection, is reported as failed and the exit code is `1`. All the installed files are still extracted.
 
 Example that extracts only the installed files:
 ```
@@ -585,8 +587,6 @@ casc-extract game -s "E:\Games\Heroes of the Storm" -i ":hdp:" -i "**/*.dds" --n
 The files are extracted to a `mods` directory, which is created in the directory of `-o, --output-path`, or in the current directory if it is not specified. The directory structure is the same as in the game's storage, with all names in lowercase.
 
 A `hdp.info` file with the game version is also created in the `mods` directory. The root command needs it to use the extracted files.
-
-With the `online` storage type, the extraction stops with an error if the connection is lost for more than about a minute. No `hdp.info` file is created then, so run the command again to extract all of the files. The files that are in the [CDN cache](#logs-and-cdn-cache) are not downloaded again.
 
 Existing files are overwritten, but files from an earlier extraction are not removed. Use a new or empty directory for each game version, so that the files of different versions are not mixed.
 
@@ -604,9 +604,9 @@ Files from different directories can have the same name. Use `--duplicates` to c
 
 This is only for the files being extracted. Files that are already in the output directory are always overwritten.
 
-Example that extracts the gamestrings of all languages into a single directory:
+Example that extracts the spray images into a single directory:
 ```
-casc-extract game -s "E:\Games\Heroes of the Storm" -i "**/gamestrings.txt" -o "D:\gamestrings" --flatten --duplicates append
+casc-extract game -s "E:\Games\Heroes of the Storm" -i "**/storm_lootspray_*.dds" -o "D:\sprays" --flatten
 ```
 
 ***
@@ -627,27 +627,34 @@ OPTIONS:
     -h, --help                                   Prints help information
     -i, --include-filter <PATTERN>    **/*       Glob pattern to include file paths for extraction (can be specified multiple times)
     -e, --exclude-filter <PATTERN>               Glob pattern to exclude file paths from extraction (can be specified multiple times)
+    -o, --output-path <PATH>                     Output directory for extracted files (defaults to a directory with the name of the MPQ file in the current directory)
         --flatten                                Extract all files into a single directory instead of preserving the directory structure
         --duplicates <MODE>                      How to handle duplicate file names (--flatten option only, defaults to error)
-    -o, --output-path <PATH>                     Output directory for extracted files (defaults to a directory with the name of the MPQ file in the current directory)
 ```
-The files are extracted with the same directory structure and names (including the casing) as in the MPQ file. Files that already exist in the output directory are overwritten.
+Extracts the files inside a map (`.s2ma`) or a replay (`.StormReplay`).
 
-The `-i, --include-filter`, `-e, --exclude-filter`, `--flatten`, and `--duplicates` options work the same as in the [`casc-extract`](#casc-extract) command, except that there is no `:hdp:` shorthand. The patterns are for the file paths inside the MPQ file and are case-insensitive.
+The files keep their directory structure and names, and files that already exist in the output directory are overwritten.
 
-If `-o, --output-path` is not specified, the files will be extracted to a directory with the name of the MPQ file (without the extension) in the current directory.
+The filter and flatten options work the same as in the `casc-extract` command (see [Filters](#filters) and [Flatten](#flatten)), except that there is no `:hdp:` shorthand.
 
-A file that has no known name in the MPQ file is extracted as `unknown_` followed by its number (e.g., `unknown_0012`). Encrypted files are not supported and are reported as failed.
+A file with no known name is extracted as `unknown_` followed by its number (e.g. `unknown_0012`). Encrypted files are not supported and are reported as failed. Both are rare.
 
-Example command that extracts the files of a replay to a `my replay` directory:
+Example that extracts a replay to a `my replay` directory in the current directory:
 ```
 mpq-extract "path\to\my replay.StormReplay"
 ```
 
-Example command that extracts the gamestrings of all the locales of a map into a single directory:
+#### Map files
+The `.s2ma` files are part of the game data, so they have to be extracted first. The names of the files are hashes and do not show which map they are for.
+
+Example that extracts all the `.s2ma` files, then the gamestrings of one of them:
 ```
-mpq-extract "path\to\map.s2ma" -i "**/gamestrings.txt" --flatten --duplicates append
+casc-extract game -s "E:\Games\Heroes of the Storm" -i "**/*.s2ma" -o "D:\maps" --flatten
+mpq-extract "D:\maps\<name>.s2ma" -i "**/gamestrings.txt" -o "D:\map"
 ```
+
+> [!NOTE]
+> Some of the `.s2ma` files are not maps and only have a line of text, such as `Standard Data: Core.StormMod`. For those, the command shows an error that the MPQ file could not be opened.
 
 ***
 
