@@ -5,7 +5,7 @@ using System.Globalization;
 namespace HeroesDataParser.Cli.Commands.Tests;
 
 [TestClass]
-public class RootCommandTests
+public sealed class RootCommandTests : IDisposable
 {
     private readonly ILogger<RootCommand> _logger;
     private readonly IOptions<RootOptions> _options;
@@ -16,6 +16,8 @@ public class RootCommandTests
     private readonly IMainService _mainService;
     private readonly IPostCleanupService _postCleanupService;
     private readonly IResultSummaryService _resultSummaryService;
+
+    private readonly string _modsDirectory;
 
     public RootCommandTests()
     {
@@ -28,9 +30,18 @@ public class RootCommandTests
         _mainService = Substitute.For<IMainService>();
         _postCleanupService = Substitute.For<IPostCleanupService>();
         _resultSummaryService = Substitute.For<IResultSummaryService>();
+
+        // an extracted 'mods' directory, which has an info file
+        _modsDirectory = Directory.CreateTempSubdirectory("hdp-root-command-tests").FullName;
+        File.WriteAllText(Path.Join(_modsDirectory, HeroesLoader.ModsHdpInfoFileName), "{}");
     }
 
     public TestContext TestContext { get; set; }
+
+    public void Dispose()
+    {
+        Directory.Delete(_modsDirectory, true);
+    }
 
     [TestMethod]
     public void RootCommand_MissingRequiredArguments_ReturnsError()
@@ -106,6 +117,27 @@ public class RootCommandTests
         // assert
         result.ExitCode.Should().Be(-1);
         result.Output.Should().Contain("does not exist");
+    }
+
+    [TestMethod]
+    public void RootCommand_ModsStoragePathWithoutInfoFile_ReturnsError()
+    {
+        // arrange
+        CommandAppTester app = new();
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = app.Run(
+        [
+            "mods",
+            "--storage-path", "TestXmlFiles",
+            "--set-heroes-version", "1.2.3.4",
+        ]);
+
+        // assert
+        result.ExitCode.Should().Be(-1);
+        result.Output.Should().Contain("no 'hdp.info' file");
+        result.Output.Should().Contain("casc-extract");
     }
 
     [TestMethod]
@@ -472,7 +504,7 @@ public class RootCommandTests
         CommandAppResult result = await app.RunAsync(
         [
             $"{storageType}",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", _modsDirectory,
         ],
         TestContext.CancellationToken);
 
@@ -485,7 +517,7 @@ public class RootCommandTests
         rootOptions.Localizations.Should().Contain(StormLocale.ENUS);
         rootOptions.StorageLoad.Ptr.Should().BeFalse();
         rootOptions.StorageLoad.Type.Should().Be(storageType == "game" ? StorageType.Game : StorageType.Mods);
-        rootOptions.StorageLoad.Path.Should().EndWith("TestXmlFiles");
+        rootOptions.StorageLoad.Path.Should().Be(_modsDirectory);
         rootOptions.OutputDirectory.Should().Be(".");
         rootOptions.GameStringText.Type.Should().Be(GameStringTextType.RawText);
         rootOptions.GameStringText.ReplaceFontStylesVars.Should().BeFalse();

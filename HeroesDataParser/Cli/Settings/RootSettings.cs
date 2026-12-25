@@ -143,6 +143,10 @@ public class RootSettings : CommandSettings, ICDNCacheSettings
         if (ShowHeroesVersion)
             return ValidationResult.Success();
 
+        // without the info file, there is nothing to load, even if the version is set by --set-heroes-version
+        if (StorageType == StorageType.Mods && !File.Exists(Path.Join(StorageDirectory!.FullName, HeroesLoader.ModsHdpInfoFileName)))
+            return ValidationResult.Error($"The provided --storage-path has no '{HeroesLoader.ModsHdpInfoFileName}' file, it must be a 'mods' directory that was extracted with the casc-extract command");
+
         if (!string.IsNullOrWhiteSpace(SetHeroesVersion) && !HeroesDataVersion.TryParse(SetHeroesVersion, out _))
             return ValidationResult.Error("--set-heroes-version is not in the correct format");
 
