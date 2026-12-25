@@ -152,24 +152,41 @@ dotnet-heroes-data-parser game --storage-path "D:\Heroes of the Storm" -e hero
 
 ## Arguments
 ### Storage Type
-Specify either `mods`, `game`, or `online` to indicate the type of storage to load from.
+Specifies where to load the game data from.
 
-`mods` - Already extracted `Heroes of the Storm` game data with `mods` as its root directory (see [`casc-extract`](#casc-extract) command)  
-`game` - The `Heroes of the Storm` installation  
-`online` - Download the game data from the live or PTR servers
+| Type | Loads from | [`--storage-path`](#-s---storage-path) |
+| --- | --- | --- |
+| `game` | An installed Heroes of the Storm | Required, the Heroes of the Storm directory |
+| `mods` | Game data that was already extracted with the [`casc-extract`](#casc-extract) command | Required, the extracted `mods` directory |
+| `online` | Blizzard's servers, live by default or PTR with [`--download-ptr`](#--download-ptr) | Not allowed |
+
+If the game is installed, `game` is the simplest to use. With `online`, the downloaded files are kept for later runs (see [Logs and CDN Cache](#logs-and-cdn-cache)).
+
+For `mods`, the image files (`.dds`) must also be extracted, even if only the data is needed. Otherwise, the image file names will be missing from the data JSON files.
 
 ## Options
 ### -s, --storage-path
-If the `storage-type` argument is set to `game` or `mods`, then this option is required to specify the path of the `Heroes of the Storm` directory or an already extracted `mods` directory. This option is not used with the `online` storage type.
+The path of the main Heroes of the Storm directory for the `game` storage type, or of an extracted `mods` directory for the `mods` storage type. It is required for both, and cannot be used with the `online` storage type.
 
-If on `Linux` or `macOS` and providing an extracted `mods` directory, ensure that all directories and files are in lowercase characters.
+A `mods` directory must be extracted with the [`casc-extract`](#casc-extract) command, since it needs the `hdp.info` file that the command creates.
 
-An extracted `mods` directory must contain the `hdp.info` file that the [`casc-extract`](#casc-extract) command creates, otherwise it cannot be loaded. See the command for more information about extracting the data files.
+Example for each storage type:
+```
+game -s "D:\Heroes of the Storm"
+mods -s "D:\extracted\mods"
+```
 
 ***
 
-### --download-ptr 
-If the `storage-type` argument is set to `online`, this option downloads from the PTR server instead of the live server.
+### --download-ptr
+Downloads the game data from the PTR server instead of the live server. It can only be used with the `online` storage type.
+
+The PTR data can be older than the live data if there is no active PTR. To check the PTR version without extracting anything, add the `--heroes-version` option:
+```
+online --download-ptr --heroes-version
+```
+
+For an installed PTR client, use the `game` storage type with the path of the PTR directory instead (see [`--storage-path`](#-s---storage-path)).
 
 ***
 
@@ -256,28 +273,34 @@ output-directory/
 ***
 
 ### -l, --localization
-Specifies the gamestring localization to parse. Can be specified multiple times to select multiple localizations. Default is `enUS`.
+Specifies the localization of the gamestrings to extract. Default is `enUS`. To select multiple localizations, specify the option multiple times.
 
-All enabled extractors will run for each specified localization, except for `abillink`. The ability links have no text and are the same in every localization, so they are only extracted once and the file name has no locale (e.g. `abillinkdata_20000.json`). If `abillink` is the only enabled extractor, the specified localizations are ignored and the default is used.
+| Localization | Language |
+| --- | --- |
+| `all` | All of the localizations |
+| `enUS` | English |
+| `deDE` | German |
+| `esES` | Spanish (Spain) |
+| `esMX` | Spanish (Latin America) |
+| `frFR` | French |
+| `itIT` | Italian |
+| `koKR` | Korean |
+| `plPL` | Polish |
+| `ptBR` | Portuguese (Brazil) |
+| `ruRU` | Russian |
+| `zhCN` | Chinese (Simplified) |
+| `zhTW` | Chinese (Traditional) |
 
-`all` - selects all locales  
-`enUS` - English   
-`deDE` - German  
-`esES` - Spanish (EU)  
-`esMX` - Spanish (AL)  
-`frFR` - French  
-`itIT` - Italian  
-`koKR` - Korean  
-`plPL` - Polish  
-`ptBR` - Portuguese  
-`ruRU` - Russian  
-`zhCN` - Chinese  
-`zhTW` - Chinese (TW)  
+The localizations are not case-sensitive.
 
-Example selecting multiple locales.
+Example selecting multiple localizations:
 ```
 -l enus -l dede -l kokr
 ```
+
+All enabled extractors run for each localization, and the localization is in the names of the created JSON files (e.g. `herodata_20000_dede.json`). If [`--localized-text`](#--localized-text) is set to `Extract`, the data JSON files are only created once and have no localization in their names.
+
+The `abillink` extractor is an exception. The ability links have no text and are the same in every localization, so they are only extracted once and the file name has no localization (e.g. `abillinkdata_20000.json`). If `abillink` is the only enabled extractor, the specified localizations are ignored and the default is used.
 
 ***
 
@@ -426,26 +449,28 @@ To move the gamestrings of existing files, see the [`localized-text import`](#lo
 ***
 
 ### --no-map-specific
-This option applies when the `map` extractor is enabled.
+Use this option to create only the map data file (e.g. `mapdata_20000_enus.json`) from the `map` extractor, without the map-specific JSON files.
 
-Normally if the `map` extractor is enabled, map-specific JSON files will be created in the `maps` subdirectories of the `data` and `gamestrings` subdirectories for each map. 
-Enabling this option will disable the creation of these map-specific JSON files.
+By default, enabling the `map` extractor also runs all the other enabled extractors for each map, to create the map-specific JSON files (see [Maps](#maps)). This option disables that. The base JSON files of the other extractors are still created.
+
+However, images that are only used in the map-specific data, such as the portraits of map-specific units, are not extracted.
 
 ***
 
 ### --map-specific-json-output
-This option applies when the `map` extractor is enabled and affects only the map-specific JSON files.
+Specifies which map-specific JSON files are created when the `map` extractor is enabled. Default is `Patch`.
 
-Can be set to `Normal`, `Patch`, or `All`. Default is `Patch`.
+| Type | Files created for each map | Example file name |
+| --- | --- | --- |
+| `Normal` | The full JSON files | `herodata_20000_enus.json` |
+| `Patch` | JSON patch files, only for the data types that are different on the map | `herodata_20000_enus.patch.json` |
+| `All` | Both of the above | |
 
-`Normal` - The full JSON files are created.  
-`Patch` - JSON patch files are created.  
-`All` - Both the full JSON files and JSON patch files are created.
+The patch files contain the differences from the base files, which are the JSON files in the `data` and `gamestrings` subdirectories. To recreate a full JSON file, apply the patch file to the base file of the same name with the [`json-patch apply`](#json-patch-apply) command.
 
-For the patch files, the original or base files are the JSON files in the `data` or `gamestrings` subdirectories. 
-The map patch files contain the differences between the base files and the map-specific files, so the full map-specific JSON files can be recreated by applying the patch files to the base files.
+If a map has no patch file for a data type, its items are the same as in the base file. To always create the patch files, use the `--map-specific-empty-patch` option. A patch file with no item changes only adds the map name to the `meta` property.
 
-The command [`json-patch apply`](#json-patch-apply) can be used to apply the patch files.
+To create a directory for every map, even if it would be empty, use the `--map-specific-empty-directories` option.
 
 ***
 
@@ -521,7 +546,7 @@ Use `:hdp:` as a shorthand to include the following patterns:
 **/*.stormlayout
 **/documentinfo
 ```
-Specify `**/*.dds` to include the image files.
+Specify `**/*.dds` to include the image files. If the extracted files will be used by the root command, always include them, otherwise the image file names will be missing from the data JSON files.
 
 The output directory structure of the extracted files will mirror the directory structure in the CASC storage.
 If `-o, --output-path` is not specified, then the extracted files will be in the `mods` directory in the current directory, otherwise the `mods` directory will be created as a subdirectory of the specified output path.
