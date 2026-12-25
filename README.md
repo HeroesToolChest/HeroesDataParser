@@ -863,20 +863,31 @@ OPTIONS:
         --overwrite             Allow the created file to overwrite an existing file
         --no-indent             Disable indentation in output JSON files
 ```
-If the data file already contains the gamestring properties, they will be overwritten.
+Creates a data file with the text of a gamestrings file. It is mainly for the data files that were created with [`--localized-text extract`](#--localized-text), which have no text. If the data file already has text, it is replaced, such as with the text of another localization.
 
-The `heroesVersion`, `hdpVersion`, and `mapName` properties must match between the data file and the gamestring file.
-
-The gamestring file's `dataTypes` property must contain the data file's `dataType`.
-
-> [!NOTE]
-> The created file will have the same name as the input data file.
-> If the file name contains the locale (e.g., `enus`) but the gamestring file has a different locale, the file name will remain unchanged.
-
-Example command of importing gamestrings from a gamestrings file to a data file:
+Example that adds the text to a data file:
 ```
-localized-text import "path\to\herodata_96477.json" "path\to\gamestrings_96477_enus.json" -o "path\to\output\directory"
+localized-text import "path\to\herodata_20000.json" "path\to\gamestrings_20000_enus.json" -o "path\to\output"
 ```
+
+The created file has the same name as the data file, so one of these options is required:
+- `--overwrite` - replaces the data file
+- `-o, --output-path` - creates the file in another directory
+
+The locale in the file name is not added or changed. To import several localizations into the same data file, use a different output directory for each.
+
+#### Matching files
+The two files must be from the same version of the game and HDP. The gamestrings file must also be the one for the data file:
+
+| Data file | Gamestrings file |
+| --- | --- |
+| `mapdata_20000.json` | `gamestrings_mapdata_20000_enus.json` |
+| In a map's directory | In the directory of the same map |
+| Any other | `gamestrings_20000_enus.json` |
+
+JSON patch files cannot be used. Create the full JSON files first with the [`json-patch apply`](#json-patch-apply) command.
+
+The `abillinkdata` file has no text for any localization, so no file is created for it.
 
 ***
 
@@ -899,28 +910,40 @@ OPTIONS:
         --overwrite                       Allow the created files to overwrite existing files
         --no-indent                       Disable indentation in output JSON files
 ```
-For argument `<extract-type>`, the types are as follows:
+Copies or moves the text of a data file to a gamestrings file. This is for existing data files that have text, and is the opposite of [`localized-text import`](#localized-text-import).
 
-`0` - `Copy` - Gamestring properties will be copied to a gamestrings file but will remain in the data file.  
-`1` - `Extract` - Gamestring properties will be extracted to a gamestrings file and removed from the data file.  
-`2` - `Remove` - Gamestring properties will be removed from the data file but will NOT be saved to a gamestrings file.
+The `<extract-type>` is one of these names or numbers:
 
-If option `-g, --gamestrings-file-path` is not specified, a new gamestrings file will be created. If it is specified, then the gamestrings from the data file are added to the ones from the gamestrings file.
+| Number | Type | Data file | Gamestrings file |
+| :---: | --- | --- | --- |
+| `0` | `Copy` | Not changed | Created |
+| `1` | `Extract` | Created without the text | Created |
+| `2` | `Remove` | Created without the text | Not created |
 
-The resulting gamestrings file is created in the output directory with the same name as the specified gamestrings file. To update the specified file itself, the output directory (by default, the data file's directory) must be the directory that it is in, and the `--overwrite` option is required.
-
-If option `-g, --gamestrings-file-path` is specified, the `heroesVersion`, `hdpVersion`, `mapName`, and `gameStringText` properties must match between the data file and the gamestrings file.
-Also, the `dataTypes` property of the gamestrings file must NOT already contain the `dataType` of the data file.
-
-Example command of extracting the gamestrings from the data file, two files will be created at the output directory:
+Example that moves the text of a data file to a gamestrings file:
 ```
-localized-text export "path\to\herodata_96477_enus.json" extract -o "path\to\output\directory"
+localized-text export "path\to\herodata_20000_enus.json" extract -o "path\to\output"
 ```
 
-Example command of copying the gamestrings from the data file to an existing gamestrings file. Both files are in the same directory, so the gamestrings file will be updated:
+The created data file has the same name as the original file, including the locale. The gamestrings file is named `gamestrings_20000_enus.json`, or `gamestrings_mapdata_20000_enus.json` for the map data. If a file already exists, use `--overwrite` to replace it, or `-o, --output-path` to create the files in another directory.
+
+JSON patch files cannot be used. No files are created if there is no text to export, which is for the `abillinkdata` file and for data files that already have their text extracted.
+
+#### Adding to a gamestrings file
+Use `-g, --gamestrings-file-path` to have the text of several data files in one gamestrings file. The text is added to the text of the specified file.
+
+Example that exports a data file, then adds the text of a second one to the same gamestrings file:
 ```
-localized-text export "path\to\spraydata_96881_enus.json" copy -g "path\to\gamestrings_96881_enus.json" --overwrite
+localized-text export "path\to\herodata_20000_enus.json" extract -o "path\to\output"
+localized-text export "path\to\unitdata_20000_enus.json" extract -g "path\to\output\gamestrings_20000_enus.json" -o "path\to\output" --overwrite
 ```
+
+> [!IMPORTANT]
+> With `--overwrite` but without `-g`, an existing gamestrings file is replaced, so the text of the other data files is lost.
+
+The resulting file is created in the output directory with the same name. To update the specified file itself, as in the example, the output directory must be the directory that it is in.
+
+The data file and the gamestrings file must have the same game version, HDP version, map, locale, and gamestring options. The gamestrings file cannot already have the text of the same type of data file.
 
 ***
 
