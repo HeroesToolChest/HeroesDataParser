@@ -16,6 +16,10 @@ public class RootSettings : CommandSettings, ICDNCacheSettings
     [Description("Download from the PTR server instead of live (online storage-type only)")]
     public bool IsPtr { get; init; }
 
+    [CommandOption("--heroes-version")]
+    [Description("Display the Heroes of the Storm version")]
+    public bool ShowHeroesVersion { get; init; }
+
     [CommandOption("-e|--extractor <EXTRACTOR>")]
     [Description("Extractors to enable, add :i or :images to enable image extraction (can be specified multiple times)")]
     [DefaultValue("Hero")]
@@ -25,6 +29,14 @@ public class RootSettings : CommandSettings, ICDNCacheSettings
     [DefaultValue("enUS")]
     [Description("Locales for gamestrings to process (can be specified multiple times)")]
     public string[] StormLocales { get; init; } = [];
+
+    [CommandOption("-o|--output-path <PATH>")]
+    [Description("Output directory for created files (defaults to current directory)")]
+    public DirectoryInfo? OutputDirectory { get; init; }
+
+    [CommandOption("--no-indent")]
+    [Description("Disable indentation in output JSON files")]
+    public bool DisableJsonIndent { get; init; }
 
     [CommandOption("-g|--gamestring-text <FORMAT>")]
     [Description("Format of the gamestrings")]
@@ -73,17 +85,17 @@ public class RootSettings : CommandSettings, ICDNCacheSettings
     [Description("Allow empty map-specific directories to be created")]
     public bool AllowEmptyMapSpecificDirectories { get; init; }
 
-    [CommandOption("--custom-configs")]
-    [Description("Display loaded custom config files")]
-    public bool ShowLoadedCustomConfigFiles { get; init; }
-
     [CommandOption("--map-details")]
     [Description("Display every step of each map instead of one line per map")]
     public bool ShowMapDetails { get; init; }
 
-    [CommandOption("--no-indent")]
-    [Description("Disable indentation in output JSON files")]
-    public bool DisableJsonIndent { get; init; }
+    [CommandOption("--set-heroes-version <VERSION>")]
+    [Description("Manually set the Heroes of the Storm version as major.minor.revision.build[[_ptr]] (e.g. 1.2.3.4 or 1.2.3.4_ptr)")]
+    public string? SetHeroesVersion { get; init; }
+
+    [CommandOption("--custom-configs")]
+    [Description("Display loaded custom config files")]
+    public bool ShowLoadedCustomConfigFiles { get; init; }
 
     [CommandOption("-t|--threads <NUMBER>")]
     [Description("Number of threads for data parsing and image writing (defaults to max processors)")]
@@ -106,18 +118,6 @@ public class RootSettings : CommandSettings, ICDNCacheSettings
     [CommandOption(CDNCacheSettingsHelpers.CDNCacheMaxUnusedDaysOption + " <DAYS>")]
     [Description("Days a file in the cdn-cache directory can go unused before it is deleted, 0 for no limit (online storage-type only)")]
     public int? CDNCacheMaxUnusedDays { get; init; }
-
-    [CommandOption("-o|--output-path <PATH>")]
-    [Description("Output directory for created files (defaults to current directory)")]
-    public DirectoryInfo? OutputDirectory { get; init; }
-
-    [CommandOption("--set-heroes-version <VERSION>")]
-    [Description("Manually set the Heroes of the Storm version as major.minor.revision.build[[_ptr]] (e.g. 1.2.3.4 or 1.2.3.4_ptr)")]
-    public string? SetHeroesVersion { get; init; }
-
-    [CommandOption("--heroes-version")]
-    [Description("Display the Heroes of the Storm version")]
-    public bool ShowHeroesVersion { get; init; }
 
     public override ValidationResult Validate()
     {

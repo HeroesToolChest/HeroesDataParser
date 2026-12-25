@@ -27,6 +27,10 @@ public class CASCExtractSettings : CommandSettings, ICDNCacheSettings
     [Description("Glob pattern to exclude file paths from extraction (can be specified multiple times)")]
     public string[] ExcludeFilters { get; init; } = [];
 
+    [CommandOption("-o|--output-path <PATH>")]
+    [Description("Output directory for extracted files (defaults to current directory)")]
+    public DirectoryInfo? OutputDirectory { get; init; }
+
     [CommandOption("--flatten")]
     [Description("Extract all files into a single directory instead of preserving the directory structure")]
     [DefaultValue(false)]
@@ -57,10 +61,6 @@ public class CASCExtractSettings : CommandSettings, ICDNCacheSettings
     [CommandOption(CDNCacheSettingsHelpers.CDNCacheMaxUnusedDaysOption + " <DAYS>")]
     [Description("Days a file in the cdn-cache directory can go unused before it is deleted, 0 for no limit (online storage-type only)")]
     public int? CDNCacheMaxUnusedDays { get; init; }
-
-    [CommandOption("-o|--output-path <PATH>")]
-    [Description("Output directory for extracted files (defaults to current directory)")]
-    public DirectoryInfo? OutputDirectory { get; init; }
 
     public override ValidationResult Validate()
     {
