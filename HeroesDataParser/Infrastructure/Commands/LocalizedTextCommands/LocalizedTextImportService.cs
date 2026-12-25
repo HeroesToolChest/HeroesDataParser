@@ -23,8 +23,9 @@ public class LocalizedTextImportService : ILocalizedTextImportService
 
     public async Task<bool> ImportGameStrings()
     {
-        using FileStream dataFileStream = File.OpenRead(_options.DataFilePath);
-        using JsonDocument dataJsonDocument = await JsonDocument.ParseAsync(dataFileStream);
+        using JsonDocument? dataJsonDocument = await ItemsJsonFile.Load(_options.DataFilePath, ItemsType.Data, _logger, _console);
+        if (dataJsonDocument is null)
+            return false;
 
         if (dataJsonDocument.IsAbilLinkData())
         {
@@ -39,15 +40,12 @@ public class LocalizedTextImportService : ILocalizedTextImportService
         if (rootJsonDataElement is null)
             return false;
 
-        // closed first, since the output file may be the data file
-        dataFileStream.Dispose();
-
         await CreateOutputFile(rootJsonDataElement);
 
         return true;
     }
 
-    private static RootJsonDataElement GetRootJsonDataElement(IElementDocument elementDocument)
+    private static RootJsonDataElement GetRootJsonDataElement(IElementDocument elementDocument, GameStringsDocument gameStringsDocument)
     {
         SortedDictionary<string, object> itemObjects = new(StringComparer.Ordinal);
 
@@ -60,7 +58,7 @@ public class LocalizedTextImportService : ILocalizedTextImportService
 
         MetaDataProperties updatedMetaProperties = elementDocument.Meta;
         updatedMetaProperties.LocalizedText = LocalizedText.None;
-        updatedMetaProperties.GameStringTextProperties = elementDocument.GameStringsDocument!.Meta.GameStringTextProperties;
+        updatedMetaProperties.GameStringTextProperties = gameStringsDocument.Meta.GameStringTextProperties;
 
         return new RootJsonDataElement()
         {
@@ -72,49 +70,51 @@ public class LocalizedTextImportService : ILocalizedTextImportService
     // returns null if the gamestrings file does not match the data file
     private async Task<RootJsonDataElement?> GetRootJsonDataElement(JsonDocument dataJsonDocument)
     {
-        using FileStream gameStringFileStream = File.OpenRead(_options.GameStringsFilePath);
-        using JsonDocument gameStringJsonDocument = await JsonDocument.ParseAsync(gameStringFileStream);
+        using JsonDocument? gameStringJsonDocument = await ItemsJsonFile.Load(_options.GameStringsFilePath, ItemsType.GameStrings, _logger, _console);
+        if (gameStringJsonDocument is null)
+            return null;
 
         using GameStringsDocument gameStringsDocument = GameStringsDocument.Load(gameStringJsonDocument);
 
         using IElementDocument elementDocument = DataDocument.Load(dataJsonDocument, gameStringsDocument);
 
-        if (!ValidateElementDocument(elementDocument))
+        if (!ValidateMeta(elementDocument.Meta, gameStringsDocument.Meta))
             return null;
 
-        return GetRootJsonDataElement(elementDocument);
+        return GetRootJsonDataElement(elementDocument, gameStringsDocument);
     }
 
-    private bool ValidateElementDocument(IElementDocument elementDocument)
+    // compared here instead of with the element document, since it has no gamestrings document if its data type has no gamestrings (e.g. veterancy)
+    private bool ValidateMeta(MetaDataProperties dataMeta, MetaGameStringProperties gameStringsMeta)
     {
-        if (!elementDocument.IsMatchedHdpVersion)
+        if (!string.Equals(dataMeta.HdpVersion, gameStringsMeta.HdpVersion, StringComparison.OrdinalIgnoreCase))
         {
-            _logger.LogError("The HDP version of the data file does not match the version in the gamestrings file. Data file HDP version: {DataFileHdpVersion}, Gamestrings file HDP version: {GameStringsFileHdpVersion}", elementDocument.Meta.HdpVersion, elementDocument.GameStringsDocument!.Meta.HdpVersion);
-            _console.MarkupLineInterpolated($"[red]The HDP version of the data file does not match the version in the gamestrings file. Data file HDP version: {elementDocument.Meta.HdpVersion}, Gamestrings file HDP version: {elementDocument.GameStringsDocument!.Meta.HdpVersion}[/]");
+            _logger.LogError("The HDP version of the data file does not match the version in the gamestrings file. Data file HDP version: {DataFileHdpVersion}, Gamestrings file HDP version: {GameStringsFileHdpVersion}", dataMeta.HdpVersion, gameStringsMeta.HdpVersion);
+            _console.MarkupLineInterpolated($"[red]The HDP version of the data file does not match the version in the gamestrings file. Data file HDP version: {dataMeta.HdpVersion}, Gamestrings file HDP version: {gameStringsMeta.HdpVersion}[/]");
 
             return false;
         }
 
-        if (!elementDocument.IsMatchedHeroesVersion)
+        if (dataMeta.HeroesVersion != gameStringsMeta.HeroesVersion)
         {
-            _logger.LogError("The Heroes of the Storm version of the data file does not match the version in the gamestrings file. Data file Heroes version: {DataFileHeroesVersion}, Gamestrings file Heroes version: {GameStringsFileHeroesVersion}", elementDocument.Meta.HeroesVersion, elementDocument.GameStringsDocument!.Meta.HeroesVersion);
-            _console.MarkupLineInterpolated($"[red]The Heroes of the Storm version of the data file does not match the version in the gamestrings file. Data file Heroes version: {elementDocument.Meta.HeroesVersion}, Gamestrings file Heroes version: {elementDocument.GameStringsDocument!.Meta.HeroesVersion}[/]");
+            _logger.LogError("The Heroes of the Storm version of the data file does not match the version in the gamestrings file. Data file Heroes version: {DataFileHeroesVersion}, Gamestrings file Heroes version: {GameStringsFileHeroesVersion}", dataMeta.HeroesVersion, gameStringsMeta.HeroesVersion);
+            _console.MarkupLineInterpolated($"[red]The Heroes of the Storm version of the data file does not match the version in the gamestrings file. Data file Heroes version: {dataMeta.HeroesVersion}, Gamestrings file Heroes version: {gameStringsMeta.HeroesVersion}[/]");
 
             return false;
         }
 
-        if (!elementDocument.IsMatchedDataType)
+        if (!gameStringsMeta.DataTypes.Contains(dataMeta.DataType))
         {
-            _logger.LogError("The data types in the gamestrings file does not contain the data type of the data file. Data file data type: {DataFileDataType}, Gamestrings file data types: {@GameStringsFileDataTypes}", elementDocument.Meta.DataType, elementDocument.GameStringsDocument!.Meta.DataTypes);
-            _console.MarkupLineInterpolated($"[red]The data types in the gamestrings file does not contain the data type of the data file. Data file data type: {elementDocument.Meta.DataType}, Gamestrings file data types: {string.Join(", ", elementDocument.GameStringsDocument!.Meta.DataTypes)}[/]");
+            _logger.LogError("The data types in the gamestrings file does not contain the data type of the data file. Data file data type: {DataFileDataType}, Gamestrings file data types: {@GameStringsFileDataTypes}", dataMeta.DataType, gameStringsMeta.DataTypes);
+            _console.MarkupLineInterpolated($"[red]The data types in the gamestrings file does not contain the data type of the data file. Data file data type: {dataMeta.DataType}, Gamestrings file data types: {string.Join(", ", gameStringsMeta.DataTypes)}[/]");
 
             return false;
         }
 
-        if (!elementDocument.IsMatchedMapName)
+        if (!string.Equals(dataMeta.MapName, gameStringsMeta.MapName, StringComparison.Ordinal))
         {
-            _logger.LogError("The map name of the data file does not match the map name in the gamestrings file. Data file map name: {DataFileMapName}, Gamestrings file map name: {GameStringsFileMapName}", elementDocument.Meta.MapName, elementDocument.GameStringsDocument!.Meta.MapName);
-            _console.MarkupLineInterpolated($"[red]The map name of the data file does not match the map name in the gamestrings file. Data file map name: {elementDocument.Meta.MapName ?? "null"}, Gamestrings file map name: {elementDocument.GameStringsDocument!.Meta.MapName ?? "null"}[/]");
+            _logger.LogError("The map name of the data file does not match the map name in the gamestrings file. Data file map name: {DataFileMapName}, Gamestrings file map name: {GameStringsFileMapName}", dataMeta.MapName, gameStringsMeta.MapName);
+            _console.MarkupLineInterpolated($"[red]The map name of the data file does not match the map name in the gamestrings file. Data file map name: {dataMeta.MapName ?? "null"}, Gamestrings file map name: {gameStringsMeta.MapName ?? "null"}[/]");
 
             return false;
         }

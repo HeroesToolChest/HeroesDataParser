@@ -3,6 +3,9 @@
 [TestClass]
 public class LocalizedTextImportServiceTests
 {
+    private const string ValidDataText = """{"meta":{"heroesVersion":"2.57.1.98858","hdpVersion":"6.0.0","itemsType":"Data","dataType":"VeterancyData","localizedText":"Extracted"},"items":{"Id1":{"combineXP":true}}}""";
+    private const string ValidGameStringsText = """{"meta":{"heroesVersion":"2.57.1.98858","hdpVersion":"6.0.0","itemsType":"GameStrings","dataTypes":["VeterancyData"],"gameStringText":{"locale":"DEDE","textType":"RawText"}},"items":{}}""";
+
     private readonly ILogger<LocalizedTextImportService> _logger;
     private readonly IOptions<LocalizedTextImportOptions> _options;
     private readonly TestConsole _console;
@@ -40,6 +43,78 @@ public class LocalizedTextImportServiceTests
         isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("ability link data");
         File.Exists(Path.Combine(outputDirectory, "abillinkdata_97407.json")).Should().BeFalse();
+    }
+
+    [TestMethod]
+    [DataRow("not json", ValidGameStringsText, "Failed to parse JSON file from", "data.json")]
+    [DataRow("", ValidGameStringsText, "Failed to parse JSON file from", "data.json")]
+    [DataRow(ValidDataText, "not json", "Failed to parse JSON file from", "gamestrings.json")]
+    [DataRow("[]", ValidGameStringsText, "Not a data file:", "data.json")]
+    [DataRow("[]", ValidGameStringsText, "json-patch apply", "data.json")]
+    [DataRow("{\"a\":1}", ValidGameStringsText, "Not a data file:", "data.json")]
+    [DataRow("{\"meta\":1}", ValidGameStringsText, "Not a data file:", "data.json")]
+    [DataRow(ValidGameStringsText, ValidDataText, "Not a data file:", "data.json")] // in the wrong order
+    [DataRow(ValidDataText, ValidDataText, "Not a gamestrings file:", "gamestrings.json")]
+    [DataRow(ValidDataText, "[]", "json-patch apply", "gamestrings.json")]
+    public async Task ImportGameStrings_InvalidFile_ReturnsFalse(string dataText, string gameStringsText, string expected, string expectedFileName)
+    {
+        // arrange
+        string directory = CreateFiles(nameof(ImportGameStrings_InvalidFile_ReturnsFalse), dataText, gameStringsText);
+
+        LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
+
+        // act
+        bool isSuccessful = await localizedTextImportService.ImportGameStrings();
+
+        // assert
+        isSuccessful.Should().BeFalse();
+        _console.Output.Should().Contain(expected);
+        _console.Output.Should().Contain(Path.Combine(directory, expectedFileName));
+        Directory.Exists(Path.Combine(directory, "output")).Should().BeFalse();
+    }
+
+    // the veterancy data has no gamestrings, but is imported the same as the other types
+    [TestMethod]
+    public async Task ImportGameStrings_VeterancyData_ReturnsNewFile()
+    {
+        // arrange
+        string directory = CreateFiles(nameof(ImportGameStrings_VeterancyData_ReturnsNewFile), ValidDataText, ValidGameStringsText);
+
+        LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
+
+        // act
+        bool isSuccessful = await localizedTextImportService.ImportGameStrings();
+
+        // assert
+        isSuccessful.Should().BeTrue();
+
+        using JsonDocument jsonDocument = JsonDocument.Parse(File.ReadAllText(Path.Combine(directory, "output", "data.json")));
+        JsonElement metaElement = jsonDocument.RootElement.GetProperty("meta");
+
+        metaElement.GetProperty("localizedText").GetString().Should().Be("None");
+        metaElement.GetProperty("gameStringText").GetProperty("locale").GetString().Should().Be("DEDE");
+        jsonDocument.RootElement.GetProperty("items").GetProperty("Id1").GetProperty("combineXP").GetBoolean().Should().BeTrue();
+    }
+
+    [TestMethod]
+    [DataRow("\"6.0.0\"", "\"5.0.0\"", "The HDP version of the data file does not match")]
+    [DataRow("2.57.1.98858", "2.57.1.98000", "The Heroes of the Storm version of the data file does not match")]
+    [DataRow("VeterancyData", "HeroData", "does not contain the data type")]
+    [DataRow("\"itemsType\"", "\"mapName\":\"Alterac Pass\",\"itemsType\"", "The map name of the data file does not match")]
+    public async Task ImportGameStrings_VeterancyDataMismatched_ReturnsFalse(string oldText, string newText, string expected)
+    {
+        // arrange
+        string directory = CreateFiles(nameof(ImportGameStrings_VeterancyDataMismatched_ReturnsFalse), ValidDataText, ValidGameStringsText.Replace(oldText, newText, StringComparison.Ordinal));
+
+        LocalizedTextImportService localizedTextImportService = new(_logger, _options, _console, _jsonSerializerOptionService);
+
+        // act
+        bool isSuccessful = await localizedTextImportService.ImportGameStrings();
+
+        // assert
+        isSuccessful.Should().BeFalse();
+        _console.Output.Should().Contain(expected);
+        Directory.Exists(Path.Combine(directory, "output")).Should().BeFalse();
     }
 
     [TestMethod]
@@ -407,5 +482,28 @@ public class LocalizedTextImportServiceTests
         _console.Output.Should().Contain("Updated data file at");
 
         FileCompare.ShouldBeEqual(_options.Value.OutputFilePath, Path.Combine("TestJsonFiles", "LocalizedTextImport", "mapdata_96881_full.json"));
+    }
+
+    // creates the files in their own directory, and selects them in the options
+    private string CreateFiles(string testName, string dataText, string gameStringsText)
+    {
+        string directory = Directory.CreateDirectory(Path.Combine(TestConstants.TestDirectory, testName, Guid.NewGuid().ToString())).FullName;
+        string dataFilePath = Path.Combine(directory, "data.json");
+        string gameStringsFilePath = Path.Combine(directory, "gamestrings.json");
+
+        File.WriteAllText(dataFilePath, dataText);
+        File.WriteAllText(gameStringsFilePath, gameStringsText);
+
+        _console.Profile.Width = 1000; // so the text is not wrapped
+        _options.Value.Returns(new LocalizedTextImportOptions()
+        {
+            DataFilePath = dataFilePath,
+            GameStringsFilePath = gameStringsFilePath,
+            OutputDirectory = Path.Combine(directory, "output"),
+        });
+
+        _jsonSerializerOptionService.GeneralJsonSerializerOptions.Returns(JsonGeneralSerializerOptions.GetGeneralJsonSerializerOptions());
+
+        return directory;
     }
 }
