@@ -5,11 +5,11 @@ namespace HeroesDataParser.Cli.Settings.JsonSchemaSettings;
 public class JsonSchemaExportGameStringSettings : JsonSchemaExportSettings
 {
     [CommandOption("-o|--output-path <PATH>")]
-    [Description("Output directory for the created files (defaults to a schema directory in the current directory)")]
+    [Description("Output directory for the created file (defaults to a schema directory in the current directory)")]
     public DirectoryInfo? OutputDirectory { get; init; }
 
     [CommandOption("--overwrite")]
-    [Description("Allow created files to overwrite existing files")]
+    [Description("Allow the created file to overwrite an existing file")]
     [DefaultValue(false)]
     public bool Overwrite { get; init; }
 
