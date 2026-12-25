@@ -1,4 +1,5 @@
 using Heroes.MpqTool;
+using Microsoft.Extensions.FileSystemGlobbing;
 
 namespace HeroesDataParser.Infrastructure.Commands.MpqExtractCommands;
 
@@ -24,6 +25,7 @@ public class MpqExtractService : IMpqExtractService
 
         _logger.LogInformation("Extracting {FilePath} to {OutputDirectory}", _options.FilePath, fullOutputDirectory);
         _console.MarkupLineInterpolated($"[aqua]File: {_options.FilePath}[/]");
+        DisplayFileFilters();
         _console.MarkupLineInterpolated($"[aqua]Output Directory: {fullOutputDirectory}[/]");
 
         MpqHeroesArchive mpqArchive;
@@ -47,10 +49,10 @@ public class MpqExtractService : IMpqExtractService
         }
     }
 
-    // the path of each file in the MPQ along with its entry
-    private static List<(string FilePath, MpqHeroesArchiveEntry Entry)> GetFiles(MpqHeroesArchive mpqArchive)
+    // the entry of each file in the MPQ by its path, which uses '/' as the separator
+    private static Dictionary<string, MpqHeroesArchiveEntry> GetEntries(MpqHeroesArchive mpqArchive)
     {
-        List<(string FilePath, MpqHeroesArchiveEntry Entry)> unlistedFiles = [];
+        List<(string FileName, MpqHeroesArchiveEntry Entry)> unlistedFiles = [];
 
         foreach (string fileName in _unlistedFileNames)
         {
@@ -58,7 +60,7 @@ public class MpqExtractService : IMpqExtractService
                 unlistedFiles.Add((fileName, entry.Value));
         }
 
-        List<(string FilePath, MpqHeroesArchiveEntry Entry)> files = [];
+        Dictionary<string, MpqHeroesArchiveEntry> entryByFilePath = new(StringComparer.OrdinalIgnoreCase);
 
         for (int i = 0; i < mpqArchive.MpqArchiveEntries.Length; i++)
         {
@@ -68,27 +70,71 @@ public class MpqExtractService : IMpqExtractService
             if (!entry.Exists)
                 continue;
 
-            // an MPQ only stores the hashes of the names, so a file that is not in its list of file names has no known name
-            string filePath = entry.FileName
-                ?? unlistedFiles.Find(file => file.Entry.Equals(entry)).FilePath
-                ?? $"unknown_{i:D4}";
+            string? filePath = entry.FileName?.Replace('\\', '/') ?? unlistedFiles.Find(file => file.Entry.Equals(entry)).FileName;
 
-            files.Add((filePath, entry));
+            // an MPQ only stores the hashes of the names, so a file that is not in its list of file names has no known name.
+            // two names can only be the same path if they differ by their separators
+            if (filePath is null || !entryByFilePath.TryAdd(filePath, entry))
+                entryByFilePath[$"unknown_{i:D4}"] = entry;
         }
 
-        return files;
+        return entryByFilePath;
     }
 
-    private static string NormalizePath(string filePath) => filePath.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar);
+    private void DisplayFileFilters()
+    {
+        if (IsExtractingAllFiles())
+            _console.MarkupLineInterpolated($"[aqua]Filters: {CASCExtractSettings.AllIncludePattern} (extracting all files)[/]");
+        else
+            _console.MarkupLineInterpolated($"[aqua]Filters: {string.Join(", ", _options.IncludeFilters)}[/]");
+
+        if (_options.ExcludeFilters.Count > 0)
+            _console.MarkupLineInterpolated($"[aqua]Exclude Filters: {string.Join(", ", _options.ExcludeFilters)}[/]");
+    }
+
+    private bool IsExtractingAllFiles() => _options.IncludeFilters.Contains(CASCExtractSettings.AllIncludePattern) && _options.ExcludeFilters.Count == 0;
+
+    private IEnumerable<string> FilterFiles(IEnumerable<string> filePaths)
+    {
+        // the matcher never matches a path that leads outside of its directory, so without filters it is not used, and such a file is reported instead of left out
+        if (IsExtractingAllFiles())
+            return filePaths;
+
+        Matcher matcher = new(StringComparison.OrdinalIgnoreCase);
+        matcher.AddIncludePatterns(_options.IncludeFilters);
+        matcher.AddExcludePatterns(_options.ExcludeFilters);
+
+        return filePaths.Where(filePath => matcher.Match(filePath).HasMatches);
+    }
 
     private async Task<bool> ExtractFiles(MpqHeroesArchive mpqArchive, string fullOutputDirectory, CancellationToken cancellationToken)
     {
         Stopwatch stopwatch = Stopwatch.StartNew();
 
-        List<(string FilePath, MpqHeroesArchiveEntry Entry)> files = GetFiles(mpqArchive);
+        Dictionary<string, MpqHeroesArchiveEntry> entryByFilePath = GetEntries(mpqArchive);
+        IEnumerable<string> filteredFiles = FilterFiles(entryByFilePath.Keys);
 
-        _console.WriteLine($"Total files to extract: {files.Count} ({FileSizeFormatter.Format(files.Sum(file => (long)file.Entry.FileSize))})");
-        _logger.LogInformation("Total files to extract: {FileCount}", files.Count);
+        // key is the file path in the MPQ, value is the output path. The names keep their casing
+        Dictionary<string, string>? outputPathByFilePath = _options.Flatten
+            ? FlattenedOutputPaths.Create(filteredFiles, filePath => Path.GetFileName(filePath), _options.DuplicateHandling, _logger, _console)
+            : filteredFiles.ToDictionary(filePath => filePath, filePath => filePath.Replace('/', Path.DirectorySeparatorChar), StringComparer.OrdinalIgnoreCase);
+
+        if (outputPathByFilePath is null)
+            return false;
+
+        int totalFiles = outputPathByFilePath.Count;
+        long totalSize = outputPathByFilePath.Keys.Sum(filePath => (long)entryByFilePath[filePath].FileSize);
+
+        _console.WriteLine($"Total files to extract: {totalFiles} ({FileSizeFormatter.Format(totalSize)})");
+        _logger.LogInformation("Total files to extract: {FileCount} ({TotalSize} bytes)", totalFiles, totalSize);
+
+        if (totalFiles == 0)
+        {
+            _logger.LogWarning("No files matched the filters");
+            _console.MarkupLine("[yellow]No files matched the filters[/]");
+
+            return true;
+        }
 
         int extractedCount = 0;
         int failedCount = 0;
@@ -97,13 +143,13 @@ public class MpqExtractService : IMpqExtractService
         try
         {
             // one at a time, as the archive reads all of its files from the same stream
-            foreach ((string filePath, MpqHeroesArchiveEntry entry) in files)
+            foreach ((string filePath, string outputPath) in outputPathByFilePath)
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
                 try
                 {
-                    extractedSize += await ExtractFile(mpqArchive, entry, fullOutputDirectory, filePath, cancellationToken);
+                    extractedSize += await ExtractFile(mpqArchive, entryByFilePath[filePath], fullOutputDirectory, outputPath, cancellationToken);
                     extractedCount++;
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
@@ -117,7 +163,7 @@ public class MpqExtractService : IMpqExtractService
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            int notExtractedCount = files.Count - extractedCount - failedCount;
+            int notExtractedCount = totalFiles - extractedCount - failedCount;
 
             _logger.LogWarning("Extraction cancelled, {NotExtractedCount} file(s) were not extracted", notExtractedCount);
             _console.MarkupLineInterpolated($"[yellow]Extraction cancelled, {notExtractedCount} file(s) were not extracted[/]");
@@ -139,10 +185,10 @@ public class MpqExtractService : IMpqExtractService
     }
 
     // returns the number of bytes written
-    private async Task<long> ExtractFile(MpqHeroesArchive mpqArchive, MpqHeroesArchiveEntry entry, string fullOutputDirectory, string filePath, CancellationToken cancellationToken)
+    private async Task<long> ExtractFile(MpqHeroesArchive mpqArchive, MpqHeroesArchiveEntry entry, string fullOutputDirectory, string outputPath, CancellationToken cancellationToken)
     {
         // full, so a ".." in the path is resolved before the check
-        string outputFilePath = Path.GetFullPath(Path.Combine(fullOutputDirectory, NormalizePath(filePath)));
+        string outputFilePath = Path.GetFullPath(Path.Combine(fullOutputDirectory, outputPath));
 
         // the names come from the MPQ, so one could point anywhere
         if (!CASCExtractService.IsPathInDirectory(fullOutputDirectory, outputFilePath))
@@ -152,7 +198,7 @@ public class MpqExtractService : IMpqExtractService
         if (entry.IsEncrypted)
             throw new NotSupportedException("The file is encrypted");
 
-        _logger.LogTrace("Extracting file: {FilePath} to {OutputFilePath}", filePath, outputFilePath);
+        _logger.LogTrace("Extracting file to {OutputFilePath}", outputFilePath);
 
         // decompressed into memory first, so a file that can't be read leaves no empty file behind
         await using Stream entryStream = mpqArchive.DecompressEntry(entry);
