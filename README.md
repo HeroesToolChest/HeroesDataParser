@@ -373,42 +373,33 @@ Fires a laser that deals <c val="#TooltipNumbers">{{200:scaled(40,0.0400390625)*
 
 ***
 
-### --gs-replace-constant-vars 
-For all the constant tags `<c>` in a gamestring, the variable in the `val` attribute value will be replaced with the color text hex value.
+### --gs-replace-constant-vars, --gs-replace-style-vars, --gs-preserve-constant-vars, --gs-preserve-style-vars
+In the gamestrings, the colors of the constant tags `<c>` and the style tags `<s>` are the names of variables from the game. The replace options change these names to their hex color values, so the colors do not have to be looked up. The preserve options also keep the names, in a custom `hlt-name` attribute.
 
-For example, `<c val="#TooltipNumbers">200</c>` would be changed to `<c val="bfd4fd">200</c>`.
+| Options | Constant tag `<c>` | Style tag `<s>` |
+| --- | --- | --- |
+| None | `<c val="#TooltipNumbers">200</c>` | `<s val="StandardTooltipDetails">Mana: 50</s>` |
+| Replace | `<c val="bfd4fd">200</c>` | `<s val="bfd4fd">Mana: 50</s>` |
+| Replace and preserve | `<c val="bfd4fd" hlt-name="#TooltipNumbers">200</c>` | `<s val="bfd4fd" hlt-name="StandardTooltipDetails">Mana: 50</s>` |
 
-***
+The constant and style options can be used separately, but each preserve option requires its replace option.
 
-### --gs-replace-style-vars
-For all the style tags `<s>` in a gamestring, the variable in the `val` attribute value will be replaced with the color text hex value.
+- The options have no effect on the plain text formats, since they have no tags (see [`-g, --gamestring-text`](#-g---gamestring-text)).
+- The hex values do not start with a `#`.
+- A value can be a gradient, which is two hex values separated by a `-` (e.g. `ef6e28-ad231e`).
+- Without the preserve options, the names cannot be restored. With them, the [`gamestring-text format`](#gamestring-text-format) command can restore the names or remove the `hlt-name` attributes.
 
-For example, `<s val="StandardTooltipDetails">Mana: 50</s>` would be changed to `<s val="bfd4fd">Mana: 50</s>`.
-
-***
-
-### --gs-preserve-constant-vars
-`--gs-replace-constant-vars` is required to enable this option.
-
-For all the constant tags `<c>` in a gamestring, the replaced variable will be preserved in a custom `hlt-name` attribute in the tag.
-
-For example, `<c val="#TooltipNumbers">200</c>` would be changed to `<c val="bfd4fd" hlt-name="#TooltipNumbers">200</c>`.
-
-***
-
-### --gs-preserve-style-vars
-`--gs-replace-style-vars` is required to enable this option.
-
-For all the style tags `<s>` in a gamestring, the replaced variable will be preserved in a custom `hlt-name` attribute in the tag.
-
-For example, `<s val="StandardTooltipDetails">Mana: 50</s>` would be changed to `<s val="bfd4fd" hlt-name="StandardTooltipDetails">Mana: 50</s>`.
+Example of replacing and preserving both:
+```
+--gs-replace-constant-vars --gs-replace-style-vars --gs-preserve-constant-vars --gs-preserve-style-vars
+```
 
 ***
 
 ### --gs-remove-level-expressions
-Each level expression in a gamestring will be replaced with just its value. This applies to all of the [`-g, --gamestring-text`](#-g---gamestring-text) formats, including `RawText`. The scaling data or info of the format is not changed.
+Replaces each [level expression](#level-expressions) in the gamestrings with just its value at level 0. For example, `{{200:scaled(40,0.0400390625)*5:0}}` is changed to `200`. Any scaling info, such as `~~0.04~~` or `(+4% per level)`, is kept.
 
-For example, `{{200:scaled(40,0.0400390625)*5:0}}` would be changed to `200`.
+Use this option if the values at other levels are not needed. It cannot be undone, since the formulas are removed. The level expressions can also be removed later with the [`gamestring-text format`](#gamestring-text-format) command.
 
 ***
 
@@ -475,19 +466,19 @@ To create a directory for every map, even if it would be empty, use the `--map-s
 ***
 
 ### --no-cdn-cache, --cdn-cache-max-size, --cdn-cache-max-unused-days
-If the `storage-type` argument is set to `online`, the downloaded files are kept in the `cdn-cache` directory (see [Logs and CDN Cache](#logs-and-cdn-cache)), so later runs only download the files they do not already have. Once each run is done, the cache is pruned:
-- `--cdn-cache-max-unused-days <DAYS>` - files that have not been used for this many days are deleted. Default is `30`.
-- `--cdn-cache-max-size <SIZE>` - the least recently used files are deleted until the cache is under this many MiB (1024 x 1024 bytes). Default is `1024` (1 GiB).
+These options can only be used with the `online` storage type. The downloaded files are kept in the `cdn-cache` directory (see [Logs and CDN Cache](#logs-and-cdn-cache)), so later runs only download the files that are not already there.
 
-Set either to `0` for no limit.
+| Option | Description | Default |
+| --- | --- | :---: |
+| `--cdn-cache-max-size <SIZE>` | After each run, deletes the least recently used files until the cache is under this many MiB (1024 x 1024 bytes). `0` for no limit. | `1024` |
+| `--cdn-cache-max-unused-days <DAYS>` | After each run, deletes the files that have not been used for this many days. `0` for no limit. | `30` |
+| `--no-cdn-cache` | Downloads every file again and keeps nothing. The existing cache is not used or changed. Cannot be used with the other two options. | |
 
-The cache is pruned after the run, so if one run uses more files than `--cdn-cache-max-size` allows, some of the files it just used are deleted and the next run downloads them again. A normal parse stays under the default (a parse with every extractor and images uses about 600 MiB), but an online [`casc-extract`](#casc-extract) with a broad `-i, --include-filter` (such as `**/*` or `**/*.dds`) can use well over 5 GiB. Raise `--cdn-cache-max-size` for such runs, or set it to `0`, to keep their files.
+If a run uses more files than the maximum size, some of them are deleted and have to be downloaded again in the next run. Extracting all of the data and images uses about 600 MiB, which is under the default. The [`casc-extract`](#casc-extract) command uses the same cache and can need well over 5 GiB with a broad `-i, --include-filter` (such as `**/*` or `**/*.dds`), so increase the maximum size or set it to `0` to keep those files.
 
-`--no-cdn-cache` disables the cache, so every file is downloaded again each run and nothing is kept. The `cdn-cache` directory is left as it is and is not pruned. It cannot be used with the other two options.
+To clear the cache, delete the `cdn-cache` directory.
 
-These options can only be used with the `online` storage type.
-
-Example command that keeps the cache under 2 GiB:
+Example of keeping the cache under 2 GiB:
 ```
 online -e hero --cdn-cache-max-size 2048
 ```
@@ -495,9 +486,19 @@ online -e hero --cdn-cache-max-size 2048
 ***
 
 ### --set-heroes-version
-Sets the Heroes of the Storm version to use instead of the version of the loaded storage. The format is `major.minor.revision.build`, with `_ptr` added to the end for a PTR version (e.g. `1.2.3.4` or `1.2.3.4_ptr`).
+Sets the version to use instead of the version of the loaded storage. Its main purpose is to choose which of the app's custom configuration files (in `config-files/custom`) are used for parsing. The format is `major.minor.revision.build`, with `_ptr` added to the end for a PTR version (e.g. `1.2.3.4` or `1.2.3.4_ptr`).
 
-The build number is used in the names of the created JSON files and to select which of the app's configuration files are used for parsing.
+A custom configuration file can have a build number in its name, such as `Deathwing_96216.xml`. For each set of files with the same name, one is selected by the build number of the version:
+- The file with the same build number, otherwise the one with the closest lower build number.
+- If the build number is lower than all of the files, the one with the lowest build number.
+- If the build number is higher than all of the files, the one without a build number, such as `Deathwing.xml`.
+
+This does not change which game data is loaded, so the results may be incorrect if the selected files do not match the game data. The version is also saved in the created JSON files, and its build number is used in the file names.
+
+Example of using the custom configuration files for build 96216, with `--custom-configs` to display which files were loaded:
+```
+game -s "E:\Games\Heroes of the Storm" -e hero --set-heroes-version 2.55.15.96216_ptr --custom-configs
+```
 
 ## Commands
 ### casc-extract
