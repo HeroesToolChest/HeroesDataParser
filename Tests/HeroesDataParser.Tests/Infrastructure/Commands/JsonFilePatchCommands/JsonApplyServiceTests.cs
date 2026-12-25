@@ -45,16 +45,20 @@ public class JsonApplyServiceTests
     }
 
     [TestMethod]
-    [DataRow("not json")]
-    [DataRow("{\"items\":{}}")]
-    [DataRow("{\"meta\":{\"itemsType\":\"Other\"},\"items\":{}}")]
-    public async Task ApplyJsonPatch_InvalidDataFile_ReturnsFalse(string dataFileText)
+    [DataRow("not json", "Failed to parse JSON file from")]
+    [DataRow("[]", "Not a data or gamestrings file:")]
+    [DataRow("1", "Not a data or gamestrings file:")]
+    [DataRow("{\"items\":{}}", "Not a data or gamestrings file:")]
+    [DataRow("{\"meta\":1,\"items\":{}}", "Not a data or gamestrings file:")]
+    [DataRow("{\"meta\":{\"itemsType\":\"Other\"},\"items\":{}}", "Not a data or gamestrings file:")]
+    public async Task ApplyJsonPatch_InvalidDataFile_ReturnsFalse(string dataFileText, string expected)
     {
         // arrange
         string directory = Directory.CreateDirectory(Path.Combine(TestConstants.TestDirectory, nameof(ApplyJsonPatch_InvalidDataFile_ReturnsFalse))).FullName;
         string jsonFilePath = Path.Combine(directory, $"{Guid.NewGuid()}.json");
         string outputFilePath = Path.Combine(directory, $"{Guid.NewGuid()}.json");
         await File.WriteAllTextAsync(jsonFilePath, dataFileText, TestContext.CancellationToken);
+        _console.Profile.Width = 1000; // so the text is not wrapped
 
         _options.Value.Returns(new JsonApplyOptions()
         {
@@ -72,6 +76,7 @@ public class JsonApplyServiceTests
 
         // assert
         isSuccessful.Should().BeFalse();
+        _console.Output.Should().Contain(expected).And.Contain(jsonFilePath);
         File.Exists(outputFilePath).Should().BeFalse();
     }
 

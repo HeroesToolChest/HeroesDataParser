@@ -38,14 +38,16 @@ public class GameStringTextFormatServiceTests
 
         // assert
         isSuccessful.Should().BeFalse();
-        _console.Output.Should().Contain("Missing 'meta' property in JSON");
+        _console.Output.Should().Contain("Not a data or gamestrings file:");
     }
 
     [TestMethod]
     [DataRow("not json", "Failed to parse JSON file")]
     [DataRow("", "Failed to parse JSON file")]
     [DataRow("[{\"op\":\"replace\",\"path\":\"/a\",\"value\":1}]", "json-patch apply")]
-    [DataRow("1", "Not a data or gamestring file")]
+    [DataRow("1", "Not a data or gamestrings file:")]
+    [DataRow("{\"meta\":1,\"items\":{}}", "Not a data or gamestrings file:")]
+    [DataRow("{\"meta\":{\"itemsType\":1},\"items\":{}}", "Not a data or gamestrings file:")]
     [DataRow("{\"meta\":{\"itemsType\":\"Data\",\"dataType\":\"BannerData\"},\"items\":{}}", "Missing 'gameStringText' property")]
     [DataRow("{\"meta\":{\"itemsType\":\"GameStrings\"},\"items\":{}}", "Missing 'gameStringText' property")]
     public async Task FormatGameStringText_InvalidFile_ReturnsFalse(string fileText, string expected)
@@ -185,7 +187,7 @@ public class GameStringTextFormatServiceTests
 
         // assert
         isSuccessful.Should().BeFalse();
-        _console.Output.Should().Contain("Not a valid 'itemsType' value in JSON:");
+        _console.Output.Should().Contain("Not a data or gamestrings file:");
     }
 
     [TestMethod]

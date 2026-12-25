@@ -36,13 +36,11 @@ public class JsonApplyService : IJsonApplyService
         if (patch is null)
             return false;
 
-        JsonDocument? originalDocument = await GetOriginalAsJsonDocument();
+        using JsonDocument? originalDocument = await ItemsJsonFile.LoadAny(_options.JsonFilePath, _logger, _console);
         if (originalDocument is null)
             return false;
 
-        ItemsType? itemsType = GetItemsType(originalDocument);
-        if (itemsType is null)
-            return false;
+        ItemsType itemsType = ItemsJsonFile.GetItemsType(originalDocument);
 
         if (itemsType == ItemsType.Data)
         {
@@ -72,7 +70,7 @@ public class JsonApplyService : IJsonApplyService
             return false;
         }
 
-        if (!await ProcessPatchResult(itemsType.Value, patchedDocument))
+        if (!await ProcessPatchResult(itemsType, patchedDocument))
             return false;
 
         return DeletePatchFile();
@@ -167,42 +165,6 @@ public class JsonApplyService : IJsonApplyService
         }
 
         return jsonPatch;
-    }
-
-    private async Task<JsonDocument?> GetOriginalAsJsonDocument()
-    {
-        using FileStream jsonFileStream = File.OpenRead(_options.JsonFilePath);
-        try
-        {
-            return await JsonDocument.ParseAsync(jsonFileStream);
-        }
-        catch (JsonException ex)
-        {
-            _logger.LogError(ex, "Failed to parse JSON file from {JsonFilePath}", _options.JsonFilePath);
-            _console.MarkupLineInterpolated($"[red]Failed to parse JSON file from {_options.JsonFilePath}[/]");
-            return null;
-        }
-    }
-
-    private ItemsType? GetItemsType(JsonDocument jsonDocument)
-    {
-        if (!jsonDocument.RootElement.TryGetProperty(ElementConstants.RootMetaPropertyName, out JsonElement metaJsonElement))
-        {
-            _logger.LogError("Missing '{PropertyName}' property in JSON", ElementConstants.RootMetaPropertyName);
-            _console.MarkupLine($"[red]Missing '{ElementConstants.RootMetaPropertyName}' property in JSON[/]");
-            return null;
-        }
-
-        MetaProperties metaProperties = metaJsonElement.Deserialize<MetaProperties>(_jsonSerializerOptions)!;
-
-        if (metaProperties.ItemsType != ItemsType.Data && metaProperties.ItemsType != ItemsType.GameStrings)
-        {
-            _logger.LogError("Not a valid '{PropertyName}' value in JSON: {ItemsType}", ElementConstants.ItemsTypePropertyName, metaProperties.ItemsType);
-            _console.MarkupInterpolated($"[red]Not a valid '{ElementConstants.ItemsTypePropertyName}' value in JSON: {metaProperties.ItemsType}[/]");
-            return null;
-        }
-
-        return metaProperties.ItemsType;
     }
 
     private async Task<bool> ProcessPatchResult(ItemsType itemsType, JsonDocument jsonDocument)

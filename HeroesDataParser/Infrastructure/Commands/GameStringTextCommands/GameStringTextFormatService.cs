@@ -31,13 +31,11 @@ public class GameStringTextFormatService : IGameStringTextUpdateService
         SetSerializationOptions();
 
         // the file is closed by now, so it can be overwritten
-        using JsonDocument? jsonDocument = await GetJsonDocument();
-        if (jsonDocument is null || !IsObject(jsonDocument))
+        using JsonDocument? jsonDocument = await ItemsJsonFile.LoadAny(_options.FilePath, _logger, _console);
+        if (jsonDocument is null)
             return false;
 
-        ItemsType? itemsType = GetItemsType(jsonDocument);
-        if (itemsType is null)
-            return false;
+        ItemsType itemsType = ItemsJsonFile.GetItemsType(jsonDocument);
 
         if (itemsType == ItemsType.Data && jsonDocument.IsAbilLinkData())
         {
@@ -161,37 +159,6 @@ public class GameStringTextFormatService : IGameStringTextUpdateService
         return rootJsonGameStringElement;
     }
 
-    private async Task<JsonDocument?> GetJsonDocument()
-    {
-        using FileStream fileStream = File.OpenRead(_options.FilePath);
-
-        try
-        {
-            return await JsonDocument.ParseAsync(fileStream);
-        }
-        catch (JsonException ex)
-        {
-            _logger.LogError(ex, "Failed to parse JSON file from {FilePath}", _options.FilePath);
-            _console.MarkupLineInterpolated($"[red]Failed to parse JSON file from {_options.FilePath}[/]");
-            return null;
-        }
-    }
-
-    private bool IsObject(JsonDocument jsonDocument)
-    {
-        if (jsonDocument.RootElement.ValueKind == JsonValueKind.Object)
-            return true;
-
-        _logger.LogError("Not a data or gamestring file, the root is {ValueKind}", jsonDocument.RootElement.ValueKind);
-        _console.MarkupLine("[red]Not a data or gamestring file[/]");
-
-        // a JSON patch file is an array of operations
-        if (jsonDocument.RootElement.ValueKind == JsonValueKind.Array)
-            _console.MarkupLine("[red]If it is a JSON patch file, create the full file first with the json-patch apply command[/]");
-
-        return false;
-    }
-
     private bool HasGameStringTextProperty(JsonDocument jsonDocument)
     {
         if (jsonDocument.RootElement.GetProperty(ElementConstants.RootMetaPropertyName).TryGetProperty(GameStringTextPropertyName, out JsonElement element) && element.ValueKind == JsonValueKind.Object)
@@ -200,27 +167,6 @@ public class GameStringTextFormatService : IGameStringTextUpdateService
         _logger.LogError("Missing '{PropertyName}' property in '{MetaPropertyName}'", GameStringTextPropertyName, ElementConstants.RootMetaPropertyName);
         _console.MarkupLine($"[red]Missing '{GameStringTextPropertyName}' property in '{ElementConstants.RootMetaPropertyName}'[/]");
         return false;
-    }
-
-    private ItemsType? GetItemsType(JsonDocument jsonDocument)
-    {
-        if (!jsonDocument.RootElement.TryGetProperty(ElementConstants.RootMetaPropertyName, out JsonElement metaJsonElement))
-        {
-            _logger.LogError("Missing '{PropertyName}' property in JSON", ElementConstants.RootMetaPropertyName);
-            _console.MarkupLine($"[red]Missing '{ElementConstants.RootMetaPropertyName}' property in JSON[/]");
-            return null;
-        }
-
-        MetaProperties metaProperties = metaJsonElement.Deserialize<MetaProperties>(_jsonSerializerOptions)!;
-
-        if (metaProperties.ItemsType != ItemsType.Data && metaProperties.ItemsType != ItemsType.GameStrings)
-        {
-            _logger.LogError("Not a valid '{PropertyName}' value in JSON: {ItemsType}", ElementConstants.ItemsTypePropertyName, metaProperties.ItemsType);
-            _console.MarkupLineInterpolated($"[red]Not a valid '{ElementConstants.ItemsTypePropertyName}' value in JSON: {metaProperties.ItemsType}[/]");
-            return null;
-        }
-
-        return metaProperties.ItemsType;
     }
 
     private bool ValidateLocalizedText(JsonDocument jsonDocument)

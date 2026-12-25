@@ -13,7 +13,51 @@ internal static class ItemsJsonFile
     /// <param name="logger">The logger.</param>
     /// <param name="console">The console.</param>
     /// <returns>The document, or <see langword="null"/> if the file can't be used. The file is closed.</returns>
-    public static async Task<JsonDocument?> Load(string filePath, ItemsType itemsType, ILogger logger, IAnsiConsole console)
+    public static Task<JsonDocument?> Load(string filePath, ItemsType itemsType, ILogger logger, IAnsiConsole console)
+    {
+        return Load(filePath, x => x == itemsType, itemsType == ItemsType.Data ? "data" : "gamestrings", logger, console);
+    }
+
+    /// <summary>
+    /// Loads a JSON file that is either a data or a gamestrings file. An error is logged and displayed if the file is not valid JSON or is neither of them.
+    /// </summary>
+    /// <param name="filePath">The path of the file.</param>
+    /// <param name="logger">The logger.</param>
+    /// <param name="console">The console.</param>
+    /// <returns>The document, or <see langword="null"/> if the file can't be used. The file is closed.</returns>
+    public static Task<JsonDocument?> LoadAny(string filePath, ILogger logger, IAnsiConsole console)
+    {
+        return Load(filePath, x => x is ItemsType.Data or ItemsType.GameStrings, "data or gamestrings", logger, console);
+    }
+
+    /// <summary>
+    /// Gets the type of the file.
+    /// </summary>
+    /// <param name="jsonDocument">The document of the file.</param>
+    /// <returns>The type, or <see cref="ItemsType.Other"/> if it is not a data or a gamestrings file.</returns>
+    public static ItemsType GetItemsType(JsonDocument jsonDocument)
+    {
+        if (jsonDocument.RootElement.ValueKind != JsonValueKind.Object ||
+            !jsonDocument.RootElement.TryGetProperty(ElementConstants.RootMetaPropertyName, out JsonElement metaElement) ||
+            metaElement.ValueKind != JsonValueKind.Object ||
+            !metaElement.TryGetProperty(ElementConstants.ItemsTypePropertyName, out JsonElement itemsTypeElement) ||
+            itemsTypeElement.ValueKind != JsonValueKind.String)
+        {
+            return ItemsType.Other;
+        }
+
+        string? itemsType = itemsTypeElement.GetString();
+
+        if (string.Equals(itemsType, nameof(ItemsType.Data), StringComparison.OrdinalIgnoreCase))
+            return ItemsType.Data;
+
+        if (string.Equals(itemsType, nameof(ItemsType.GameStrings), StringComparison.OrdinalIgnoreCase))
+            return ItemsType.GameStrings;
+
+        return ItemsType.Other;
+    }
+
+    private static async Task<JsonDocument?> Load(string filePath, Func<ItemsType, bool> isExpected, string typeName, ILogger logger, IAnsiConsole console)
     {
         JsonDocument jsonDocument;
 
@@ -30,10 +74,8 @@ internal static class ItemsJsonFile
             return null;
         }
 
-        if (IsItemsType(jsonDocument.RootElement, itemsType))
+        if (isExpected(GetItemsType(jsonDocument)))
             return jsonDocument;
-
-        string typeName = itemsType == ItemsType.Data ? "data" : "gamestrings";
 
         logger.LogError("Not a {TypeName} file: {FilePath}", typeName, filePath);
         console.MarkupLineInterpolated($"[red]Not a {typeName} file: {filePath}[/]");
@@ -45,15 +87,5 @@ internal static class ItemsJsonFile
         jsonDocument.Dispose();
 
         return null;
-    }
-
-    private static bool IsItemsType(JsonElement rootElement, ItemsType itemsType)
-    {
-        return rootElement.ValueKind == JsonValueKind.Object &&
-            rootElement.TryGetProperty(ElementConstants.RootMetaPropertyName, out JsonElement metaElement) &&
-            metaElement.ValueKind == JsonValueKind.Object &&
-            metaElement.TryGetProperty(ElementConstants.ItemsTypePropertyName, out JsonElement itemsTypeElement) &&
-            itemsTypeElement.ValueKind == JsonValueKind.String &&
-            string.Equals(itemsTypeElement.GetString(), itemsType.ToString(), StringComparison.OrdinalIgnoreCase);
     }
 }
