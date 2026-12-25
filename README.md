@@ -747,40 +747,42 @@ OPTIONS:
         --overwrite                              Allow the created file to overwrite an existing file
         --no-indent                              Disable indentation in output JSON files
 ```
-For the argument `<type>`, the options are the same as the [`-g, --gamestring-text`](#-g---gamestring-text) option in the root command.
+Converts the gamestrings of a data or gamestring file to another format. The `<type>` is the name or number of a format, the same as in the [`-g, --gamestring-text`](#-g---gamestring-text) option.
 
-For options `--hlt-constant-mode` and `--hlt-style-mode`, the modes are as follows:
-
-`0` - `None` - No changes are made to the `hlt-name` attributes in the tags.  
-`1` - `Remove` - The `hlt-name` attributes are removed from the tags.  
-`2` - `RemoveAndUndo` - The `val` attribute value is replaced with the `hlt-name` attribute value and the `hlt-name` attribute is removed.
-
-The `--remove-level-expressions` option is the same as the [`--gs-remove-level-expressions`](#--gs-remove-level-expressions) option in the root command.
-
-Overwriting an existing file with the created file is not allowed by default, enable the `--overwrite` option to allow overwriting or specify a different output directory with the `-o, --output-path` option.
+The created file has the same name as the original file, so one of these options is required:
+- `--overwrite` - replaces the original file
+- `-o, --output-path` - creates the file in another directory
 
 > [!NOTE]
-> Although it is allowed to format _from_ and _to_ any gamestring format types, some conversions are not reversible or may not produce the expected result. 
-> 
-> For example, if a file with gamestrings in `RawText` format is converted to `PlainText`, the gamestrings cannot be converted back to `RawText` since the necessary information (such as xml tags and scaling data) is lost during the conversion.
-> Likewise, converting from `ColoredText` to `ColoredTextWithScaling` will not add scaling data since that information is not present in the `ColoredText` format.
-> 
-> This command is therefore best used to convert from `RawText` to any other format.
+> Convert from a file in the `RawText` format, since it has everything that the other formats need. With other formats, the result may not be as expected:
+> - Anything that a format does not have, such as the XML tags or the scaling info, cannot be added back.
+> - The scaling info of `ColoredTextWithScaling` and the `PlainTextWithScaling` formats, such as `(+4% per level)`, is not removed.
 
-Example command of gamestrings file of `RawText` format being converted to `PlainText` format:
-```
-gamestring-text format "path\to\gamestrings_96477_enus.json" 1 --overwrite
-```
+These files have no gamestrings that can be converted:
+- JSON patch files, such as the ones for the maps. Create the full JSON file first with the [`json-patch apply`](#json-patch-apply) command.
+- Data files that were created with [`--localized-text extract`](#--localized-text). Convert the gamestrings file instead.
 
-Example command of gamestrings file of `RawText` keeping the same format, but with `hlt-name` attributes removed:
+The `--remove-level-expressions` option works the same as the [`--gs-remove-level-expressions`](#--gs-remove-level-expressions) option.
+
+Example that converts a gamestrings file to `PlainText`:
 ```
-gamestring-text format "path\to\gamestrings_96477_enus.json" 0 --hlt-constant-mode 1 --hlt-style-mode 1 --overwrite
+gamestring-text format "path\to\gamestrings_20000_enus.json" PlainText -o "path\to\output"
 ```
 
-Example command of gamestrings file of `RawText` format being converted to `PlainText` format, without the level expressions:
+#### hlt-name attributes
+The `--hlt-constant-mode` and `--hlt-style-mode` options are for files that were created with the [preserve options](#--gs-replace-constant-vars---gs-replace-style-vars----gs-preserve-constant-vars---gs-preserve-style-vars), which have the original names in the `hlt-name` attributes. They have no effect on other files.
+
+| Number | Mode | Description | Result |
+| :---: | --- | --- | --- |
+| `0` | `None` | No changes | `<c val="bfd4fd" hlt-name="#TooltipNumbers">200</c>` |
+| `1` | `Remove` | Removes the names | `<c val="bfd4fd">200</c>` |
+| `2` | `RemoveAndUndo` | Restores the names | `<c val="#TooltipNumbers">200</c>` |
+
+Example that restores the names and keeps the `RawText` format:
 ```
-gamestring-text format "path\to\gamestrings_96477_enus.json" 1 --remove-level-expressions -o "path\to\output\directory"
+gamestring-text format "path\to\gamestrings_20000_enus.json" RawText --hlt-constant-mode RemoveAndUndo --hlt-style-mode RemoveAndUndo --overwrite
 ```
+
 ***
 
 ### schema export data 
