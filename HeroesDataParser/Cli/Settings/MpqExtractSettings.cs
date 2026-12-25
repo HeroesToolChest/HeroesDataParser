@@ -19,6 +19,10 @@ public class MpqExtractSettings : CommandSettings
     [Description("Glob pattern to exclude file paths from extraction (can be specified multiple times)")]
     public string[] ExcludeFilters { get; init; } = [];
 
+    [CommandOption("-o|--output-path <PATH>")]
+    [Description("Output directory for extracted files (defaults to a directory with the name of the MPQ file in the current directory)")]
+    public DirectoryInfo? OutputDirectory { get; init; }
+
     [CommandOption("--flatten")]
     [Description("Extract all files into a single directory instead of preserving the directory structure")]
     [DefaultValue(false)]
@@ -27,10 +31,6 @@ public class MpqExtractSettings : CommandSettings
     [CommandOption("--duplicates <MODE>")]
     [Description("How to handle duplicate file names (--flatten option only, defaults to error)")]
     public ExtractDuplicateHandling? DuplicateHandling { get; init; }
-
-    [CommandOption("-o|--output-path <PATH>")]
-    [Description("Output directory for extracted files (defaults to a directory with the name of the MPQ file in the current directory)")]
-    public DirectoryInfo? OutputDirectory { get; init; }
 
     public override ValidationResult Validate()
     {
