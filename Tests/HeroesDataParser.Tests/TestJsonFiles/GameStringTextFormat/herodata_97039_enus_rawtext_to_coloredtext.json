@@ -1,13 +1,14 @@
 {
   "meta": {
-    "heroesVersion": "2.55.15.96477",
+    "heroesVersion": "2.55.16.97039",
     "hdpVersion": "5.0.0",
     "itemsType": "Data",
     "dataType": "HeroData",
     "localizedText": "None",
     "gameStringText": {
       "locale": "ENUS",
-      "textType": "RawText",
+      "textType": "ColoredText",
+      "hasLevelExpressions": false,
       "constantVars": {
         "replaced": false,
         "preserved": false
@@ -17,7 +18,7 @@
         "preserved": false
       }
     },
-    "totalItems": 3
+    "totalItems": 90
   },
   "items": {
     "Abathur": {
@@ -149,7 +150,7 @@
             },
             "cooldownText": "Charge Cooldown: 10 seconds",
             "shortText": "Spawn a mine",
-            "fullText": "Spawn a mine that becomes active after a short time. Deals <c val=\"#TooltipNumbers\">153</c><c val=\"#ColorGray\">~~0.04~~</c> damage and reveals the enemy for <c val=\"#TooltipNumbers\">4</c> seconds. Lasts <c val=\"#TooltipNumbers\">90</c> seconds.<n/><n/>Stores up to <c val=\"#TooltipNumbers\">3</c> charges.",
+            "fullText": "Spawn a mine that becomes active after a short time. Deals <c val=\"#TooltipNumbers\">153</c> damage and reveals the enemy for <c val=\"#TooltipNumbers\">4</c> seconds. Lasts <c val=\"#TooltipNumbers\">90</c> seconds.<n/><n/>Stores up to <c val=\"#TooltipNumbers\">3</c> charges.",
             "abilityType": "W"
           }
         ],
@@ -186,7 +187,7 @@
             "icon": "storm_ui_icon_abathur_spawnlocust.png",
             "cooldownText": "Cooldown: 15 seconds",
             "shortText": "Spawn locusts that attack down the nearest lane",
-            "fullText": "Spawns a Locust to attack down the nearest lane every <c val=\"#TooltipNumbers\">15</c> seconds. Locusts last for <c val=\"#TooltipNumbers\">16</c> seconds, have <c val=\"#TooltipNumbers\">350</c><c val=\"#ColorGray\">~~0.04~~</c> health and deal <c val=\"#TooltipNumbers\">58</c><c val=\"#ColorGray\">~~0.04~~</c> damage with each Basic Attack, dealing <c val=\"#TooltipNumbers\">25%</c> bonus damage to enemy Structures.",
+            "fullText": "Spawns a Locust to attack down the nearest lane every <c val=\"#TooltipNumbers\">15</c> seconds. Locusts last for <c val=\"#TooltipNumbers\">16</c> seconds, have <c val=\"#TooltipNumbers\">350</c> health and deal <c val=\"#TooltipNumbers\">58</c> damage with each Basic Attack, dealing <c val=\"#TooltipNumbers\">25%</c> bonus damage to enemy Structures.",
             "abilityType": "Trait"
           }
         ],
@@ -290,6 +291,7 @@
             "abilityType": "W",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 1,
             "tooltipAbilityLinkIds": [
               "AbathurSymbiote|AbathurSymbiote|Q",
@@ -308,6 +310,7 @@
             "abilityType": "W",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 2,
             "tooltipAbilityLinkIds": [
               "AbathurToxicNest|AbathurToxicNest|W"
@@ -325,6 +328,7 @@
             "abilityType": "E",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 3,
             "tooltipAbilityLinkIds": [
               "AbathurSymbiote|AbathurSymbiote|Q",
@@ -343,6 +347,7 @@
             "abilityType": "Trait",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": false,
             "sort": 4,
             "tooltipAbilityLinkIds": [
               "AbathurSpawnLocusts|AbathurLocustStrain|Trait"
@@ -362,6 +367,7 @@
             "abilityType": "Q",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 1,
             "tooltipAbilityLinkIds": [
               "AbathurSymbiote|AbathurSymbiote|Q"
@@ -379,6 +385,7 @@
             "abilityType": "Q",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 2,
             "tooltipAbilityLinkIds": [
               "AbathurSymbiote|AbathurSymbiote|Q",
@@ -397,6 +404,7 @@
             "abilityType": "W",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 3,
             "tooltipAbilityLinkIds": [
               "AbathurToxicNest|AbathurToxicNest|W"
@@ -416,6 +424,7 @@
             "abilityType": "W",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 1,
             "tooltipAbilityLinkIds": [
               "AbathurToxicNest|AbathurToxicNest|W"
@@ -433,6 +442,7 @@
             "abilityType": "E",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 2,
             "tooltipAbilityLinkIds": [
               "AbathurSymbiote|AbathurSymbiote|Q",
@@ -452,6 +462,7 @@
             "abilityType": "Active",
             "isQuest": false,
             "upgradesAbilityType": false,
+            "hasHotkey": false,
             "sort": 3
           }
         ],
@@ -469,6 +480,7 @@
             "abilityType": "Heroic",
             "isQuest": false,
             "upgradesAbilityType": false,
+            "hasHotkey": true,
             "sort": 1
           },
           {
@@ -484,6 +496,7 @@
             "abilityType": "Heroic",
             "isQuest": true,
             "upgradesAbilityType": false,
+            "hasHotkey": true,
             "sort": 2
           }
         ],
@@ -500,6 +513,7 @@
             "abilityType": "Q",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 1,
             "tooltipAbilityLinkIds": [
               "AbathurSymbiote|AbathurSymbiote|Q",
@@ -514,10 +528,11 @@
             "name": "Soma Transference",
             "icon": "storm_ui_icon_abathur_spikeburst.png",
             "shortText": "Spike Burst heals for each Hero hit",
-            "fullText": "Symbiote's Spike Burst heals the host for <c val=\"#TooltipNumbers\">64</c><c val=\"#ColorGray\">~~0.04~~</c> Health per enemy Hero hit.",
+            "fullText": "Symbiote's Spike Burst heals the host for <c val=\"#TooltipNumbers\">64</c> Health per enemy Hero hit.",
             "abilityType": "W",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 2,
             "tooltipAbilityLinkIds": [
               "AbathurSymbiote|AbathurSymbiote|Q",
@@ -536,6 +551,7 @@
             "abilityType": "Trait",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": false,
             "sort": 3,
             "tooltipAbilityLinkIds": [
               "AbathurSpawnLocusts|AbathurLocustStrain|Trait"
@@ -555,6 +571,7 @@
             "abilityType": "W",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 1,
             "tooltipAbilityLinkIds": [
               "AbathurSymbiote|AbathurSymbiote|Q",
@@ -573,6 +590,7 @@
             "abilityType": "E",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 2,
             "tooltipAbilityLinkIds": [
               "AbathurSymbiote|AbathurSymbiote|Q",
@@ -587,10 +605,11 @@
             "name": "Volatile Mutation",
             "icon": "storm_ui_icon_abathur_volatilemutation.png",
             "shortText": "Heroic summons radiate damage",
-            "fullText": "Ultimate Evolution clones and Monstrosities deal <c val=\"#TooltipNumbers\">137</c><c val=\"#ColorGray\">~~0.04~~</c> damage to nearby enemies every <c val=\"#TooltipNumbers\">3</c> seconds and when they die. Enemy Heroes hit heal the clone or Monstrosity for <c val=\"#TooltipNumbers\">100%</c> of the damage dealt.",
+            "fullText": "Ultimate Evolution clones and Monstrosities deal <c val=\"#TooltipNumbers\">137</c> damage to nearby enemies every <c val=\"#TooltipNumbers\">3</c> seconds and when they die. Enemy Heroes hit heal the clone or Monstrosity for <c val=\"#TooltipNumbers\">100%</c> of the damage dealt.",
             "abilityType": "Heroic",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 3,
             "tooltipAbilityLinkIds": [
               "AbathurEvolveMonstrosity|AbathurEvolveMonstrosityHotbar|Heroic",
@@ -610,6 +629,7 @@
             "abilityType": "Active",
             "isQuest": false,
             "upgradesAbilityType": false,
+            "hasHotkey": false,
             "sort": 4
           }
         ],
@@ -626,6 +646,7 @@
             "abilityType": "Heroic",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 1,
             "tooltipAbilityLinkIds": [
               "AbathurUltimateEvolution|AbathurUltimateEvolution|Heroic"
@@ -646,6 +667,7 @@
             "abilityType": "Heroic",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 2,
             "tooltipAbilityLinkIds": [
               "AbathurEvolveMonstrosity|AbathurEvolveMonstrosityHotbar|Heroic"
@@ -662,10 +684,11 @@
             "name": "Hivemind",
             "icon": "storm_ui_icon_abathur_symbiote.png",
             "shortText": "Symbiote two targets",
-            "fullText": "Symbiote creates an additional Symbiote on a nearby allied Hero. This Symbiote mimics the commands of the first, but does half damage and Shielding.",
+            "fullText": "Symbiote creates an additional Symbiote on a nearby allied Hero.  This Symbiote mimics the commands of the first, but does half damage and Shielding.",
             "abilityType": "Q",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 3,
             "tooltipAbilityLinkIds": [
               "AbathurSymbiote|AbathurSymbiote|Q"
@@ -684,6 +707,7 @@
             "abilityType": "Active",
             "isQuest": false,
             "upgradesAbilityType": false,
+            "hasHotkey": false,
             "sort": 4
           }
         ]
@@ -731,7 +755,7 @@
                 },
                 "cooldownText": "Charge Cooldown: 3 seconds",
                 "shortText": "Shoots a spike that deals damage to the first enemy it contacts.",
-                "fullText": "Shoots a spike towards target area that deals <c val=\"#TooltipNumbers\">119</c><c val=\"#ColorGray\">~~0.04~~</c> damage to the first enemy it contacts.",
+                "fullText": "Shoots a spike towards target area that deals <c val=\"#TooltipNumbers\">119</c> damage to the first enemy it contacts.",
                 "abilityType": "Q"
               },
               {
@@ -742,7 +766,7 @@
                 "icon": "storm_ui_icon_abathur_spikeburst.png",
                 "cooldownText": "Cooldown: 6 seconds",
                 "shortText": "Damage nearby enemies",
-                "fullText": "Deals <c val=\"#TooltipNumbers\">120</c><c val=\"#ColorGray\">~~0.04~~</c> damage to nearby enemies.",
+                "fullText": "Deals <c val=\"#TooltipNumbers\">120</c> damage to nearby enemies.",
                 "abilityType": "W"
               },
               {
@@ -752,7 +776,7 @@
                 "name": "Carapace",
                 "icon": "storm_ui_icon_abathur_carapace.png",
                 "cooldownText": "Cooldown: 6 seconds",
-                "fullText": "Shields the assisted ally for <c val=\"#TooltipNumbers\">150</c><c val=\"#ColorGray\">~~0.04~~</c>. Allied Heroes are healed for <c val=\"#TooltipNumbers\">22</c><c val=\"#ColorGray\">~~0.04~~</c> Health per second while the Shield is active. Lasts for <c val=\"#TooltipNumbers\">6</c> seconds.",
+                "fullText": "Shields the assisted ally for <c val=\"#TooltipNumbers\">150</c>. Allied Heroes are healed for <c val=\"#TooltipNumbers\">22</c> Health per second while the Shield is active. Lasts for <c val=\"#TooltipNumbers\">6</c> seconds.",
                 "abilityType": "E"
               }
             ],
@@ -897,7 +921,7 @@
             "energyText": "<s val=\"StandardTooltipDetails\">Mana: 55</s>",
             "cooldownText": "Cooldown: 8 seconds",
             "shortText": "Damage and silence enemies in an area",
-            "fullText": "After a <c val=\"#TooltipNumbers\">0.5</c> second delay, enemies in front of Alarak take <c val=\"#TooltipNumbers\">165</c><c val=\"#ColorGray\">~~0.04~~</c> damage and are silenced for <c val=\"#TooltipNumbers\">1.5</c> seconds. ",
+            "fullText": "After a <c val=\"#TooltipNumbers\">0.5</c> second delay, enemies in front of Alarak take <c val=\"#TooltipNumbers\">165</c> damage and are silenced for <c val=\"#TooltipNumbers\">1.5</c> seconds. ",
             "abilityType": "Q"
           },
           {
@@ -909,7 +933,7 @@
             "energyText": "<s val=\"StandardTooltipDetails\">Mana: 30</s>",
             "cooldownText": "Cooldown: 12 seconds",
             "shortText": "Push enemies towards a location",
-            "fullText": "<c val=\"#TooltipNumbers\">Vector Targeting</c><n/>Create a force, pushing Alarak and all enemies hit from the targeted point towards the targeted direction. Deals <c val=\"#TooltipNumbers\">48</c><c val=\"#ColorGray\">~~0.04~~</c> damage to enemies.",
+            "fullText": "<c val=\"#TooltipNumbers\">Vector Targeting</c><n/>Create a force, pushing Alarak and all enemies hit from the targeted point towards the targeted direction. Deals <c val=\"#TooltipNumbers\">48</c> damage to enemies.",
             "abilityType": "W"
           },
           {
@@ -921,7 +945,7 @@
             "energyText": "<s val=\"StandardTooltipDetails\">Mana: 25</s>",
             "cooldownText": "Cooldown: 6 seconds",
             "shortText": "Damage enemies in a line",
-            "fullText": "Deal <c val=\"#TooltipNumbers\">62</c><c val=\"#ColorGray\">~~0.04~~</c> damage to an enemy and an additional <c val=\"#TooltipNumbers\">100%</c> damage to enemies between Alarak and the target. Restore <c val=\"#TooltipNumbers\">75</c><c val=\"#ColorGray\">~~0.04~~</c> health for each Hero hit.",
+            "fullText": "Deal <c val=\"#TooltipNumbers\">62</c> damage to an enemy and an additional <c val=\"#TooltipNumbers\">100%</c> damage to enemies between Alarak and the target. Restore <c val=\"#TooltipNumbers\">75</c> health for each Hero hit.",
             "abilityType": "E"
           }
         ],
@@ -936,7 +960,7 @@
             "energyText": "<s val=\"StandardTooltipDetails\">Mana: 60</s>",
             "cooldownText": "Cooldown: 45 seconds",
             "shortText": "Channel to charge a long distance",
-            "fullText": "After channeling, Alarak charges forward dealing <c val=\"#TooltipNumbers\">200</c><c val=\"#ColorGray\">~~0.04~~</c> damage to all enemies in his path. Distance is increased based on the amount of time channeled, up to <c val=\"#TooltipNumbers\">1.5</c> seconds.<n/><n/>Issuing a Move order while this is channeling will cancel it at no cost. Taking damage will interrupt the channeling.",
+            "fullText": "After channeling, Alarak charges forward dealing <c val=\"#TooltipNumbers\">200</c> damage to all enemies in his path. Distance is increased based on the amount of time channeled, up to <c val=\"#TooltipNumbers\">1.5</c> seconds.<n/><n/>Issuing a Move order while this is channeling will cancel it at no cost. Taking damage will interrupt the channeling.",
             "abilityType": "Heroic"
           },
           {
@@ -948,7 +972,7 @@
             "energyText": "<s val=\"StandardTooltipDetails\">Mana: 50</s>",
             "cooldownText": "Cooldown: 30 seconds",
             "shortText": "Prevents damage to deal damage in a large area",
-            "fullText": "Alarak targets an area and channels for <c val=\"#TooltipNumbers\">1</c> second, becoming Protected and Unstoppable. After, if he took damage from an enemy Hero, he sends a shockwave that deals <c val=\"#TooltipNumbers\">275</c><c val=\"#ColorGray\">~~0.04~~</c> damage.",
+            "fullText": "Alarak targets an area and channels for <c val=\"#TooltipNumbers\">1</c> second, becoming Protected and Unstoppable. After, if he took damage from an enemy Hero, he sends a shockwave that deals <c val=\"#TooltipNumbers\">275</c> damage.",
             "abilityType": "Heroic"
           }
         ],
@@ -1000,7 +1024,7 @@
               "energyText": "<s val=\"StandardTooltipDetails\">Mana: 50</s>",
               "cooldownText": "Cooldown: 30 seconds",
               "shortText": "Deal increased ability damage to Heroes",
-              "fullText": "Alarak targets an area and channels for <c val=\"#TooltipNumbers\">1</c> second, becoming Protected and Unstoppable. After, if he took damage from an enemy Hero, he sends a shockwave that deals <c val=\"#TooltipNumbers\">275</c><c val=\"#ColorGray\">~~0.04~~</c> damage.<n/><n/><s val=\"StandardTooltipHeader\">Sadism</s><n/><n/>Alarak's Ability damage and self-healing are increased by <c val=\"#TooltipNumbers\">100%</c> against enemy Heroes.<n/><n/>Takedowns increase Sadism by <c val=\"#TooltipNumbers\">3%</c>, up to <c val=\"#TooltipNumbers\">30%</c>. Sadism gained from Takedowns is lost on death.",
+              "fullText": "Alarak targets an area and channels for <c val=\"#TooltipNumbers\">1</c> second, becoming Protected and Unstoppable. After, if he took damage from an enemy Hero, he sends a shockwave that deals <c val=\"#TooltipNumbers\">275</c> damage.<n/><n/><s val=\"StandardTooltipHeader\">Sadism</s><n/><n/>Alarak's Ability damage and self-healing are increased by <c val=\"#TooltipNumbers\">100%</c> against enemy Heroes.<n/><n/>Takedowns increase Sadism by <c val=\"#TooltipNumbers\">3%</c>, up to <c val=\"#TooltipNumbers\">30%</c>. Sadism gained from Takedowns is lost on death.",
               "abilityType": "Trait"
             }
           ]
@@ -1030,7 +1054,7 @@
               "energyText": "<s val=\"StandardTooltipDetails\">Mana: 60</s>",
               "cooldownText": "Cooldown: 45 seconds",
               "shortText": "Deal increased ability damage to Heroes",
-              "fullText": "After channeling, Alarak charges forward dealing <c val=\"#TooltipNumbers\">200</c><c val=\"#ColorGray\">~~0.04~~</c> damage to all enemies in his path. Distance is increased based on the amount of time channeled, up to <c val=\"#TooltipNumbers\">1.5</c> seconds.<n/><n/>Issuing a Move order while this is channeling will cancel it at no cost. Taking damage will interrupt the channeling.<n/><n/><s val=\"StandardTooltipHeader\">Sadism</s><n/><n/>Alarak's Ability damage and self-healing are increased by <c val=\"#TooltipNumbers\">100%</c> against enemy Heroes.<n/><n/>Takedowns increase Sadism by <c val=\"#TooltipNumbers\">3%</c>, up to <c val=\"#TooltipNumbers\">30%</c>. Sadism gained from Takedowns is lost on death.",
+              "fullText": "After channeling, Alarak charges forward dealing <c val=\"#TooltipNumbers\">200</c> damage to all enemies in his path. Distance is increased based on the amount of time channeled, up to <c val=\"#TooltipNumbers\">1.5</c> seconds.<n/><n/>Issuing a Move order while this is channeling will cancel it at no cost. Taking damage will interrupt the channeling.<n/><n/><s val=\"StandardTooltipHeader\">Sadism</s><n/><n/>Alarak's Ability damage and self-healing are increased by <c val=\"#TooltipNumbers\">100%</c> against enemy Heroes.<n/><n/>Takedowns increase Sadism by <c val=\"#TooltipNumbers\">3%</c>, up to <c val=\"#TooltipNumbers\">30%</c>. Sadism gained from Takedowns is lost on death.",
               "abilityType": "Trait"
             }
           ]
@@ -1089,7 +1113,7 @@
               "icon": "storm_ui_icon_alarak_lightningsurge.png",
               "toggleCooldown": 0.125,
               "shortText": "Damage enemies in a line",
-              "fullText": "Deal <c val=\"#TooltipNumbers\">62</c><c val=\"#ColorGray\">~~0.04~~</c> damage to an enemy and an additional <c val=\"#TooltipNumbers\">100%</c> damage to enemies between Alarak and the target. Restore <c val=\"#TooltipNumbers\">75</c><c val=\"#ColorGray\">~~0.04~~</c> health for each Hero hit.",
+              "fullText": "Deal <c val=\"#TooltipNumbers\">62</c> damage to an enemy and an additional <c val=\"#TooltipNumbers\">100%</c> damage to enemies between Alarak and the target. Restore <c val=\"#TooltipNumbers\">75</c> health for each Hero hit.",
               "abilityType": "E"
             }
           ]
@@ -1165,6 +1189,7 @@
             "abilityType": "Q",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 1,
             "tooltipAbilityLinkIds": [
               "AlarakDiscordStrike|AlarakDiscordStrike|Q"
@@ -1182,6 +1207,7 @@
             "abilityType": "W",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 2,
             "tooltipAbilityLinkIds": [
               "AlarakTelekinesis|AlarakTelekinesis|W",
@@ -1202,6 +1228,7 @@
             "abilityType": "E",
             "isQuest": true,
             "upgradesAbilityType": false,
+            "hasHotkey": true,
             "sort": 3,
             "tooltipAbilityLinkIds": [
               "AlarakLightningSurge|AlarakLightningSurge|E",
@@ -1222,6 +1249,7 @@
             "abilityType": "Q",
             "isQuest": true,
             "upgradesAbilityType": false,
+            "hasHotkey": true,
             "sort": 1,
             "tooltipAbilityLinkIds": [
               "AlarakDiscordStrike|AlarakDiscordStrike|Q"
@@ -1239,6 +1267,7 @@
             "abilityType": "E",
             "isQuest": true,
             "upgradesAbilityType": false,
+            "hasHotkey": true,
             "sort": 2,
             "tooltipAbilityLinkIds": [
               "AlarakLightningSurge|AlarakLightningSurge|E",
@@ -1253,10 +1282,11 @@
             "name": "Show of Force",
             "icon": "storm_ui_icon_alarak_sadism.png",
             "shortText": "Ability combos deal bonus damage, grant Sadism",
-            "fullText": "Heroes hit with <c val=\"#TooltipNumbers\">3</c> of Alarak's Abilities within <c val=\"#TooltipNumbers\">2</c> seconds take an additional <c val=\"#TooltipNumbers\">61</c><c val=\"#ColorGray\">~~0.04~~</c> damage and increase Sadism by <c val=\"#TooltipNumbers\">2%</c>, stacking up to <c val=\"#TooltipNumbers\">20%</c>. <n/><n/>Sadism gained from Show of Force is lost on death.",
+            "fullText": "Heroes hit with <c val=\"#TooltipNumbers\">3</c> of Alarak's Abilities within <c val=\"#TooltipNumbers\">2</c> seconds take an additional <c val=\"#TooltipNumbers\">61</c> damage and increase Sadism by <c val=\"#TooltipNumbers\">2%</c>, stacking up to <c val=\"#TooltipNumbers\">20%</c>. <n/><n/>Sadism gained from Show of Force is lost on death.",
             "abilityType": "Trait",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": false,
             "sort": 3,
             "tooltipAbilityLinkIds": [
               ":PASSIVE:|AlarakSadism|Trait",
@@ -1278,6 +1308,7 @@
             "abilityType": "Q",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 1,
             "tooltipAbilityLinkIds": [
               "AlarakDiscordStrike|AlarakDiscordStrike|Q"
@@ -1295,6 +1326,7 @@
             "abilityType": "W",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 2,
             "tooltipAbilityLinkIds": [
               "AlarakTelekinesis|AlarakTelekinesis|W"
@@ -1312,6 +1344,7 @@
             "abilityType": "W",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 3,
             "tooltipAbilityLinkIds": [
               "AlarakTelekinesis|AlarakTelekinesis|W"
@@ -1330,10 +1363,11 @@
             "energyText": "<s val=\"StandardTooltipDetails\">Mana: 60</s>",
             "cooldownText": "Cooldown: 45 seconds",
             "shortText": "Channel to charge a long distance",
-            "fullText": "After channeling, Alarak charges forward dealing <c val=\"#TooltipNumbers\">200</c><c val=\"#ColorGray\">~~0.04~~</c> damage to all enemies in his path. Distance is increased based on the amount of time channeled, up to <c val=\"#TooltipNumbers\">1.5</c> seconds.<n/><n/>Issuing a Move order while this is channeling will cancel it at no cost. Taking damage will interrupt the channeling.",
+            "fullText": "After channeling, Alarak charges forward dealing <c val=\"#TooltipNumbers\">200</c> damage to all enemies in his path. Distance is increased based on the amount of time channeled, up to <c val=\"#TooltipNumbers\">1.5</c> seconds.<n/><n/>Issuing a Move order while this is channeling will cancel it at no cost. Taking damage will interrupt the channeling.",
             "abilityType": "Heroic",
             "isQuest": false,
             "upgradesAbilityType": false,
+            "hasHotkey": true,
             "sort": 1
           },
           {
@@ -1346,10 +1380,11 @@
             "energyText": "<s val=\"StandardTooltipDetails\">Mana: 50</s>",
             "cooldownText": "Cooldown: 30 seconds",
             "shortText": "Prevents damage to deal damage in a large area",
-            "fullText": "Alarak targets an area and channels for <c val=\"#TooltipNumbers\">1</c> second, becoming Protected and Unstoppable. After, if he took damage from an enemy Hero, he sends a shockwave that deals <c val=\"#TooltipNumbers\">275</c><c val=\"#ColorGray\">~~0.04~~</c> damage.",
+            "fullText": "Alarak targets an area and channels for <c val=\"#TooltipNumbers\">1</c> second, becoming Protected and Unstoppable. After, if he took damage from an enemy Hero, he sends a shockwave that deals <c val=\"#TooltipNumbers\">275</c> damage.",
             "abilityType": "Heroic",
             "isQuest": false,
             "upgradesAbilityType": false,
+            "hasHotkey": true,
             "sort": 2
           }
         ],
@@ -1366,6 +1401,7 @@
             "abilityType": "Trait",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": false,
             "sort": 1,
             "tooltipAbilityLinkIds": [
               ":PASSIVE:|AlarakSadism|Trait",
@@ -1385,6 +1421,7 @@
             "abilityType": "Trait",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": false,
             "sort": 2,
             "tooltipAbilityLinkIds": [
               ":PASSIVE:|AlarakSadism|Trait",
@@ -1405,6 +1442,7 @@
             "abilityType": "Trait",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": false,
             "sort": 3
           }
         ],
@@ -1421,6 +1459,7 @@
             "abilityType": "Q",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 1,
             "tooltipAbilityLinkIds": [
               "AlarakDiscordStrike|AlarakDiscordStrike|Q"
@@ -1438,6 +1477,7 @@
             "abilityType": "E",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 2,
             "tooltipAbilityLinkIds": [
               "AlarakLightningSurge|AlarakLightningSurge|E",
@@ -1456,6 +1496,7 @@
             "abilityType": "Passive",
             "isQuest": false,
             "upgradesAbilityType": false,
+            "hasHotkey": false,
             "sort": 3,
             "tooltipAbilityLinkIds": [
               ":PASSIVE:|AlarakSadism|Trait",
@@ -1477,6 +1518,7 @@
             "abilityType": "Heroic",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 1
           },
           {
@@ -1492,6 +1534,7 @@
             "abilityType": "Active",
             "isQuest": false,
             "upgradesAbilityType": false,
+            "hasHotkey": false,
             "sort": 2
           },
           {
@@ -1507,6 +1550,7 @@
             "abilityType": "Active",
             "isQuest": false,
             "upgradesAbilityType": false,
+            "hasHotkey": false,
             "sort": 3
           },
           {
@@ -1522,6 +1566,7 @@
             "abilityType": "Active",
             "isQuest": false,
             "upgradesAbilityType": false,
+            "hasHotkey": false,
             "sort": 4
           }
         ]
@@ -1665,7 +1710,7 @@
             "energyText": "<s val=\"StandardTooltipDetails\">Mana: 50</s>",
             "cooldownText": "Cooldown: 2 seconds",
             "shortText": "Launch a fireball that ignites enemies and can Slow them",
-            "fullText": "Launch a fireball, Burning enemies hit for <c val=\"#TooltipNumbers\">75</c><c val=\"#ColorGray\">~~0.04~~</c> damage over <c val=\"#TooltipNumbers\">5.5</c> seconds.<n/><n/>Hitting enemies that are already Burning deals <c val=\"#TooltipNumbers\">125</c><c val=\"#ColorGray\">~~0.04~~</c> bonus damage upon impact, Slows them by <c val=\"#TooltipNumbers\">40%</c> decaying over <c val=\"#TooltipNumbers\">2</c> seconds, and refunds the Mana cost.<n/><n/><c val=\"#ColorViolet\">Dragonqueen: Wing Buffet</c><n/>Damage and Knockback enemies in an arc.",
+            "fullText": "Launch a fireball, Burning enemies hit for <c val=\"#TooltipNumbers\">75</c> damage over <c val=\"#TooltipNumbers\">5.5</c> seconds.<n/><n/>Hitting enemies that are already Burning deals <c val=\"#TooltipNumbers\">125</c> bonus damage upon impact, Slows them by <c val=\"#TooltipNumbers\">40%</c> decaying over <c val=\"#TooltipNumbers\">2</c> seconds, and refunds the Mana cost.<n/><n/><c val=\"#ColorViolet\">Dragonqueen: Wing Buffet</c><n/>Damage and Knockback enemies in an arc.",
             "abilityType": "E"
           }
         ],
@@ -1679,7 +1724,7 @@
             "energyText": "<s val=\"StandardTooltipDetails\">Mana: 50</s>",
             "cooldownText": "Cooldown: 50 seconds",
             "shortText": "Link Alexstrasza's Health with an ally",
-            "fullText": "Bind Alexstrasza's life force with an allied Hero. Both her and her target are healed for <c val=\"#TooltipNumbers\">480</c><c val=\"#ColorGray\">~~0.04~~</c> Health over <c val=\"#TooltipNumbers\">2</c> seconds. Afterwards, the Hero with a lower percentage of Health is healed to the same Health percentage as the other Hero.<n/><n/><c val=\"#ColorViolet\">Dragonqueen:</c> Cast range increased by <c val=\"#TooltipNumbers\">45%</c>.",
+            "fullText": "Bind Alexstrasza's life force with an allied Hero. Both her and her target are healed for <c val=\"#TooltipNumbers\">480</c> Health over <c val=\"#TooltipNumbers\">2</c> seconds. Afterwards, the Hero with a lower percentage of Health is healed to the same Health percentage as the other Hero.<n/><n/><c val=\"#ColorViolet\">Dragonqueen:</c> Cast range increased by <c val=\"#TooltipNumbers\">45%</c>.",
             "abilityType": "Heroic"
           },
           {
@@ -1691,7 +1736,7 @@
             "energyText": "<s val=\"StandardTooltipDetails\">Mana: 100</s>",
             "cooldownText": "Cooldown: 100 seconds",
             "shortText": "Rain healing and damaging fire from the sky",
-            "fullText": "After <c val=\"#TooltipNumbers\">1.25</c> seconds, take to the sky and drop <c val=\"#TooltipNumbers\">5</c> fireballs over <c val=\"#TooltipNumbers\">6</c> seconds at the position of the mouse cursor. Fireballs deal <c val=\"#TooltipNumbers\">135</c><c val=\"#ColorGray\">~~0.04~~</c> damage to enemies and heal allied Heroes for <c val=\"#TooltipNumbers\">300</c><c val=\"#ColorGray\">~~0.04~~</c> Health.<n/><n/><c val=\"#TooltipNumbers\">2</c> seconds after dropping all fireballs, Alexstrasza lands at the position of the mouse cursor.",
+            "fullText": "After <c val=\"#TooltipNumbers\">1.25</c> seconds, take to the sky and drop <c val=\"#TooltipNumbers\">5</c> fireballs over <c val=\"#TooltipNumbers\">6</c> seconds at the position of the mouse cursor. Fireballs deal <c val=\"#TooltipNumbers\">135</c> damage to enemies and heal allied Heroes for <c val=\"#TooltipNumbers\">300</c> Health.<n/><n/><c val=\"#TooltipNumbers\">2</c> seconds after dropping all fireballs, Alexstrasza lands at the position of the mouse cursor.",
             "abilityType": "Heroic"
           }
         ],
@@ -1704,7 +1749,7 @@
             "icon": "storm_ui_icon_alexstrasza_dragon_queen.png",
             "cooldownText": "Cooldown: 150 seconds",
             "shortText": "Transform into a dragon aspect with empowered Abilities",
-            "fullText": "After <c val=\"#TooltipNumbers\">1.25</c> seconds, transform into a dragon and gain <c val=\"#TooltipNumbers\">500</c><c val=\"#ColorGray\">~~0.04~~</c> Health.<n/><n/>While Dragonqueen is active, Alexstrasza's Abilities are empowered, and her Basic Attacks deal <c val=\"#TooltipNumbers\">143</c><c val=\"#ColorGray\">~~0.04~~</c> damage and heal allied Heroes for <c val=\"#TooltipNumbers\">43</c><c val=\"#ColorGray\">~~0.04~~</c> in an arc in front of her. Additionally, the duration of incoming Stuns, Roots, and Slows, is reduced by <c val=\"#TooltipNumbers\">50%</c>.<n/><n/>Lasts <c val=\"#TooltipNumbers\">15</c> seconds.",
+            "fullText": "After <c val=\"#TooltipNumbers\">1.25</c> seconds, transform into a dragon and gain <c val=\"#TooltipNumbers\">500</c> Health.<n/><n/>While Dragonqueen is active, Alexstrasza's Abilities are empowered, and her Basic Attacks deal <c val=\"#TooltipNumbers\">143</c> damage and heal allied Heroes for <c val=\"#TooltipNumbers\">43</c> in an arc in front of her. Additionally, the duration of incoming Stuns, Roots, and Slows, is reduced by <c val=\"#TooltipNumbers\">50%</c>.<n/><n/>Lasts <c val=\"#TooltipNumbers\">15</c> seconds.",
             "abilityType": "Trait"
           }
         ],
@@ -1757,7 +1802,7 @@
               "icon": "storm_ui_icon_alexstrasza_life_unbound.png",
               "cooldownText": "Cooldown: 90 seconds",
               "shortText": "Heal an ally and damage enemies",
-              "fullText": "Activate to heal an allied Hero for <c val=\"#TooltipNumbers\">15%</c> of their maximum Health and deal <c val=\"#TooltipNumbers\">200</c><c val=\"#ColorGray\">~~0.04~~</c> damage to nearby enemies.<n/><n/>Healing a Stunned, Rooted, or Silenced ally reduces Life Unbound's cooldown by <c val=\"#TooltipNumbers\">30</c> seconds.<n/><n/><c val=\"ffff8a\">Cannot be used on Alexstrasza.</c>",
+              "fullText": "Activate to heal an allied Hero for <c val=\"#TooltipNumbers\">15%</c> of their maximum Health and deal <c val=\"#TooltipNumbers\">200</c> damage to nearby enemies.<n/><n/>Healing a Stunned, Rooted, or Silenced ally reduces Life Unbound's cooldown by <c val=\"#TooltipNumbers\">30</c> seconds.<n/><n/><c val=\"ffff8a\">Cannot be used on Alexstrasza.</c>",
               "abilityType": "Active"
             }
           ]
@@ -1822,6 +1867,7 @@
             "abilityType": "Q",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 1,
             "tooltipAbilityLinkIds": [
               "AlexstraszaGiftOfLife|AlexstraszaGiftOfLife|Q"
@@ -1839,6 +1885,7 @@
             "abilityType": "W",
             "isQuest": true,
             "upgradesAbilityType": false,
+            "hasHotkey": true,
             "sort": 2,
             "tooltipAbilityLinkIds": [
               "AlexstraszaAbundance|AlexstraszaAbundance|W"
@@ -1856,6 +1903,7 @@
             "abilityType": "E",
             "isQuest": true,
             "upgradesAbilityType": false,
+            "hasHotkey": true,
             "sort": 3,
             "tooltipAbilityLinkIds": [
               "AlexstraszaFlameBuffet|AlexstraszaFlameBuffet|E"
@@ -1875,6 +1923,7 @@
             "abilityType": "W",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 1,
             "tooltipAbilityLinkIds": [
               "AlexstraszaAbundance|AlexstraszaAbundance|W"
@@ -1892,6 +1941,7 @@
             "abilityType": "E",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 2,
             "tooltipAbilityLinkIds": [
               "AlexstraszaFlameBuffet|AlexstraszaFlameBuffet|E"
@@ -1909,6 +1959,7 @@
             "abilityType": "Passive",
             "isQuest": false,
             "upgradesAbilityType": false,
+            "hasHotkey": false,
             "sort": 3
           }
         ],
@@ -1925,6 +1976,7 @@
             "abilityType": "Q",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 1,
             "tooltipAbilityLinkIds": [
               "AlexstraszaGiftOfLife|AlexstraszaGiftOfLife|Q"
@@ -1942,6 +1994,7 @@
             "abilityType": "W",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 2,
             "tooltipAbilityLinkIds": [
               "AlexstraszaAbundance|AlexstraszaAbundance|W"
@@ -1959,6 +2012,7 @@
             "abilityType": "E",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 3,
             "tooltipAbilityLinkIds": [
               "AlexstraszaFlameBuffet|AlexstraszaFlameBuffet|E"
@@ -1976,10 +2030,11 @@
             "energyText": "<s val=\"StandardTooltipDetails\">Mana: 50</s>",
             "cooldownText": "Cooldown: 50 seconds",
             "shortText": "Link Alexstrasza's Health with an ally",
-            "fullText": "Bind Alexstrasza's life force with an allied Hero. Both her and her target are healed for <c val=\"#TooltipNumbers\">480</c><c val=\"#ColorGray\">~~0.04~~</c> Health over <c val=\"#TooltipNumbers\">2</c> seconds. Afterwards, the Hero with a lower percentage of Health is healed to the same Health percentage as the other Hero.<n/><n/><c val=\"#ColorViolet\">Dragonqueen:</c> Cast range increased by <c val=\"#TooltipNumbers\">45%</c>.",
+            "fullText": "Bind Alexstrasza's life force with an allied Hero. Both her and her target are healed for <c val=\"#TooltipNumbers\">480</c> Health over <c val=\"#TooltipNumbers\">2</c> seconds. Afterwards, the Hero with a lower percentage of Health is healed to the same Health percentage as the other Hero.<n/><n/><c val=\"#ColorViolet\">Dragonqueen:</c> Cast range increased by <c val=\"#TooltipNumbers\">45%</c>.",
             "abilityType": "Heroic",
             "isQuest": false,
             "upgradesAbilityType": false,
+            "hasHotkey": true,
             "sort": 1
           },
           {
@@ -1992,10 +2047,11 @@
             "energyText": "<s val=\"StandardTooltipDetails\">Mana: 100</s>",
             "cooldownText": "Cooldown: 100 seconds",
             "shortText": "Rain healing and damaging fire from the sky",
-            "fullText": "After <c val=\"#TooltipNumbers\">1.25</c> seconds, take to the sky and drop <c val=\"#TooltipNumbers\">5</c> fireballs over <c val=\"#TooltipNumbers\">6</c> seconds at the position of the mouse cursor. Fireballs deal <c val=\"#TooltipNumbers\">135</c><c val=\"#ColorGray\">~~0.04~~</c> damage to enemies and heal allied Heroes for <c val=\"#TooltipNumbers\">300</c><c val=\"#ColorGray\">~~0.04~~</c> Health.<n/><n/><c val=\"#TooltipNumbers\">2</c> seconds after dropping all fireballs, Alexstrasza lands at the position of the mouse cursor.",
+            "fullText": "After <c val=\"#TooltipNumbers\">1.25</c> seconds, take to the sky and drop <c val=\"#TooltipNumbers\">5</c> fireballs over <c val=\"#TooltipNumbers\">6</c> seconds at the position of the mouse cursor. Fireballs deal <c val=\"#TooltipNumbers\">135</c> damage to enemies and heal allied Heroes for <c val=\"#TooltipNumbers\">300</c> Health.<n/><n/><c val=\"#TooltipNumbers\">2</c> seconds after dropping all fireballs, Alexstrasza lands at the position of the mouse cursor.",
             "abilityType": "Heroic",
             "isQuest": false,
             "upgradesAbilityType": false,
+            "hasHotkey": true,
             "sort": 2
           }
         ],
@@ -2012,6 +2068,7 @@
             "abilityType": "Passive",
             "isQuest": false,
             "upgradesAbilityType": false,
+            "hasHotkey": false,
             "sort": 1
           },
           {
@@ -2027,6 +2084,7 @@
             "abilityType": "Active",
             "isQuest": false,
             "upgradesAbilityType": false,
+            "hasHotkey": false,
             "sort": 2
           },
           {
@@ -2038,10 +2096,11 @@
             "icon": "storm_ui_icon_alexstrasza_life_unbound.png",
             "cooldownText": "Cooldown: 90 seconds",
             "shortText": "Heal an ally and damage enemies",
-            "fullText": "Activate to heal an allied Hero for <c val=\"#TooltipNumbers\">15%</c> of their maximum Health and deal <c val=\"#TooltipNumbers\">200</c><c val=\"#ColorGray\">~~0.04~~</c> damage to nearby enemies.<n/><n/>Healing a Stunned, Rooted, or Silenced ally reduces Life Unbound's cooldown by <c val=\"#TooltipNumbers\">30</c> seconds.<n/><n/><c val=\"ffff8a\">Cannot be used on Alexstrasza.</c>",
+            "fullText": "Activate to heal an allied Hero for <c val=\"#TooltipNumbers\">15%</c> of their maximum Health and deal <c val=\"#TooltipNumbers\">200</c> damage to nearby enemies.<n/><n/>Healing a Stunned, Rooted, or Silenced ally reduces Life Unbound's cooldown by <c val=\"#TooltipNumbers\">30</c> seconds.<n/><n/><c val=\"ffff8a\">Cannot be used on Alexstrasza.</c>",
             "abilityType": "Active",
             "isQuest": false,
             "upgradesAbilityType": false,
+            "hasHotkey": false,
             "sort": 3
           }
         ],
@@ -2058,6 +2117,7 @@
             "abilityType": "Q",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 1,
             "tooltipAbilityLinkIds": [
               "AlexstraszaGiftOfLife|AlexstraszaGiftOfLife|Q"
@@ -2075,6 +2135,7 @@
             "abilityType": "W",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 2,
             "tooltipAbilityLinkIds": [
               "AlexstraszaAbundance|AlexstraszaAbundance|W"
@@ -2092,6 +2153,7 @@
             "abilityType": "Trait",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 3,
             "tooltipAbilityLinkIds": [
               ":PASSIVE:|AlexstraszaDragonqueenDragonFormPassive|Trait",
@@ -2112,6 +2174,7 @@
             "abilityType": "Heroic",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 1,
             "tooltipAbilityLinkIds": [
               "AlexstraszaLifebinder|AlexstraszaLifebinder|Heroic"
@@ -2132,6 +2195,7 @@
             "abilityType": "Heroic",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 2,
             "tooltipAbilityLinkIds": [
               "AlexstraszaCleansingFlame|AlexstraszaCleansingFlame|Heroic",
@@ -2153,6 +2217,7 @@
             "abilityType": "Trait",
             "isQuest": false,
             "upgradesAbilityType": true,
+            "hasHotkey": true,
             "sort": 3,
             "tooltipAbilityLinkIds": [
               ":PASSIVE:|AlexstraszaDragonqueenDragonFormPassive|Trait",
@@ -2172,6 +2237,7 @@
             "abilityType": "Active",
             "isQuest": false,
             "upgradesAbilityType": false,
+            "hasHotkey": false,
             "sort": 4
           }
         ]
@@ -2255,7 +2321,7 @@
                 "icon": "storm_ui_icon_alexstrasza_wing_buffet.png",
                 "cooldownText": "Cooldown: 4 seconds",
                 "shortText": "Damage, Knockback, and Slow enemies",
-                "fullText": "Deal <c val=\"#TooltipNumbers\">150</c><c val=\"#ColorGray\">~~0.04~~</c> damage to enemies in an area, knocking them back and Slowing them by <c val=\"#TooltipNumbers\">50%</c> for <c val=\"#TooltipNumbers\">3</c> seconds.",
+                "fullText": "Deal <c val=\"#TooltipNumbers\">150</c> damage to enemies in an area, knocking them back and Slowing them by <c val=\"#TooltipNumbers\">50%</c> for <c val=\"#TooltipNumbers\">3</c> seconds.",
                 "abilityType": "E"
               }
             ],
@@ -2269,7 +2335,7 @@
                 "energyText": "<s val=\"StandardTooltipDetails\">Mana: 50</s>",
                 "cooldownText": "Cooldown: 50 seconds",
                 "shortText": "Link Alexstrasza's Health with an ally",
-                "fullText": "Bind Alexstrasza's life force with an allied Hero. Both her and her target are healed for <c val=\"#TooltipNumbers\">480</c><c val=\"#ColorGray\">~~0.04~~</c> Health over <c val=\"#TooltipNumbers\">2</c> seconds. Afterwards, the Hero with a lower percentage of Health is healed to the same Health percentage as the other Hero.<n/><n/><c val=\"#ColorViolet\">Dragonqueen:</c> Cast range increased by <c val=\"#TooltipNumbers\">45%</c>.",
+                "fullText": "Bind Alexstrasza's life force with an allied Hero. Both her and her target are healed for <c val=\"#TooltipNumbers\">480</c> Health over <c val=\"#TooltipNumbers\">2</c> seconds. Afterwards, the Hero with a lower percentage of Health is healed to the same Health percentage as the other Hero.<n/><n/><c val=\"#ColorViolet\">Dragonqueen:</c> Cast range increased by <c val=\"#TooltipNumbers\">45%</c>.",
                 "abilityType": "Heroic"
               },
               {
@@ -2281,7 +2347,7 @@
                 "energyText": "<s val=\"StandardTooltipDetails\">Mana: 100</s>",
                 "cooldownText": "Cooldown: 100 seconds",
                 "shortText": "Rain healing and damaging fire from the sky",
-                "fullText": "Take to the sky and drop <c val=\"#TooltipNumbers\">5</c> fireballs over <c val=\"#TooltipNumbers\">6</c> seconds at the position of the mouse cursor. Fireballs deal <c val=\"#TooltipNumbers\">135</c><c val=\"#ColorGray\">~~0.04~~</c> damage to enemies and heal allied Heroes for <c val=\"#TooltipNumbers\">300</c><c val=\"#ColorGray\">~~0.04~~</c> Health.<n/><n/><c val=\"#TooltipNumbers\">2</c> seconds after dropping all fireballs, Alexstrasza lands at the position of the mouse cursor.",
+                "fullText": "Take to the sky and drop <c val=\"#TooltipNumbers\">5</c> fireballs over <c val=\"#TooltipNumbers\">6</c> seconds at the position of the mouse cursor. Fireballs deal <c val=\"#TooltipNumbers\">135</c> damage to enemies and heal allied Heroes for <c val=\"#TooltipNumbers\">300</c> Health.<n/><n/><c val=\"#TooltipNumbers\">2</c> seconds after dropping all fireballs, Alexstrasza lands at the position of the mouse cursor.",
                 "abilityType": "Heroic"
               }
             ],
@@ -2293,7 +2359,7 @@
                 "name": "Dragonqueen",
                 "icon": "storm_ui_icon_alexstrasza_dragon_queen.png",
                 "shortText": "Transform into a dragon aspect with empowered Abilities",
-                "fullText": "Alexstrasza has transformed into a powerful dragon aspect, gaining <c val=\"#TooltipNumbers\">500</c><c val=\"#ColorGray\">~~0.04~~</c> Health, resistance to disabling effects, and empowered Basic Attacks and Abilities.",
+                "fullText": "Alexstrasza has transformed into a powerful dragon aspect, gaining <c val=\"#TooltipNumbers\">500</c> Health, resistance to disabling effects, and empowered Basic Attacks and Abilities.",
                 "abilityType": "Trait"
               }
             ],

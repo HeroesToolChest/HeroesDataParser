@@ -4,6 +4,8 @@ namespace HeroesDataParser.Infrastructure.Commands.GameStringTextCommands;
 
 public class GameStringTextFormatService : IGameStringTextUpdateService
 {
+    private const string GameStringTextPropertyName = "gameStringText";
+
     private readonly ILogger<GameStringTextFormatService> _logger;
     private readonly GameStringTextFormatOptions _options;
     private readonly IAnsiConsole _console;
@@ -28,108 +30,99 @@ public class GameStringTextFormatService : IGameStringTextUpdateService
     {
         SetSerializationOptions();
 
-        FileStream fileStream = File.OpenRead(_options.FilePath);
-        JsonDocument jsonDocument = await JsonDocument.ParseAsync(fileStream);
+        // the file is closed by now, so it can be overwritten
+        using JsonDocument? jsonDocument = await GetJsonDocument();
+        if (jsonDocument is null || !IsObject(jsonDocument))
+            return false;
 
-        try
+        ItemsType? itemsType = GetItemsType(jsonDocument);
+        if (itemsType is null)
+            return false;
+
+        if (itemsType == ItemsType.Data && jsonDocument.IsAbilLinkData())
         {
-            ItemsType? itemsType = GetItemsType(jsonDocument);
-            if (itemsType is null)
-                return false;
+            _logger.LogInformation("The provided data file is ability link data, which has no gamestrings");
+            _console.MarkupLine("The provided data file is ability link data, no gamestrings to update");
+            return true;
+        }
 
-            if (itemsType == ItemsType.Data && jsonDocument.IsAbilLinkData())
+        // the gamestrings are already extracted, so there is nothing to format
+        if (itemsType == ItemsType.Data && !ValidateLocalizedText(jsonDocument))
+            return true;
+
+        if (!HasGameStringTextProperty(jsonDocument))
+            return false;
+
+        if (itemsType == ItemsType.Data)
+        {
+            RootJsonDataElement rootJsonDataElement = await UpdateDataFile(jsonDocument);
+
+            using FileStream stream = GetNewFileStream();
+            await JsonSerializer.SerializeAsync(stream, rootJsonDataElement, _jsonSerializerOptions);
+
+            if (_options.IsNewFile)
             {
-                _logger.LogInformation("The provided data file is ability link data, which has no gamestrings");
-                _console.MarkupLine("The provided data file is ability link data, no gamestrings to update");
-                return true;
-            }
-
-            if (itemsType == ItemsType.Data)
-            {
-                RootJsonDataElement? rootJsonDataElement = await UpdateDataFile(jsonDocument);
-
-                // the gamestrings are already extracted, so there is nothing to format
-                if (rootJsonDataElement is null)
-                    return true;
-
-                fileStream.Dispose();
-                jsonDocument.Dispose();
-
-                using FileStream stream = GetNewFileStream();
-                await JsonSerializer.SerializeAsync(stream, rootJsonDataElement, _jsonSerializerOptions);
-
-                if (_options.IsNewFile)
-                {
-                    _logger.LogInformation("New formatted data file created at {OutputFilePath}", _options.OutputFilePath);
-                    _console.MarkupInterpolated($"New formatted data file created at {_options.OutputFilePath}");
-                }
-                else
-                {
-                    _logger.LogInformation("Updated formatted data file at {OutputFilePath}", _options.OutputFilePath);
-                    _console.MarkupInterpolated($"Updated formatted data file at {_options.OutputFilePath}");
-                }
-            }
-            else if (itemsType == ItemsType.GameStrings)
-            {
-                RootJsonGameStringElement rootJsonGameStringElement = await UpdateGameStringsFile(jsonDocument);
-
-                fileStream.Dispose();
-                jsonDocument.Dispose();
-
-                using FileStream stream = GetNewFileStream();
-                await JsonSerializer.SerializeAsync(stream, rootJsonGameStringElement, _jsonSerializerOptions);
-
-                if (_options.IsNewFile)
-                {
-                    _logger.LogInformation("New formatted gamestring file created at {OutputFilePath}", _options.OutputFilePath);
-                    _console.MarkupInterpolated($"New formatted gamestring file created at {_options.OutputFilePath}");
-                }
-                else
-                {
-                    _logger.LogInformation("Updated formatted gamestring file at {OutputFilePath}", _options.OutputFilePath);
-                    _console.MarkupInterpolated($"Updated formatted gamestring file at {_options.OutputFilePath}");
-                }
+                _logger.LogInformation("New formatted data file created at {OutputFilePath}", _options.OutputFilePath);
+                _console.MarkupInterpolated($"New formatted data file created at {_options.OutputFilePath}");
             }
             else
             {
-                _logger.LogError("Unsupported itemsType: {ItemsType}", itemsType);
-                _console.MarkupLine($"[red]Unsupported itemsType: {itemsType}[/]");
-
-                return false;
+                _logger.LogInformation("Updated formatted data file at {OutputFilePath}", _options.OutputFilePath);
+                _console.MarkupInterpolated($"Updated formatted data file at {_options.OutputFilePath}");
             }
-
-            return true;
         }
-        finally
+        else if (itemsType == ItemsType.GameStrings)
         {
-            fileStream?.Dispose();
-            jsonDocument?.Dispose();
+            RootJsonGameStringElement rootJsonGameStringElement = await UpdateGameStringsFile(jsonDocument);
+
+            using FileStream stream = GetNewFileStream();
+            await JsonSerializer.SerializeAsync(stream, rootJsonGameStringElement, _jsonSerializerOptions);
+
+            if (_options.IsNewFile)
+            {
+                _logger.LogInformation("New formatted gamestring file created at {OutputFilePath}", _options.OutputFilePath);
+                _console.MarkupInterpolated($"New formatted gamestring file created at {_options.OutputFilePath}");
+            }
+            else
+            {
+                _logger.LogInformation("Updated formatted gamestring file at {OutputFilePath}", _options.OutputFilePath);
+                _console.MarkupInterpolated($"Updated formatted gamestring file at {_options.OutputFilePath}");
+            }
         }
+        else
+        {
+            _logger.LogError("Unsupported itemsType: {ItemsType}", itemsType);
+            _console.MarkupLine($"[red]Unsupported itemsType: {itemsType}[/]");
+
+            return false;
+        }
+
+        return true;
     }
 
-    private async Task<RootJsonDataElement?> UpdateDataFile(JsonDocument jsonDocument)
+    // the values can only change if the names are preserved, as otherwise there are no hlt-name attributes to remove
+    private static void UpdateFontVars(FontVars fontVars, GameStringTextHltRemoveMode removeMode)
+    {
+        if (removeMode == GameStringTextHltRemoveMode.None || !fontVars.Preserved)
+            return;
+
+        fontVars.Preserved = false;
+
+        if (removeMode == GameStringTextHltRemoveMode.RemoveAndUndo)
+            fontVars.Replaced = false;
+    }
+
+    private async Task<RootJsonDataElement> UpdateDataFile(JsonDocument jsonDocument)
     {
         MetaDataProperties metaDataProperties = jsonDocument.RootElement.GetProperty(ElementConstants.RootMetaPropertyName).Deserialize<MetaDataProperties>(_jsonSerializerOptions)!;
-        if (!ValidateLocalizedText(metaDataProperties))
-            return null;
-
         metaDataProperties.GameStringTextProperties!.GameStringTextType = _options.GameStringTextType;
 
         // otherwise it stays the same, since formatting can't add the level expressions
         if (_options.RemoveLevelExpressions)
             metaDataProperties.GameStringTextProperties.HasLevelExpressions = false;
 
-        if (_options.GameStringTextHltConstantRemoveMode != GameStringTextHltRemoveMode.None)
-        {
-            metaDataProperties.GameStringTextProperties.ConstantVars.Replaced = GetReplaceFontConstantVarsValue();
-            metaDataProperties.GameStringTextProperties.ConstantVars.Preserved = GetPreserveFontConstantVarsValue();
-        }
-
-        if (_options.GameStringTextHltStyleRemoveMode != GameStringTextHltRemoveMode.None)
-        {
-            metaDataProperties.GameStringTextProperties.StyleVars.Replaced = GetReplaceFontStylesVarsValue();
-            metaDataProperties.GameStringTextProperties.StyleVars.Preserved = GetPreserveFontStyleVars();
-        }
+        UpdateFontVars(metaDataProperties.GameStringTextProperties.ConstantVars, _options.GameStringTextHltConstantRemoveMode);
+        UpdateFontVars(metaDataProperties.GameStringTextProperties.StyleVars, _options.GameStringTextHltStyleRemoveMode);
 
         SortedDictionary<string, object> itemObjects = new(StringComparer.Ordinal);
         Type elementType = DataDocument.Load(jsonDocument).ElementType;
@@ -162,31 +155,52 @@ public class GameStringTextFormatService : IGameStringTextUpdateService
         if (_options.RemoveLevelExpressions)
             rootJsonGameStringElement.MetaGameStringProperties.GameStringTextProperties.HasLevelExpressions = false;
 
-        if (_options.GameStringTextHltConstantRemoveMode != GameStringTextHltRemoveMode.None)
-        {
-            rootJsonGameStringElement.MetaGameStringProperties.GameStringTextProperties.ConstantVars.Replaced = GetReplaceFontConstantVarsValue();
-            rootJsonGameStringElement.MetaGameStringProperties.GameStringTextProperties.ConstantVars.Preserved = GetPreserveFontConstantVarsValue();
-        }
-
-        if (_options.GameStringTextHltStyleRemoveMode != GameStringTextHltRemoveMode.None)
-        {
-            rootJsonGameStringElement.MetaGameStringProperties.GameStringTextProperties.StyleVars.Replaced = GetReplaceFontStylesVarsValue();
-            rootJsonGameStringElement.MetaGameStringProperties.GameStringTextProperties.StyleVars.Preserved = GetPreserveFontStyleVars();
-        }
+        UpdateFontVars(rootJsonGameStringElement.MetaGameStringProperties.GameStringTextProperties.ConstantVars, _options.GameStringTextHltConstantRemoveMode);
+        UpdateFontVars(rootJsonGameStringElement.MetaGameStringProperties.GameStringTextProperties.StyleVars, _options.GameStringTextHltStyleRemoveMode);
 
         return rootJsonGameStringElement;
     }
 
-    private bool GetReplaceFontConstantVarsValue()
+    private async Task<JsonDocument?> GetJsonDocument()
     {
-        return _options.GameStringTextHltConstantRemoveMode == GameStringTextHltRemoveMode.Remove;
+        using FileStream fileStream = File.OpenRead(_options.FilePath);
+
+        try
+        {
+            return await JsonDocument.ParseAsync(fileStream);
+        }
+        catch (JsonException ex)
+        {
+            _logger.LogError(ex, "Failed to parse JSON file from {FilePath}", _options.FilePath);
+            _console.MarkupLineInterpolated($"[red]Failed to parse JSON file from {_options.FilePath}[/]");
+            return null;
+        }
     }
 
-    private bool GetReplaceFontStylesVarsValue() => _options.GameStringTextHltStyleRemoveMode == GameStringTextHltRemoveMode.Remove;
+    private bool IsObject(JsonDocument jsonDocument)
+    {
+        if (jsonDocument.RootElement.ValueKind == JsonValueKind.Object)
+            return true;
 
-    private bool GetPreserveFontConstantVarsValue() => _options.GameStringTextHltConstantRemoveMode != GameStringTextHltRemoveMode.Remove && _options.GameStringTextHltConstantRemoveMode != GameStringTextHltRemoveMode.RemoveAndUndo;
+        _logger.LogError("Not a data or gamestring file, the root is {ValueKind}", jsonDocument.RootElement.ValueKind);
+        _console.MarkupLine("[red]Not a data or gamestring file[/]");
 
-    private bool GetPreserveFontStyleVars() => _options.GameStringTextHltStyleRemoveMode != GameStringTextHltRemoveMode.Remove && _options.GameStringTextHltStyleRemoveMode != GameStringTextHltRemoveMode.RemoveAndUndo;
+        // a JSON patch file is an array of operations
+        if (jsonDocument.RootElement.ValueKind == JsonValueKind.Array)
+            _console.MarkupLine("[red]If it is a JSON patch file, create the full file first with the json-patch apply command[/]");
+
+        return false;
+    }
+
+    private bool HasGameStringTextProperty(JsonDocument jsonDocument)
+    {
+        if (jsonDocument.RootElement.GetProperty(ElementConstants.RootMetaPropertyName).TryGetProperty(GameStringTextPropertyName, out JsonElement element) && element.ValueKind == JsonValueKind.Object)
+            return true;
+
+        _logger.LogError("Missing '{PropertyName}' property in '{MetaPropertyName}'", GameStringTextPropertyName, ElementConstants.RootMetaPropertyName);
+        _console.MarkupLine($"[red]Missing '{GameStringTextPropertyName}' property in '{ElementConstants.RootMetaPropertyName}'[/]");
+        return false;
+    }
 
     private ItemsType? GetItemsType(JsonDocument jsonDocument)
     {
@@ -209,8 +223,10 @@ public class GameStringTextFormatService : IGameStringTextUpdateService
         return metaProperties.ItemsType;
     }
 
-    private bool ValidateLocalizedText(MetaDataProperties metaDataProperties)
+    private bool ValidateLocalizedText(JsonDocument jsonDocument)
     {
+        MetaDataProperties metaDataProperties = jsonDocument.RootElement.GetProperty(ElementConstants.RootMetaPropertyName).Deserialize<MetaDataProperties>(_jsonSerializerOptions)!;
+
         if (metaDataProperties.LocalizedText == LocalizedText.Extracted)
         {
             _logger.LogInformation("'{PropertyName}' value in JSON is '{LocalizedTextOption}'", ElementConstants.LocalizedTextPropertyName, LocalizedTextOption.Extract);

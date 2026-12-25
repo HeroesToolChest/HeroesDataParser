@@ -42,6 +42,100 @@ public class GameStringTextFormatServiceTests
     }
 
     [TestMethod]
+    [DataRow("not json", "Failed to parse JSON file")]
+    [DataRow("", "Failed to parse JSON file")]
+    [DataRow("[{\"op\":\"replace\",\"path\":\"/a\",\"value\":1}]", "json-patch apply")]
+    [DataRow("1", "Not a data or gamestring file")]
+    [DataRow("{\"meta\":{\"itemsType\":\"Data\",\"dataType\":\"BannerData\"},\"items\":{}}", "Missing 'gameStringText' property")]
+    [DataRow("{\"meta\":{\"itemsType\":\"GameStrings\"},\"items\":{}}", "Missing 'gameStringText' property")]
+    public async Task FormatGameStringText_InvalidFile_ReturnsFalse(string fileText, string expected)
+    {
+        // arrange
+        string testDirectory = Directory.CreateDirectory(Path.Combine(TestConstants.TestDirectory, nameof(FormatGameStringText_InvalidFile_ReturnsFalse), Guid.NewGuid().ToString())).FullName;
+        string inputFilePath = Path.Combine(testDirectory, "input.json");
+        string outputFileDirectory = Path.Combine(testDirectory, "output");
+        File.WriteAllText(inputFilePath, fileText);
+
+        _console.Profile.Width = 1000; // so the text is not wrapped
+        _options.Value.Returns(new GameStringTextFormatOptions()
+        {
+            GameStringTextType = GameStringTextType.PlainText,
+            FilePath = inputFilePath,
+            OutputDirectory = outputFileDirectory,
+        });
+
+        _jsonSerializerOptionService.GeneralJsonSerializerOptions.Returns(JsonGeneralSerializerOptions.GetGeneralJsonSerializerOptions());
+
+        GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
+
+        // act
+        bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
+
+        // assert
+        isSuccessful.Should().BeFalse();
+        _console.Output.Should().Contain(expected);
+        Directory.Exists(outputFileDirectory).Should().BeFalse();
+    }
+
+    // the meta values must match the text, so they only change if there are hlt-name attributes to remove
+    [TestMethod]
+    [DataRow(false, false, GameStringTextHltRemoveMode.None, false, false)]
+    [DataRow(false, false, GameStringTextHltRemoveMode.Remove, false, false)]
+    [DataRow(false, false, GameStringTextHltRemoveMode.RemoveAndUndo, false, false)]
+    [DataRow(true, false, GameStringTextHltRemoveMode.None, true, false)]
+    [DataRow(true, false, GameStringTextHltRemoveMode.Remove, true, false)]
+    [DataRow(true, false, GameStringTextHltRemoveMode.RemoveAndUndo, true, false)]
+    [DataRow(true, true, GameStringTextHltRemoveMode.None, true, true)]
+    [DataRow(true, true, GameStringTextHltRemoveMode.Remove, true, false)]
+    [DataRow(true, true, GameStringTextHltRemoveMode.RemoveAndUndo, false, false)]
+    public async Task FormatGameStringText_HltRemoveMode_MetaMatchesText(bool replaced, bool preserved, GameStringTextHltRemoveMode mode, bool expectedReplaced, bool expectedPreserved)
+    {
+        // arrange
+        string testDirectory = Directory.CreateDirectory(Path.Combine(TestConstants.TestDirectory, nameof(FormatGameStringText_HltRemoveMode_MetaMatchesText), Guid.NewGuid().ToString())).FullName;
+        string outputFileDirectory = Path.Combine(testDirectory, "output");
+        string vars = $$$"""{"replaced":{{{(replaced ? "true" : "false")}}},"preserved":{{{(preserved ? "true" : "false")}}}}""";
+        string gameStringText = $$$"""{"locale":"ENUS","textType":"RawText","hasLevelExpressions":false,"constantVars":{{{vars}}},"styleVars":{{{vars}}}}""";
+        (string FileName, string Text)[] files =
+        [
+            ("data.json", $$$"""{"meta":{"itemsType":"Data","dataType":"BannerData","localizedText":"None","gameStringText":{{{gameStringText}}}},"items":{}}"""),
+            ("gamestrings.json", $$$"""{"meta":{"itemsType":"GameStrings","gameStringText":{{{gameStringText}}}},"items":{}}"""),
+        ];
+
+        _jsonSerializerOptionService.GeneralJsonSerializerOptions.Returns(JsonGeneralSerializerOptions.GetGeneralJsonSerializerOptions());
+
+        foreach ((string fileName, string text) in files)
+        {
+            File.WriteAllText(Path.Combine(testDirectory, fileName), text);
+
+            _options.Value.Returns(new GameStringTextFormatOptions()
+            {
+                GameStringTextType = GameStringTextType.RawText,
+                GameStringTextHltConstantRemoveMode = mode,
+                GameStringTextHltStyleRemoveMode = mode,
+                FilePath = Path.Combine(testDirectory, fileName),
+                OutputDirectory = outputFileDirectory,
+            });
+
+            GameStringTextFormatService gameStringTextFormatService = new(_logger, _options, _console, _jsonSerializerOptionService);
+
+            // act
+            bool isSuccessful = await gameStringTextFormatService.FormatGameStringText();
+
+            // assert
+            isSuccessful.Should().BeTrue();
+
+            using JsonDocument jsonDocument = JsonDocument.Parse(File.ReadAllText(Path.Combine(outputFileDirectory, fileName)));
+            JsonElement resultElement = jsonDocument.RootElement.GetProperty("meta").GetProperty("gameStringText");
+
+            foreach (string propertyName in new[] { "constantVars", "styleVars" })
+            {
+                resultElement.GetProperty(propertyName).GetProperty("replaced").GetBoolean().Should().Be(expectedReplaced, $"{fileName} {propertyName}");
+                resultElement.GetProperty(propertyName).GetProperty("preserved").GetBoolean().Should().Be(expectedPreserved, $"{fileName} {propertyName}");
+            }
+        }
+    }
+
+    [TestMethod]
     public async Task FormatGameStringText_AbilLinkDataFile_NoGameStringsToUpdate()
     {
         // arrange
@@ -304,7 +398,7 @@ public class GameStringTextFormatServiceTests
         File.Exists(newOutputFile).Should().BeTrue();
 
         string newFileContent = File.ReadAllText(newOutputFile);
-        string comparedToText = File.ReadAllText(Path.Combine("TestJsonFiles", "GameStringTextFormat", "herodata_97039_enus_plaintext_to_coloredtext_rc_rs.json")).ReplaceLineEndings("\n");
+        string comparedToText = File.ReadAllText(Path.Combine("TestJsonFiles", "GameStringTextFormat", "herodata_97039_enus_plaintext_to_coloredtext.json")).ReplaceLineEndings("\n");
 
         newFileContent.Should().BeEquivalentTo(comparedToText);
     }
@@ -343,7 +437,7 @@ public class GameStringTextFormatServiceTests
         File.Exists(newOutputFile).Should().BeTrue();
 
         string newFileContent = File.ReadAllText(newOutputFile);
-        string comparedToText = File.ReadAllText(Path.Combine("TestJsonFiles", "GameStringTextFormat", "herodata_97039_enus_rawtext_to_coloredtext_rs.json")).ReplaceLineEndings("\n");
+        string comparedToText = File.ReadAllText(Path.Combine("TestJsonFiles", "GameStringTextFormat", "herodata_97039_enus_rawtext_to_coloredtext.json")).ReplaceLineEndings("\n");
 
         newFileContent.Should().BeEquivalentTo(comparedToText);
     }
