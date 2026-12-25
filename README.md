@@ -110,8 +110,11 @@ OPTIONS:
     -v, --version                                        Prints version information
     -s, --storage-path <PATH>                            Path to the Heroes of the Storm directory or an already extracted mods directory
         --download-ptr                                   Download from the PTR server instead of live (online storage-type only)
+        --heroes-version                                 Display the Heroes of the Storm version
     -e, --extractor <EXTRACTOR>               Hero       Extractors to enable, add :i or :images to enable image extraction (can be specified multiple times)
     -l, --localization <LOCALE>               enUS       Locales for gamestrings to process (can be specified multiple times)
+    -o, --output-path <PATH>                             Output directory for created files (defaults to current directory)
+        --no-indent                                      Disable indentation in output JSON files
     -g, --gamestring-text <FORMAT>            RawText    Format of the gamestrings
         --gs-replace-constant-vars                       Replace constant variables in gamestrings with color hex values
         --gs-replace-style-vars                          Replace font style variables in gamestrings with color hex values
@@ -123,17 +126,14 @@ OPTIONS:
         --map-specific-json-output <TYPE>     Patch      Action to handle map-specific JSON file creation
         --map-specific-empty-patch                       Allow map-specific patch files without item changes to be created
         --map-specific-empty-directories                 Allow empty map-specific directories to be created
-        --custom-configs                                 Display loaded custom config files
         --map-details                                    Display every step of each map instead of one line per map
-        --no-indent                                      Disable indentation in output JSON files
+        --set-heroes-version <VERSION>                   Manually set the Heroes of the Storm version as major.minor.revision.build[_ptr] (e.g. 1.2.3.4 or 1.2.3.4_ptr)
+        --custom-configs                                 Display loaded custom config files
     -t, --threads <NUMBER>                    -1         Number of threads for data parsing and image writing (defaults to max processors)
         --http-timeout <SECONDS>              15         Timeout in seconds for HTTP requests, 0 for infinite timeout
         --no-cdn-cache                                   Disable keeping downloaded files in the cdn-cache directory, so every file is downloaded again (online storage-type only)
         --cdn-cache-max-size <SIZE>                      Most MiB (1024 x 1024 bytes) the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit (online storage-type only)
         --cdn-cache-max-unused-days <DAYS>               Days a file in the cdn-cache directory can go unused before it is deleted, 0 for no limit (online storage-type only)
-    -o, --output-path <PATH>                             Output directory for created files (defaults to current directory)
-        --set-heroes-version <VERSION>                   Manually set the Heroes of the Storm version as major.minor.revision.build[_ptr] (e.g. 1.2.3.4 or 1.2.3.4_ptr)
-        --heroes-version                                 Display the Heroes of the Storm version
 
 COMMANDS:
     casc-extract <storage-type>    Extract data files from a Heroes of the Storm directory or from online
@@ -465,6 +465,23 @@ To create a directory for every map, even if it would be empty, use the `--map-s
 
 ***
 
+### --set-heroes-version
+Sets the version to use instead of the version of the loaded storage. Its main purpose is to choose which of the app's custom configuration files (in `config-files/custom`) are used for parsing. The format is `major.minor.revision.build`, with `_ptr` added to the end for a PTR version (e.g. `1.2.3.4` or `1.2.3.4_ptr`).
+
+A custom configuration file can have a build number in its name, such as `Deathwing_96216.xml`. For each set of files with the same name, one is selected by the build number of the version:
+- The file with the same build number, otherwise the one with the closest lower build number.
+- If the build number is lower than all of the files, the one with the lowest build number.
+- If the build number is higher than all of the files, the one without a build number, such as `Deathwing.xml`.
+
+This does not change which game data is loaded, so the results may be incorrect if the selected files do not match the game data. The version is also saved in the created JSON files, and its build number is used in the file names.
+
+Example of using the custom configuration files for build 96216, with `--custom-configs` to display which files were loaded:
+```
+game -s "E:\Games\Heroes of the Storm" -e hero --set-heroes-version 2.55.15.96216_ptr --custom-configs
+```
+
+***
+
 ### --no-cdn-cache, --cdn-cache-max-size, --cdn-cache-max-unused-days
 These options can only be used with the `online` storage type. The downloaded files are kept in the `cdn-cache` directory (see [Logs and CDN Cache](#logs-and-cdn-cache)), so later runs only download the files that are not already there.
 
@@ -481,23 +498,6 @@ To clear the cache, delete the `cdn-cache` directory.
 Example of keeping the cache under 2 GiB:
 ```
 online -e hero --cdn-cache-max-size 2048
-```
-
-***
-
-### --set-heroes-version
-Sets the version to use instead of the version of the loaded storage. Its main purpose is to choose which of the app's custom configuration files (in `config-files/custom`) are used for parsing. The format is `major.minor.revision.build`, with `_ptr` added to the end for a PTR version (e.g. `1.2.3.4` or `1.2.3.4_ptr`).
-
-A custom configuration file can have a build number in its name, such as `Deathwing_96216.xml`. For each set of files with the same name, one is selected by the build number of the version:
-- The file with the same build number, otherwise the one with the closest lower build number.
-- If the build number is lower than all of the files, the one with the lowest build number.
-- If the build number is higher than all of the files, the one without a build number, such as `Deathwing.xml`.
-
-This does not change which game data is loaded, so the results may be incorrect if the selected files do not match the game data. The version is also saved in the created JSON files, and its build number is used in the file names.
-
-Example of using the custom configuration files for build 96216, with `--custom-configs` to display which files were loaded:
-```
-game -s "E:\Games\Heroes of the Storm" -e hero --set-heroes-version 2.55.15.96216_ptr --custom-configs
 ```
 
 ## Commands
@@ -519,6 +519,7 @@ OPTIONS:
         --download-ptr                                   Download from the PTR server instead of live (online storage-type only)
     -i, --include-filter <PATTERN>            **/*       Glob pattern to include file paths for extraction (can be specified multiple times)
     -e, --exclude-filter <PATTERN>                       Glob pattern to exclude file paths from extraction (can be specified multiple times)
+    -o, --output-path <PATH>                             Output directory for extracted files (defaults to current directory)
         --flatten                                        Extract all files into a single directory instead of preserving the directory structure
         --duplicates <MODE>                              How to handle duplicate file names (--flatten option only, defaults to error)
     -c, --concurrency <NUMBER>                -1         Number of files extracted at a time (defaults to max processors, or 16 for online)
@@ -526,7 +527,6 @@ OPTIONS:
         --no-cdn-cache                                   Disable keeping downloaded files in the cdn-cache directory, so every file is downloaded again (online storage-type only)
         --cdn-cache-max-size <SIZE>                      Most MiB (1024 x 1024 bytes) the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit (online storage-type only)
         --cdn-cache-max-unused-days <DAYS>               Days a file in the cdn-cache directory can go unused before it is deleted, 0 for no limit (online storage-type only)
-    -o, --output-path <PATH>                             Output directory for extracted files (defaults to current directory)
 ```
 `-s, --storage-path` is required if the `storage-type` argument is set to `game`.
 
