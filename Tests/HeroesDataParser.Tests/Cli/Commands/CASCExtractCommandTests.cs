@@ -252,10 +252,58 @@ public class CASCExtractCommandTests
         cascExtractOptions.StorageLoad.Type.Should().Be(StorageType.Game);
         cascExtractOptions.StorageLoad.Path.Should().Be(Path.GetFullPath("TestXmlFiles"));
         cascExtractOptions.StorageLoad.Ptr.Should().BeFalse();
+        cascExtractOptions.StorageLoad.DownloadMissing.Should().BeTrue();
         cascExtractOptions.IncludeFilters.Should().ContainSingle().And.Contain(CASCExtractSettings.AllIncludePattern);
         cascExtractOptions.ExcludeFilters.Should().BeEmpty();
         cascExtractOptions.Concurrency.Should().Be(-1);
         cascExtractOptions.OutputDirectory.Should().Be(Path.GetFullPath("TestXmlFiles"));
+    }
+
+    [TestMethod]
+    public async Task CASCExtractCommand_NoDownloadMissingOption_DisablesDownloadMissing()
+    {
+        // arrange
+        CASCExtractOptions cascExtractOptions = new();
+        _options.Value.Returns(cascExtractOptions);
+        _httpClientOptions.Value.Returns(new HttpClientOptions());
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<CASCExtractCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            "game",
+            "-s", "TestXmlFiles",
+            "--no-download-missing",
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        await AssertCommandSuccessful(result);
+
+        cascExtractOptions.StorageLoad.DownloadMissing.Should().BeFalse();
+        result.Context!.Remaining.Parsed.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public void CASCExtractCommand_NoDownloadMissingOptionForOnlineStorage_ReturnsError()
+    {
+        // arrange
+        CommandAppTester app = new();
+        app.SetDefaultCommand<CASCExtractCommand>();
+
+        // act
+        CommandAppResult result = app.Run(
+        [
+            "online",
+            "--no-download-missing",
+        ]);
+
+        // assert
+        result.ExitCode.Should().Be(-1);
+        result.Output.Should().Contain("--no-download-missing is only valid when storage-type is 'game'");
     }
 
     [TestMethod]
@@ -289,6 +337,7 @@ public class CASCExtractCommandTests
         cascExtractOptions.StorageLoad.Type.Should().Be(StorageType.Online);
         cascExtractOptions.StorageLoad.Path.Should().BeNull();
         cascExtractOptions.StorageLoad.Ptr.Should().BeTrue();
+        cascExtractOptions.StorageLoad.DownloadMissing.Should().BeFalse();
         cascExtractOptions.IncludeFilters.Should().ContainSingle().And.Contain(CASCExtractSettings.AllIncludePattern);
         cascExtractOptions.Concurrency.Should().Be(-1);
         cascExtractOptions.OutputDirectory.Should().Be(Path.GetFullPath("TestXmlFiles"));
@@ -669,7 +718,7 @@ public class CASCExtractCommandTests
     [DataRow("--no-cdn-cache")]
     [DataRow("--cdn-cache-max-size", "100")]
     [DataRow("--cdn-cache-max-unused-days", "10")]
-    public void CASCExtractCommand_CDNCacheOptionForGameStorage_ReturnsError(string option, string? value = null)
+    public void CASCExtractCommand_CDNCacheOptionWithNoDownloadMissing_ReturnsError(string option, string? value = null)
     {
         // arrange
         CommandAppTester app = new();
@@ -679,13 +728,14 @@ public class CASCExtractCommandTests
         CommandAppResult result = app.Run(
         [
             "game", "--storage-path", "TestXmlFiles",
+            "--no-download-missing",
             option,
             .. value is null ? Array.Empty<string>() : [value],
         ]);
 
         // assert
         result.ExitCode.Should().Be(-1);
-        result.Output.Should().Contain($"{option} is only valid when storage-type is 'online'");
+        result.Output.Should().Contain($"{option} cannot be used with --no-download-missing");
     }
 
     [TestMethod]
@@ -732,7 +782,9 @@ public class CASCExtractCommandTests
     }
 
     [TestMethod]
-    public async Task CASCExtractCommand_NoCDNCacheOption_DisablesCDNCache()
+    [DataRow("online")]
+    [DataRow("game", "-s", "TestXmlFiles")]
+    public async Task CASCExtractCommand_NoCDNCacheOption_DisablesCDNCache(params string[] storageArguments)
     {
         // arrange
         CDNCacheOptions cdnCacheOptions = new();
@@ -747,7 +799,7 @@ public class CASCExtractCommandTests
         // act
         CommandAppResult result = await app.RunAsync(
         [
-            "online",
+            .. storageArguments,
             "--no-cdn-cache",
         ],
         TestContext.CancellationToken);
@@ -759,9 +811,10 @@ public class CASCExtractCommandTests
     }
 
     [TestMethod]
-    [DataRow(0, 0)]
-    [DataRow(512, 7)]
-    public async Task CASCExtractCommand_CDNCacheLimitOptions_SetsCDNCacheLimits(int maxSizeMB, int maxUnusedDays)
+    [DataRow(0, 0, "online")]
+    [DataRow(512, 7, "online")]
+    [DataRow(512, 7, "game", "-s", "TestXmlFiles")]
+    public async Task CASCExtractCommand_CDNCacheLimitOptions_SetsCDNCacheLimits(int maxSizeMB, int maxUnusedDays, params string[] storageArguments)
     {
         // arrange
         CDNCacheOptions cdnCacheOptions = new();
@@ -776,7 +829,7 @@ public class CASCExtractCommandTests
         // act
         CommandAppResult result = await app.RunAsync(
         [
-            "online",
+            .. storageArguments,
             "--cdn-cache-max-size", maxSizeMB.ToString(CultureInfo.InvariantCulture),
             "--cdn-cache-max-unused-days", maxUnusedDays.ToString(CultureInfo.InvariantCulture),
         ],

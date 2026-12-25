@@ -6,6 +6,8 @@ public class CASCExtractSettings : CommandSettings, ICDNCacheSettings
 {
     public const string AllIncludePattern = "**/*";
 
+    private const string NoDownloadMissingOption = "--no-download-missing";
+
     [CommandArgument(0, "<storage-type>")]
     [Description("Storage type to load from (game or online)")]
     public StorageType StorageType { get; init; }
@@ -17,6 +19,10 @@ public class CASCExtractSettings : CommandSettings, ICDNCacheSettings
     [CommandOption("--download-ptr")]
     [Description("Download from the PTR server instead of live (online storage-type only)")]
     public bool IsPtr { get; init; }
+
+    [CommandOption(NoDownloadMissingOption)]
+    [Description("Do not download the files that are missing from the Heroes of the Storm directory (game storage-type only)")]
+    public bool DisableDownloadMissing { get; init; }
 
     [CommandOption("-i|--include-filter <PATTERN>")]
     [Description("Glob pattern to include file paths for extraction (can be specified multiple times)")]
@@ -51,16 +57,19 @@ public class CASCExtractSettings : CommandSettings, ICDNCacheSettings
     public int HttpTimeout { get; init; }
 
     [CommandOption(CDNCacheSettingsHelpers.NoCDNCacheOption)]
-    [Description("Disable keeping downloaded files in the cdn-cache directory, so every file is downloaded again (online storage-type only)")]
+    [Description("Disable keeping downloaded files in the cdn-cache directory, so every file is downloaded again")]
     public bool DisableCDNCache { get; init; }
 
     [CommandOption(CDNCacheSettingsHelpers.CDNCacheMaxSizeOption + " <SIZE>")]
-    [Description("Most MiB (1024 x 1024 bytes) the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit (online storage-type only)")]
+    [Description("Most MiB (1024 x 1024 bytes) the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit")]
     public long? CDNCacheMaxSizeMB { get; init; }
 
     [CommandOption(CDNCacheSettingsHelpers.CDNCacheMaxUnusedDaysOption + " <DAYS>")]
-    [Description("Days a file in the cdn-cache directory can go unused before it is deleted, 0 for no limit (online storage-type only)")]
+    [Description("Days a file in the cdn-cache directory can go unused before it is deleted, 0 for no limit")]
     public int? CDNCacheMaxUnusedDays { get; init; }
+
+    // both storage types download files, game only the missing ones
+    public string? NoDownloadsReason => DisableDownloadMissing ? $"cannot be used with {NoDownloadMissingOption}" : null;
 
     public override ValidationResult Validate()
     {
@@ -81,6 +90,9 @@ public class CASCExtractSettings : CommandSettings, ICDNCacheSettings
 
         if (IsPtr && StorageType != StorageType.Online)
             return ValidationResult.Error("--download-ptr is only valid when storage-type is 'online'");
+
+        if (DisableDownloadMissing && StorageType != StorageType.Game)
+            return ValidationResult.Error($"{NoDownloadMissingOption} is only valid when storage-type is 'game'");
 
         ValidationResult cdnCacheResult = CDNCacheSettingsHelpers.Validate(this);
         if (!cdnCacheResult.Successful)

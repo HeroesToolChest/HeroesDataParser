@@ -5,6 +5,9 @@ public interface ICDNCacheSettings
 {
     StorageType StorageType { get; }
 
+    // why the cdn-cache options are not valid, following the name of the option in the error; null if the storage downloads files, so they are valid
+    string? NoDownloadsReason { get; }
+
     bool DisableCDNCache { get; }
 
     // null keeps the default of CDNCacheOptions

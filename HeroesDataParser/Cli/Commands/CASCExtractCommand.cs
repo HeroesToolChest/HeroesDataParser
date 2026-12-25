@@ -41,6 +41,7 @@ public class CASCExtractCommand : AsyncCommand<CASCExtractSettings>
         _options.StorageLoad.Type = settings.StorageType;
         _options.StorageLoad.Path = settings.StorageDirectory?.FullName;
         _options.StorageLoad.Ptr = settings.IsPtr;
+        _options.StorageLoad.DownloadMissing = settings.StorageType == StorageType.Game && !settings.DisableDownloadMissing;
         _options.Flatten = settings.Flatten;
 
         if (settings.DuplicateHandling is not null)

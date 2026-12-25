@@ -38,17 +38,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IFileProvider>(sp => new PhysicalFileProvider(AppContext.BaseDirectory));
             services.AddRedaction();
             services
-                .AddHttpClient(Constants.HttpClientBlizzard, (serviceProvider, httpClient) =>
-                {
-                    HttpClientOptions httpClientOptions = serviceProvider.GetRequiredService<IOptions<HttpClientOptions>>().Value;
-
-                    if (httpClientOptions.TimeoutSeconds == 0)
-                        httpClient.Timeout = Timeout.InfiniteTimeSpan;
-                    else
-                        httpClient.Timeout = TimeSpan.FromSeconds(httpClientOptions.TimeoutSeconds);
-
-                    httpClient.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue(Constants.AppNameShort, AppVersion.GetAppVersion()));
-                })
+                .AddHttpClient(Constants.HttpClientBlizzard, ConfigureHttpClient)
                 .AddResilienceHandler("hdp-pipeline", builder =>
                 {
                     builder
@@ -58,6 +48,31 @@ public static class ServiceCollectionExtensions
                             MaxRetryAttempts = 5,
                             BackoffType = DelayBackoffType.Exponential,
                             Delay = TimeSpan.FromSeconds(2),
+                        });
+                });
+
+            // for the files missing from a local storage, which can be used without a connection, so there it has to give up quickly instead of holding up the installed files.
+            // once the connections keep failing, the circuit breaker fails the requests right away, and tries one again after each break
+            services
+                .AddHttpClient(Constants.HttpClientBlizzardMissingFiles, ConfigureHttpClient)
+                .AddResilienceHandler("hdp-missing-files-pipeline", builder =>
+                {
+                    builder
+                        .AddCircuitBreaker(new HttpCircuitBreakerStrategyOptions()
+                        {
+                            // a timeout of the HttpClient is an OperationCanceledException. Any response is a connection, even if the file is not on that server
+                            ShouldHandle = args => ValueTask.FromResult(args.Outcome.Exception is HttpRequestException or OperationCanceledException),
+                            FailureRatio = 0.9,
+                            MinimumThroughput = 5,
+                            SamplingDuration = TimeSpan.FromMinutes(2),
+                            BreakDuration = TimeSpan.FromSeconds(30),
+                        })
+                        .AddRetry(new HttpRetryStrategyOptions()
+                        {
+                            ShouldHandle = args => HandleTransientHttpError(args.Outcome),
+                            MaxRetryAttempts = 2,
+                            BackoffType = DelayBackoffType.Constant,
+                            Delay = TimeSpan.FromSeconds(1),
                         });
                 });
 
@@ -218,6 +233,18 @@ public static class ServiceCollectionExtensions
 
             return services;
         }
+    }
+
+    private static void ConfigureHttpClient(IServiceProvider serviceProvider, HttpClient httpClient)
+    {
+        HttpClientOptions httpClientOptions = serviceProvider.GetRequiredService<IOptions<HttpClientOptions>>().Value;
+
+        if (httpClientOptions.TimeoutSeconds == 0)
+            httpClient.Timeout = Timeout.InfiniteTimeSpan;
+        else
+            httpClient.Timeout = TimeSpan.FromSeconds(httpClientOptions.TimeoutSeconds);
+
+        httpClient.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue(Constants.AppNameShort, AppVersion.GetAppVersion()));
     }
 
     private static ValueTask<bool> HandleTransientHttpError(Outcome<HttpResponseMessage> outcome) => outcome switch

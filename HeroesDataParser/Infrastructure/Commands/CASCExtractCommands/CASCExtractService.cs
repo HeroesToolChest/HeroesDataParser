@@ -47,13 +47,9 @@ public class CASCExtractService : ICASCExtractService
             DisplayStorageType();
             DisplayFileFilters();
             DisplayOutputDirectory();
+            DisplayDownloadMissingWarning();
 
             string fullOutputDirectory = Path.GetFullPath(_options.OutputDirectory);
-
-            // an info file from an earlier run would label the files of this one with its version if this run does not finish (cancelled, every file failed)
-            // or its version is unknown, so it is always deleted first, and a new one is only created once the extraction is done
-            if (!TryDeleteExistingInfoFile(fullOutputDirectory))
-                return false;
 
             _stopwatch.Start();
 
@@ -101,6 +97,11 @@ public class CASCExtractService : ICASCExtractService
             or ArgumentException
             or NotSupportedException
             or ObjectDisposedException);
+
+    // whether opening a file threw this because it is missing from a local storage and could not be downloaded.
+    // TACTLib only downloads a file of a local storage if it can't be read from there, and throws a plain Exception if that fails
+    internal static bool IsMissingFileDownloadFailure(Exception exception, CASCStorageConfig cascConfig) =>
+        !cascConfig.IsOnline && cascConfig.DownloadMissingLocalFiles && exception.GetType() == typeof(Exception);
 
     // the number of files extracted at a time. concurrency is the --concurrency option, -1 for the default.
     // an online storage spends most of its time waiting on downloads, so by default it extracts as many files at a time as the storage downloads at a time.
@@ -172,7 +173,9 @@ public class CASCExtractService : ICASCExtractService
         {
             _logger.LogInformation("Loading heroes data by game storage");
 
-            _console.MarkupLine("[aqua]Storage: 'Heroes of the Storm' directory[/]");
+            string downloadMissing = _options.StorageLoad.DownloadMissing ? " (missing files are downloaded)" : string.Empty;
+
+            _console.MarkupLineInterpolated($"[aqua]Storage: 'Heroes of the Storm' directory{downloadMissing}[/]");
         }
         else
         {
@@ -206,12 +209,27 @@ public class CASCExtractService : ICASCExtractService
         _console.MarkupLineInterpolated($"[aqua]Output Directory: {fullOutputDirectory}[/]");
     }
 
+    // warns that extracting everything from a local storage can download a lot
+    internal void DisplayDownloadMissingWarning()
+    {
+        // with an include filter, only the selected files are downloaded
+        if (!_options.StorageLoad.DownloadMissing || !_options.IncludeFilters.Contains(CASCExtractSettings.AllIncludePattern))
+            return;
+
+        _logger.LogWarning("No include filter, so all the files that are not installed are downloaded");
+        _console.MarkupLine("[yellow]Warning: Without an --include-filter, all the files that are not installed are also downloaded, such as the voices of the other languages. This can be more than 20 GiB and could take hours. Use --no-download-missing to only extract the installed files.[/]");
+    }
+
     internal Dictionary<string, string>? GetFlattenedOutputPaths(IEnumerable<string> filteredFiles) =>
         FlattenedOutputPaths.Create(filteredFiles, filePath => Path.GetFileName(filePath).ToLowerInvariant(), _options.DuplicateHandling, _logger, _console);
 
-    // deletes the info file of an earlier run in the mods directory, if there is one. Returns false if it could not be deleted
-    internal bool TryDeleteExistingInfoFile(string fullOutputDirectory)
+    // deletes the info file of an earlier run in the mods directory, if there is one. Returns false if it could not be deleted.
+    // it is kept if this run writes no files to the mods directory (none to extract, or they are flattened), as it is still correct for the files there
+    internal bool TryDeleteExistingInfoFile(string fullOutputDirectory, int totalFiles)
     {
+        if (_options.Flatten || totalFiles == 0)
+            return true;
+
         string infoFilePath = GetInfoFilePath(fullOutputDirectory);
 
         // false for a directory of the same name, which is left for creating the new file to report
@@ -295,6 +313,19 @@ public class CASCExtractService : ICASCExtractService
         }
     }
 
+    private static async Task<Stream> OpenFile(CASCStorage cascStorage, string filePath, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await cascStorage.OpenFileAsync(filePath, cancellationToken);
+        }
+        catch (Exception ex) when (IsMissingFileDownloadFailure(ex, cascStorage.Config))
+        {
+            // the requests were already retried, so this type is not retried again (see IsRetryableException)
+            throw new FileNotFoundException("The file is not installed and could not be downloaded", filePath, ex);
+        }
+    }
+
     private async Task<bool> ExtractFiles(CASCStorage cascStorage, string fullOutputDirectory, HeroesDataVersion? heroesDataVersion, CancellationToken cancellationToken)
     {
         _stopwatch.Restart();
@@ -333,6 +364,11 @@ public class CASCExtractService : ICASCExtractService
 
             return true;
         }
+
+        // an info file from an earlier run would label the files of this one with its version if this run does not finish (cancelled, every file failed)
+        // or its version is unknown, so it is deleted before the first file is written, and a new one is only created once the extraction is done
+        if (!TryDeleteExistingInfoFile(fullOutputDirectory, totalFiles))
+            return false;
 
         int maxDegreeOfParallelism = GetMaxDegreeOfParallelism(_options.Concurrency, cascStorage.Config);
 
@@ -565,7 +601,7 @@ public class CASCExtractService : ICASCExtractService
         _logger.LogTrace("Extracting file: {OriginalFilePath} to {OutputFilePath}", originalFilePath, outputFilePath);
 
         // read first, so a file that can't be read leaves no empty file behind. For an online storage it is downloaded without blocking a thread
-        await using Stream heroesFile = await cascStorage.OpenFileAsync(originalFilePath, cancellationToken);
+        await using Stream heroesFile = await OpenFile(cascStorage, originalFilePath, cancellationToken);
 
         // created outside the try, so a file that could not be created (e.g. one in use) is not deleted
         FileStream fileStream = File.Create(outputFilePath);

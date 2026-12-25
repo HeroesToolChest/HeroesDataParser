@@ -29,6 +29,9 @@ public class CASCStorageService : ICASCStorageService
             _ => throw new InvalidOperationException($"Storage type {storageLoadOptions.Type} is not a CASC storage."),
         };
 
+        // does nothing for an online storage, which downloads every file
+        cascConfig.DownloadMissingLocalFiles = storageLoadOptions.DownloadMissing;
+
         cascConfig.LogFilePath = Path.Combine(SerilogLogging.LogDirectoryPath, TACTLibLogFileName);
         cascConfig.LogLevels = GetTACTLibLogLevels();
 
@@ -88,7 +91,9 @@ public class CASCStorageService : ICASCStorageService
                     progressTask.Value = p.Percentage;
                 });
 
-                cascStorage = await HeroesLoader.OpenCASCStorageAsync(cascConfig, _httpClientFactory.CreateClient(Constants.HttpClientBlizzard), progress, cancellationToken);
+                string httpClientName = cascConfig.IsOnline ? Constants.HttpClientBlizzard : Constants.HttpClientBlizzardMissingFiles;
+
+                cascStorage = await HeroesLoader.OpenCASCStorageAsync(cascConfig, _httpClientFactory.CreateClient(httpClientName), progress, cancellationToken);
 
                 // the last report of a stage may not be at 100%, so complete them all
                 foreach (ProgressTask progressTask in progressTasksByStage.Values)

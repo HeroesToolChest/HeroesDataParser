@@ -102,6 +102,39 @@ public class CASCStorageServiceTests
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void GetCASCConfig_GameStorage_SetsDownloadMissingLocalFiles(bool downloadMissing)
+    {
+        // arrange
+        CASCStorageService cascStorageService = CreateCASCStorageService(new CDNCacheOptions());
+
+        // act
+        CASCStorageConfig cascConfig = cascStorageService.GetCASCConfig(new StorageLoadOptions()
+        {
+            Type = StorageType.Game,
+            Path = TestConstants.TestDirectory,
+            DownloadMissing = downloadMissing,
+        });
+
+        // assert
+        cascConfig.DownloadMissingLocalFiles.Should().Be(downloadMissing);
+    }
+
+    [TestMethod]
+    public void GetCASCConfig_GameStorageByDefault_DoesNotDownloadMissingLocalFiles()
+    {
+        // arrange
+        CASCStorageService cascStorageService = CreateCASCStorageService(new CDNCacheOptions());
+
+        // act
+        CASCStorageConfig cascConfig = cascStorageService.GetCASCConfig(new StorageLoadOptions() { Type = StorageType.Game, Path = TestConstants.TestDirectory });
+
+        // assert
+        cascConfig.DownloadMissingLocalFiles.Should().BeFalse();
+    }
+
+    [TestMethod]
     [DataRow("herot", "2.57.1.98674_ptr")]
     [DataRow("hero", "2.57.1.98674")]
     public async Task GetVersion_LocalInstallation_IsPtrFromTheBuildConfig(string buildProduct, string expectedVersion)

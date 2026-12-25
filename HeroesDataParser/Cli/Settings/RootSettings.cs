@@ -119,6 +119,8 @@ public class RootSettings : CommandSettings, ICDNCacheSettings
     [Description("Days a file in the cdn-cache directory can go unused before it is deleted, 0 for no limit (online storage-type only)")]
     public int? CDNCacheMaxUnusedDays { get; init; }
 
+    public string? NoDownloadsReason => StorageType == StorageType.Online ? null : "is only valid when storage-type is 'online'";
+
     public override ValidationResult Validate()
     {
         if (StorageType == StorageType.Game || StorageType == StorageType.Mods)

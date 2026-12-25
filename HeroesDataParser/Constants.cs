@@ -8,6 +8,7 @@ public static class Constants
     public const string EnvironmentVariablePrefix = "HEROESDATAPARSER_";
     public const string PortableConfigurationKey = "Portable";
     public const string HttpClientBlizzard = "Blizzard";
+    public const string HttpClientBlizzardMissingFiles = "BlizzardMissingFiles";
     public const int HttpClientTimeoutSeconds = 15;
     public const string ImageWriterPipeline = "image-writer-pipeline";
     public const string CASCFileExtractorPipeline = "casc-file-extractor-pipeline";

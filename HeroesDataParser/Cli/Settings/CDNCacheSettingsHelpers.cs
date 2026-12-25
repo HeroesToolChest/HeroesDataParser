@@ -8,17 +8,16 @@ public static class CDNCacheSettingsHelpers
 
     public static ValidationResult Validate(ICDNCacheSettings settings)
     {
-        // only an online storage downloads files
-        if (settings.StorageType != StorageType.Online)
+        if (settings.NoDownloadsReason is string noDownloadsReason)
         {
             if (settings.DisableCDNCache)
-                return ValidationResult.Error($"{NoCDNCacheOption} is only valid when storage-type is 'online'");
+                return ValidationResult.Error($"{NoCDNCacheOption} {noDownloadsReason}");
 
             if (settings.CDNCacheMaxSizeMB is not null)
-                return ValidationResult.Error($"{CDNCacheMaxSizeOption} is only valid when storage-type is 'online'");
+                return ValidationResult.Error($"{CDNCacheMaxSizeOption} {noDownloadsReason}");
 
             if (settings.CDNCacheMaxUnusedDays is not null)
-                return ValidationResult.Error($"{CDNCacheMaxUnusedDaysOption} is only valid when storage-type is 'online'");
+                return ValidationResult.Error($"{CDNCacheMaxUnusedDaysOption} {noDownloadsReason}");
         }
 
         if (settings.DisableCDNCache)

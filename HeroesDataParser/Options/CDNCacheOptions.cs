@@ -1,6 +1,6 @@
 namespace HeroesDataParser.Options;
 
-// limits for the cdn-cache directory, which keeps the files downloaded by an online storage; it is pruned when the storage is disposed
+// limits for the cdn-cache directory, which keeps the files downloaded by an online storage, or missing from a local one; it is pruned when the storage is disposed
 public class CDNCacheOptions
 {
     public const long DefaultMaxSizeMB = 1024;

@@ -288,12 +288,13 @@ public class CASCExtractServiceTests
     }
 
     [TestMethod]
-    [DataRow(StorageType.Game, "Storage: 'Heroes of the Storm' directory")]
-    [DataRow(StorageType.Online, "Storage: Online")]
-    public void DisplayStorageType_StorageType_DisplaysStorage(StorageType storageType, string expected)
+    [DataRow(StorageType.Game, false, "Storage: 'Heroes of the Storm' directory\n")]
+    [DataRow(StorageType.Game, true, "Storage: 'Heroes of the Storm' directory (missing files are downloaded)\n")]
+    [DataRow(StorageType.Online, false, "Storage: Online\n")]
+    public void DisplayStorageType_StorageType_DisplaysStorage(StorageType storageType, bool downloadMissing, string expected)
     {
         // arrange
-        CASCExtractService service = CreateService(new CASCExtractOptions() { StorageLoad = new StorageLoadOptions() { Type = storageType } });
+        CASCExtractService service = CreateService(new CASCExtractOptions() { StorageLoad = new StorageLoadOptions() { Type = storageType, DownloadMissing = downloadMissing } });
 
         // act
         service.DisplayStorageType();
@@ -351,6 +352,61 @@ public class CASCExtractServiceTests
 
         // assert
         _console.Output.Should().NotContain("extracting all files");
+    }
+
+    [TestMethod]
+    [DataRow(true, CASCExtractSettings.AllIncludePattern, true)]
+    [DataRow(true, "**/*.dds", false)]
+    [DataRow(false, CASCExtractSettings.AllIncludePattern, false)]
+    public void DisplayDownloadMissingWarning_Filter_DisplaysWarningOnlyWhenAllMissingFilesAreDownloaded(bool downloadMissing, string includeFilter, bool isDisplayed)
+    {
+        // arrange
+        CASCExtractService service = CreateService(new CASCExtractOptions()
+        {
+            StorageLoad = new StorageLoadOptions() { Type = StorageType.Game, DownloadMissing = downloadMissing },
+            IncludeFilters = [includeFilter],
+        });
+
+        // act
+        service.DisplayDownloadMissingWarning();
+
+        // assert
+        if (isDisplayed)
+            _console.Output.Should().Contain("Warning: Without an --include-filter").And.Contain("--no-download-missing");
+        else
+            _console.Output.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task RootDirectoryExtract_GameWithoutIncludeFilter_DisplaysDownloadMissingWarningBeforeOpeningStorage()
+    {
+        // arrange
+        using CancellationTokenSource cancellationTokenSource = new();
+        string outputBeforeOpening = string.Empty;
+
+        CASCStorageConfig cascConfig = HeroesLoader.GetCASCConfig(TestConstants.TestDirectory);
+        _cascStorageService.GetCASCConfig(Arg.Any<StorageLoadOptions>()).Returns(cascConfig);
+        _cascStorageService.GetVersion(cascConfig, cancellationTokenSource.Token).Returns(new HeroesDataVersion(2, 57, 1, 98858, false));
+        _cascStorageService.Open(cascConfig, cancellationTokenSource.Token).Returns(_ =>
+        {
+            outputBeforeOpening = _console.Output;
+
+            // the run ends here, before anything is extracted
+            cancellationTokenSource.Cancel();
+            return Task.FromException<CASCStorage>(new OperationCanceledException(cancellationTokenSource.Token));
+        });
+
+        CASCExtractService service = CreateService(new CASCExtractOptions()
+        {
+            StorageLoad = new StorageLoadOptions() { Type = StorageType.Game, DownloadMissing = true },
+            IncludeFilters = [CASCExtractSettings.AllIncludePattern],
+        });
+
+        // act
+        await service.RootDirectoryExtract(cancellationTokenSource.Token);
+
+        // assert
+        outputBeforeOpening.Should().Contain("Warning: Without an --include-filter");
     }
 
     [TestMethod]
@@ -556,7 +612,7 @@ public class CASCExtractServiceTests
         CASCExtractService service = CreateService(new CASCExtractOptions());
 
         // act
-        bool result = service.TryDeleteExistingInfoFile(outputDirectory);
+        bool result = service.TryDeleteExistingInfoFile(outputDirectory, 1);
 
         // assert
         result.Should().BeTrue();
@@ -573,11 +629,31 @@ public class CASCExtractServiceTests
         await service.TryCreateInfoFile(outputDirectory, new HeroesDataVersion(2, 55, 0, 91000, false));
 
         // act
-        bool result = service.TryDeleteExistingInfoFile(outputDirectory);
+        bool result = service.TryDeleteExistingInfoFile(outputDirectory, 1);
 
         // assert
         result.Should().BeTrue();
         File.Exists(CASCExtractService.GetInfoFilePath(outputDirectory)).Should().BeFalse();
+    }
+
+    [TestMethod]
+    [DataRow(true, 5)] // the files are written directly to the output directory
+    [DataRow(false, 0)] // no files matched the filters
+    [DataRow(true, 0)]
+    public async Task TryDeleteExistingInfoFile_NoFilesWrittenToModsDirectory_KeepsItAndReturnsTrue(bool flatten, int totalFiles)
+    {
+        // arrange
+        string outputDirectory = CreateTempOutputDirectory();
+        CASCExtractService service = CreateService(new CASCExtractOptions() { Flatten = flatten });
+
+        await service.TryCreateInfoFile(outputDirectory, new HeroesDataVersion(2, 55, 0, 91000, false));
+
+        // act
+        bool result = service.TryDeleteExistingInfoFile(outputDirectory, totalFiles);
+
+        // assert
+        result.Should().BeTrue();
+        HeroesLoader.GetModsInfoFile(Path.Combine(outputDirectory, "mods"))!.Version.Should().Be("2.55.0.91000");
     }
 
     [TestMethod]
@@ -598,7 +674,7 @@ public class CASCExtractServiceTests
         // act
         using (File.Open(infoFilePath, FileMode.Open, FileAccess.Read, FileShare.None))
         {
-            result = service.TryDeleteExistingInfoFile(outputDirectory);
+            result = service.TryDeleteExistingInfoFile(outputDirectory, 1);
         }
 
         // assert
@@ -617,7 +693,7 @@ public class CASCExtractServiceTests
         CASCExtractService service = CreateService(new CASCExtractOptions());
 
         // act
-        bool result = service.TryDeleteExistingInfoFile(outputDirectory);
+        bool result = service.TryDeleteExistingInfoFile(outputDirectory, 1);
 
         // assert
         result.Should().BeTrue();
@@ -692,6 +768,38 @@ public class CASCExtractServiceTests
     }
 
     [TestMethod]
+    [DataRow(true, typeof(Exception), true)] // what TACTLib throws once every CDN server failed to download a file
+    [DataRow(true, typeof(IOException), false)]
+    [DataRow(true, typeof(FileNotFoundException), false)]
+    [DataRow(true, typeof(OperationCanceledException), false)]
+    [DataRow(false, typeof(Exception), false)] // nothing was downloaded
+    public void IsMissingFileDownloadFailure_LocalStorage_ReturnsWhetherDownloadFailed(bool downloadMissing, Type exceptionType, bool expected)
+    {
+        // arrange
+        CASCStorageConfig cascConfig = HeroesLoader.GetCASCConfig(TestConstants.TestDirectory);
+        cascConfig.DownloadMissingLocalFiles = downloadMissing;
+
+        // act
+        bool result = CASCExtractService.IsMissingFileDownloadFailure((Exception)Activator.CreateInstance(exceptionType)!, cascConfig);
+
+        // assert
+        result.Should().Be(expected);
+    }
+
+    [TestMethod]
+    public void IsMissingFileDownloadFailure_OnlineStorage_ReturnsFalse()
+    {
+        // arrange
+        CASCStorageConfig cascConfig = HeroesLoader.GetOnlineCASCConfig(false);
+
+        // act
+        bool result = CASCExtractService.IsMissingFileDownloadFailure(new Exception(), cascConfig);
+
+        // assert
+        result.Should().BeFalse();
+    }
+
+    [TestMethod]
     public async Task RootDirectoryExtract_CancelledWhileGettingVersion_ReturnsFalseAndDisplaysCancelled()
     {
         // arrange
@@ -744,25 +852,21 @@ public class CASCExtractServiceTests
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public async Task RootDirectoryExtract_InfoFileFromEarlierRun_IsDeletedBeforeTheStorageIsOpened(bool flatten)
+    public async Task RootDirectoryExtract_CancelledWhileOpeningStorage_KeepsInfoFileFromEarlierRun(bool flatten)
     {
         // arrange
         string outputDirectory = CreateTempOutputDirectory();
-        string infoFilePath = CASCExtractService.GetInfoFilePath(outputDirectory);
         CASCExtractService service = CreateService(new CASCExtractOptions() { OutputDirectory = outputDirectory, Flatten = flatten });
 
         await service.TryCreateInfoFile(outputDirectory, new HeroesDataVersion(2, 55, 0, 91000, false));
 
         using CancellationTokenSource cancellationTokenSource = new();
-        bool infoFileExistedWhenOpening = true;
 
         CASCStorageConfig cascConfig = HeroesLoader.GetOnlineCASCConfig(false);
         _cascStorageService.GetCASCConfig(Arg.Any<StorageLoadOptions>()).Returns(cascConfig);
         _cascStorageService.GetVersion(cascConfig, cancellationTokenSource.Token).Returns(new HeroesDataVersion(2, 57, 1, 98858, false));
         _cascStorageService.Open(cascConfig, cancellationTokenSource.Token).Returns(_ =>
         {
-            infoFileExistedWhenOpening = File.Exists(infoFilePath);
-
             // the run ends here, before anything is extracted
             cancellationTokenSource.Cancel();
             return Task.FromException<CASCStorage>(new OperationCanceledException(cancellationTokenSource.Token));
@@ -773,40 +877,7 @@ public class CASCExtractServiceTests
 
         // assert
         result.Should().BeFalse();
-        infoFileExistedWhenOpening.Should().BeFalse();
-        File.Exists(infoFilePath).Should().BeFalse();
-    }
-
-    [TestMethod]
-    public async Task RootDirectoryExtract_InfoFileThatCannotBeDeleted_ReturnsFalseWithoutOpeningTheStorage()
-    {
-        if (!OperatingSystem.IsWindows())
-            Assert.Inconclusive("Only Windows refuses to delete a file that is open.");
-
-        // arrange
-        string outputDirectory = CreateTempOutputDirectory();
-        string infoFilePath = CASCExtractService.GetInfoFilePath(outputDirectory);
-        CASCExtractService service = CreateService(new CASCExtractOptions() { OutputDirectory = outputDirectory });
-
-        await service.TryCreateInfoFile(outputDirectory, new HeroesDataVersion(2, 55, 0, 91000, false));
-
-        CASCStorageConfig cascConfig = HeroesLoader.GetOnlineCASCConfig(false);
-        _cascStorageService.GetCASCConfig(Arg.Any<StorageLoadOptions>()).Returns(cascConfig);
-        _cascStorageService.GetVersion(cascConfig, Arg.Any<CancellationToken>()).Returns(new HeroesDataVersion(2, 57, 1, 98858, false));
-
-        bool result;
-
-        // act
-        using (File.Open(infoFilePath, FileMode.Open, FileAccess.Read, FileShare.None))
-        {
-            result = await service.RootDirectoryExtract();
-        }
-
-        // assert
-        result.Should().BeFalse();
-        File.Exists(infoFilePath).Should().BeTrue();
-        _console.Output.Should().Contain("Error: Could not delete the existing hdp.info file, so the extraction did not start");
-        await _cascStorageService.DidNotReceive().Open(Arg.Any<CASCStorageConfig>(), Arg.Any<CancellationToken>());
+        HeroesLoader.GetModsInfoFile(Path.Combine(outputDirectory, "mods"))!.Version.Should().Be("2.55.0.91000");
     }
 
     [TestMethod]
