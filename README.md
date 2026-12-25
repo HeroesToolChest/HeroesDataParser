@@ -130,7 +130,7 @@ OPTIONS:
         --set-heroes-version <VERSION>                   Manually set the Heroes of the Storm version as major.minor.revision.build[_ptr] (e.g. 1.2.3.4 or 1.2.3.4_ptr)
         --custom-configs                                 Display loaded custom config files
     -t, --threads <NUMBER>                    -1         Number of threads for data parsing and image writing (defaults to max processors)
-        --http-timeout <SECONDS>              15         Timeout in seconds for HTTP requests, 0 for infinite timeout
+        --http-timeout <SECONDS>              15         Timeout in seconds for each try of an HTTP request, 0 for infinite timeout
         --no-cdn-cache                                   Disable keeping downloaded files in the cdn-cache directory, so every file is downloaded again (online storage-type only)
         --cdn-cache-max-size <SIZE>                      Most MiB (1024 x 1024 bytes) the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit (online storage-type only)
         --cdn-cache-max-unused-days <DAYS>               Days a file in the cdn-cache directory can go unused before it is deleted, 0 for no limit (online storage-type only)
@@ -373,7 +373,7 @@ Fires a laser that deals <c val="#TooltipNumbers">{{200:scaled(40,0.0400390625)*
 
 ***
 
-### --gs-replace-constant-vars, --gs-replace-style-vars, --gs-preserve-constant-vars, --gs-preserve-style-vars
+### --gs-replace-constant-vars, --gs-replace-style-vars,  --gs-preserve-constant-vars, --gs-preserve-style-vars
 In the gamestrings, the colors of the constant tags `<c>` and the style tags `<s>` are the names of variables from the game. The replace options change these names to their hex color values, so the colors do not have to be looked up. The preserve options also keep the names, in a custom `hlt-name` attribute.
 
 | Options | Constant tag `<c>` | Style tag `<s>` |
@@ -483,7 +483,7 @@ game -s "E:\Games\Heroes of the Storm" -e hero --set-heroes-version 2.55.15.9621
 ***
 
 ### --no-cdn-cache, --cdn-cache-max-size, --cdn-cache-max-unused-days
-These options can only be used with the `online` storage type. The downloaded files are kept in the `cdn-cache` directory (see [Logs and CDN Cache](#logs-and-cdn-cache)), so later runs only download the files that are not already there.
+These options can only be used with the `online` storage type (for the [`casc-extract`](#casc-extract) command, also with `game`, since it downloads the [missing files](#missing-files)). The downloaded files are kept in the `cdn-cache` directory (see [Logs and CDN Cache](#logs-and-cdn-cache)), so later runs only download the files that are not already there.
 
 | Option | Description | Default |
 | --- | --- | :---: |
@@ -517,25 +517,41 @@ OPTIONS:
     -h, --help                                           Prints help information
     -s, --storage-path <PATH>                            Path to the Heroes of the Storm directory
         --download-ptr                                   Download from the PTR server instead of live (online storage-type only)
+        --no-download-missing                            Do not download the files that are missing from the Heroes of the Storm directory (game storage-type only)
     -i, --include-filter <PATTERN>            **/*       Glob pattern to include file paths for extraction (can be specified multiple times)
     -e, --exclude-filter <PATTERN>                       Glob pattern to exclude file paths from extraction (can be specified multiple times)
     -o, --output-path <PATH>                             Output directory for extracted files (defaults to current directory)
         --flatten                                        Extract all files into a single directory instead of preserving the directory structure
         --duplicates <MODE>                              How to handle duplicate file names (--flatten option only, defaults to error)
     -c, --concurrency <NUMBER>                -1         Number of files extracted at a time (defaults to max processors, or 16 for online)
-        --http-timeout <SECONDS>              15         Timeout in seconds for HTTP requests, 0 for infinite timeout
-        --no-cdn-cache                                   Disable keeping downloaded files in the cdn-cache directory, so every file is downloaded again (online storage-type only)
-        --cdn-cache-max-size <SIZE>                      Most MiB (1024 x 1024 bytes) the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit (online storage-type only)
-        --cdn-cache-max-unused-days <DAYS>               Days a file in the cdn-cache directory can go unused before it is deleted, 0 for no limit (online storage-type only)
+        --http-timeout <SECONDS>              15         Timeout in seconds for each try of an HTTP request, 0 for infinite timeout
+        --no-cdn-cache                                   Disable keeping downloaded files in the cdn-cache directory, so every file is downloaded again
+        --cdn-cache-max-size <SIZE>                      Most MiB (1024 x 1024 bytes) the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit
+        --cdn-cache-max-unused-days <DAYS>               Days a file in the cdn-cache directory can go unused before it is deleted, 0 for no limit
 ```
-`-s, --storage-path` is required if the `storage-type` argument is set to `game`.
+Extracts the game files as they are. The extracted files can be used by the root command with the `mods` [storage type](#storage-type), or viewed on their own.
 
-When `storage-type` is set to `online`, the `--download-ptr` option downloads from the PTR server instead of the live server.
+The [`--storage-path`](#-s---storage-path), [`--download-ptr`](#--download-ptr), and [CDN cache](#--no-cdn-cache---cdn-cache-max-size---cdn-cache-max-unused-days) options work the same as for the root command, except that the CDN cache options can also be used with the `game` storage type. The `mods` storage type cannot be used.
 
-The `--no-cdn-cache`, `--cdn-cache-max-size`, and `--cdn-cache-max-unused-days` options are the same as the root command's options of the same names (see [--no-cdn-cache, --cdn-cache-max-size, --cdn-cache-max-unused-days](#--no-cdn-cache---cdn-cache-max-size---cdn-cache-max-unused-days)), and can only be used when `storage-type` is set to `online`.
+Example that extracts all the files needed by the root command, then uses them:
+```
+casc-extract game -s "E:\Games\Heroes of the Storm" -i ":hdp:" -i "**/*.dds" -o "D:\extracted"
+mods -s "D:\extracted\mods" -e all
+```
 
-For the `-i, --include-filter` and `-e, --exclude-filter` options, glob patterns can be used to filter specific files for extraction. See the Microsoft [pattern-formats documentation](https://learn.microsoft.com/en-us/dotnet/core/extensions/file-globbing#pattern-formats) on file globbing for more information.  
-Use `:hdp:` as a shorthand to include the following patterns:
+#### Filters
+By default, all files are extracted. Use `-i, --include-filter` to select which files to extract and `-e, --exclude-filter` to leave files out. Both can be specified multiple times, and a file that matches both is left out.
+
+The filters are [glob patterns](https://learn.microsoft.com/en-us/dotnet/core/extensions/file-globbing#pattern-formats) that are matched against the whole file path, which starts with `mods/` (e.g. `mods/core.stormmod/base.stormdata/gamedata.xml`). They are case-insensitive.
+
+For the files needed by the root command, use both of these include filters:
+
+| Filter | Files | Size |
+| --- | --- | :---: |
+| `:hdp:` | The data files | About 440 MiB |
+| `**/*.dds` | The image files. Without them, the image file names will be missing from the data JSON files. | About 18 GiB |
+
+`:hdp:` must be in lowercase and is a shorthand for the following patterns:
 ```
 **/gamestrings.txt
 **/buildid.txt
@@ -547,27 +563,50 @@ Use `:hdp:` as a shorthand to include the following patterns:
 **/*.stormlayout
 **/documentinfo
 ```
-Specify `**/*.dds` to include the image files. If the extracted files will be used by the root command, always include them, otherwise the image file names will be missing from the data JSON files.
 
-The output directory structure of the extracted files will mirror the directory structure in the CASC storage.
-If `-o, --output-path` is not specified, then the extracted files will be in the `mods` directory in the current directory, otherwise the `mods` directory will be created as a subdirectory of the specified output path.
-
-A `hdp.info` JSON file will be created in the `mods` directory with information about the extraction.
-This file is used for the root command when `mods` is specified for the `storage-type` argument.
-
-Use `--flatten` to extract all files directly into the output directory without preserving the directory structure and without creating a `mods` subdirectory or `hdp.info` file.
-Use the `--duplicates` option to control how duplicate file names are handled (default is `Error`):
-
-`Error` - Throws an error and stops extraction.  
-`Ignore` - Skips the duplicate file and keeps the existing one.  
-`Overwrite` - Replaces the existing file with the duplicate.  
-`Append` - Renames the duplicate file by appending a number suffix (e.g., `file (1).txt`, `file (2).txt`).
-
-All extracted directories and file names will be in lowercase.
-
-Example command that filters by `:hdp:` and `.dds`. The extracted files can be used by the root command:
+Example that downloads the English gamestrings:
 ```
-casc-extract game -s "E:\Games\Heroes of the Storm" -i ":hdp:" -i "**/*.dds"
+casc-extract online -i "**/enus.stormdata/**/gamestrings.txt"
+```
+
+#### Missing files
+The game only installs some files, such as voices and some of the images, for its speech language. With the `game` storage type, the selected files that are not installed are downloaded from Blizzard's servers and kept in the [CDN cache](#logs-and-cdn-cache). The Heroes of the Storm directory is not changed.
+
+For the filters `:hdp:` and `**/*.dds`, this is about 180 MiB. Without any filters, the voices of all the other languages are also downloaded, which is more than 20 GiB and can take hours.
+
+Use `--no-download-missing` to not download anything. The missing files are then reported as failed and the exit code is `1`, but all the installed files are still extracted. The same happens if there is no connection. The root command does not need the missing images, so the extracted files can still be used.
+
+Example that extracts only the installed files:
+```
+casc-extract game -s "E:\Games\Heroes of the Storm" -i ":hdp:" -i "**/*.dds" --no-download-missing
+```
+
+#### Output
+The files are extracted to a `mods` directory, which is created in the directory of `-o, --output-path`, or in the current directory if it is not specified. The directory structure is the same as in the game's storage, with all names in lowercase.
+
+A `hdp.info` file with the game version is also created in the `mods` directory. The root command needs it to use the extracted files.
+
+With the `online` storage type, the extraction stops with an error if the connection is lost for more than about a minute. No `hdp.info` file is created then, so run the command again to extract all of the files. The files that are in the [CDN cache](#logs-and-cdn-cache) are not downloaded again.
+
+Existing files are overwritten, but files from an earlier extraction are not removed. Use a new or empty directory for each game version, so that the files of different versions are not mixed.
+
+#### Flatten
+Use `--flatten` to extract all files directly into the output directory, without any subdirectories or the `hdp.info` file. The files cannot be used by the root command.
+
+Files from different directories can have the same name. Use `--duplicates` to choose what to do with them. The first and last are by the order of the file paths.
+
+| Mode | Description |
+| --- | --- |
+| `error` | Shows an error and extracts nothing (default) |
+| `ignore` | Extracts only the first file |
+| `overwrite` | Extracts only the last file |
+| `append` | Extracts all of them, adding a number to the names after the first (e.g. `file.txt`, `file (1).txt`, `file (2).txt`) |
+
+This is only for the files being extracted. Files that are already in the output directory are always overwritten.
+
+Example that extracts the gamestrings of all languages into a single directory:
+```
+casc-extract game -s "E:\Games\Heroes of the Storm" -i "**/gamestrings.txt" -o "D:\gamestrings" --flatten --duplicates append
 ```
 
 ***
