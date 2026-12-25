@@ -10,6 +10,7 @@ public class CASCExtractService : ICASCExtractService
     private readonly CASCExtractOptions _options;
     private readonly IAnsiConsole _console;
     private readonly ICASCStorageService _cascStorageService;
+    private readonly ConnectionMonitor _connectionMonitor;
     private readonly ResiliencePipeline _pipeline;
 
     private readonly Stopwatch _stopwatch = new();
@@ -24,12 +25,14 @@ public class CASCExtractService : ICASCExtractService
         IOptions<CASCExtractOptions> options,
         IAnsiConsole console,
         ICASCStorageService cascStorageService,
+        ConnectionMonitor connectionMonitor,
         ResiliencePipelineProvider<string> pipelineProvider)
     {
         _logger = logger;
         _options = options.Value;
         _console = console;
         _cascStorageService = cascStorageService;
+        _connectionMonitor = connectionMonitor;
         _pipeline = pipelineProvider.GetPipeline(Constants.CASCFileExtractorPipeline);
     }
 
@@ -220,6 +223,26 @@ public class CASCExtractService : ICASCExtractService
         _console.MarkupLine("[yellow]Warning: Without an --include-filter, all the files that are not installed are also downloaded, such as the voices of the other languages. This can be more than 20 GiB and could take hours. Use --no-download-missing to only extract the installed files.[/]");
     }
 
+    // whether the connection was lost since the snapshot. Only for an online storage, as the installed files of a local one can still be extracted
+    internal bool IsConnectionLost(CASCStorageConfig cascConfig, ConnectionSnapshot connectionSnapshot) =>
+        cascConfig.IsOnline && _connectionMonitor.IsLostSince(connectionSnapshot);
+
+    // the extraction is stopped by a cancel or a lost connection
+    internal void DisplayStopped(int notExtractedCount, bool isCancelled)
+    {
+        if (isCancelled)
+        {
+            _console.MarkupLineInterpolated($"[yellow]Extraction cancelled, {notExtractedCount} file(s) were not extracted[/]");
+            _logger.LogWarning("Extraction cancelled, {NotExtractedCount} file(s) were not extracted", notExtractedCount);
+        }
+        else
+        {
+            _console.MarkupLineInterpolated($"[red]Error: The connection to Blizzard's servers was lost, {notExtractedCount} file(s) were not extracted[/]");
+            _console.MarkupLine("[yellow]Check the internet connection and run the command again.[/]");
+            _logger.LogError("The connection was lost, {NotExtractedCount} file(s) were not extracted", notExtractedCount);
+        }
+    }
+
     internal Dictionary<string, string>? GetFlattenedOutputPaths(IEnumerable<string> filteredFiles) =>
         FlattenedOutputPaths.Create(filteredFiles, filePath => Path.GetFileName(filePath).ToLowerInvariant(), _options.DuplicateHandling, _logger, _console);
 
@@ -375,7 +398,10 @@ public class CASCExtractService : ICASCExtractService
         _logger.LogInformation("Extracting with a max degree of parallelism of {MaxDegreeOfParallelism}", maxDegreeOfParallelism);
 
         ExtractionCounts counts = new();
-        bool isCancelled = false;
+        bool isStopped = false;
+
+        // also cancelled when the connection is lost
+        using CancellationTokenSource stopTokenSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
         _stopwatch.Restart();
 
@@ -399,14 +425,14 @@ public class CASCExtractService : ICASCExtractService
                     ParallelOptions parallelOptions = new()
                     {
                         MaxDegreeOfParallelism = maxDegreeOfParallelism,
-                        CancellationToken = cancellationToken,
+                        CancellationToken = stopTokenSource.Token,
                     };
 
                     try
                     {
                         await Parallel.ForEachAsync(outputPathByOriginalFilePath, parallelOptions, async (entry, token) =>
                         {
-                            await ExtractFile(cascStorage, fullOutputDirectory, entry.Key, entry.Value, counts, progressTask, token);
+                            await ExtractFile(cascStorage, fullOutputDirectory, entry.Key, entry.Value, counts, progressTask, stopTokenSource, token);
                         });
                     }
                     finally
@@ -420,20 +446,15 @@ public class CASCExtractService : ICASCExtractService
                     }
                 });
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException) when (stopTokenSource.IsCancellationRequested)
         {
-            isCancelled = true;
+            isStopped = true;
         }
 
         _stopwatch.Stop();
 
-        if (isCancelled)
-        {
-            int notExtractedCount = totalFiles - counts.Extracted - counts.Skipped - counts.Failed;
-
-            _console.MarkupLineInterpolated($"[yellow]Extraction cancelled, {notExtractedCount} file(s) were not extracted[/]");
-            _logger.LogWarning("Extraction cancelled, {NotExtractedCount} file(s) were not extracted", notExtractedCount);
-        }
+        if (isStopped)
+            DisplayStopped(totalFiles - counts.Extracted - counts.Skipped - counts.Failed, isCancelled: cancellationToken.IsCancellationRequested);
 
         if (counts.Skipped > 0)
         {
@@ -444,15 +465,15 @@ public class CASCExtractService : ICASCExtractService
         if (counts.Failed > 0)
             DisplayFailedFiles(counts);
 
-        // an extraction that was cancelled is not complete, so it gets no info file (an earlier one was deleted when the run started)
+        // an extraction that was stopped is not complete, so it gets no info file (an earlier one was deleted when the run started)
         bool isInfoFileCreated = true;
 
-        if (counts.Extracted > 0 && !_options.Flatten && !isCancelled)
+        if (counts.Extracted > 0 && !_options.Flatten && !isStopped)
             isInfoFileCreated = await TryCreateInfoFile(fullOutputDirectory, heroesDataVersion);
 
         _console.MarkupLineInterpolated($"Total files extracted: {counts.Extracted} ({FileSizeFormatter.Format(counts.ExtractedSize)})");
 
-        if (isCancelled)
+        if (isStopped)
         {
             _console.MarkupLineInterpolated($"Extraction stopped after {_stopwatch.Elapsed.TotalSeconds:0.####} seconds");
             _logger.LogInformation("Extraction stopped after {ElapsedSeconds} seconds", _stopwatch.Elapsed.TotalSeconds);
@@ -466,15 +487,31 @@ public class CASCExtractService : ICASCExtractService
         _logger.LogInformation("Total files extracted: {ExtractedCount} ({TotalSize} bytes)", counts.Extracted, counts.ExtractedSize);
 
         // a skipped file is not a failure: it was left out on purpose
-        return !isCancelled && counts.Failed == 0 && isInfoFileCreated;
+        return !isStopped && counts.Failed == 0 && isInfoFileCreated;
     }
 
-    private async Task ExtractFile(CASCStorage cascStorage, string fullOutputDirectory, string originalFilePath, string extractFilePath, ExtractionCounts counts, ProgressTask progressTask, CancellationToken cancellationToken)
+    private async Task ExtractFile(CASCStorage cascStorage, string fullOutputDirectory, string originalFilePath, string extractFilePath, ExtractionCounts counts, ProgressTask progressTask, CancellationTokenSource stopTokenSource, CancellationToken cancellationToken)
     {
         try
         {
             long? bytesWritten = await _pipeline.ExecuteAsync(
-                async token => await CreateFile(cascStorage, fullOutputDirectory, originalFilePath, extractFilePath, token),
+                async token =>
+                {
+                    ConnectionSnapshot connectionSnapshot = _connectionMonitor.GetSnapshot();
+
+                    try
+                    {
+                        return await CreateFile(cascStorage, fullOutputDirectory, originalFilePath, extractFilePath, token);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException && IsConnectionLost(cascStorage.Config, connectionSnapshot))
+                    {
+                        // every server was tried several times, and the other files can't be downloaded either
+                        _logger.LogError(ex, "The connection was lost while extracting file: {FilePath}", originalFilePath);
+
+                        await stopTokenSource.CancelAsync();
+                        throw new OperationCanceledException(ex.Message, ex, stopTokenSource.Token);
+                    }
+                },
                 cancellationToken);
 
             if (bytesWritten is null)
@@ -487,7 +524,7 @@ public class CASCExtractService : ICASCExtractService
             progressTask.Increment(bytesWritten.Value);
             progressTask.State.Update<int>(FilesProgressColumn.CompletedFilesKey, completedFiles => completedFiles + 1);
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException) when (stopTokenSource.IsCancellationRequested)
         {
             // not a failure of this file; ends the extraction
             throw;

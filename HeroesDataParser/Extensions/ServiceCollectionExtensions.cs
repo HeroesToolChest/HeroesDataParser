@@ -1,3 +1,4 @@
+using Polly.Timeout;
 using Serilog;
 using System.Net;
 using System.Net.Http.Headers;
@@ -6,6 +7,11 @@ namespace HeroesDataParser.Extensions;
 
 public static class ServiceCollectionExtensions
 {
+    private const int HttpMaxRetryAttempts = 5;
+
+    // the longest timeout that the resilience pipelines allow
+    private static readonly TimeSpan _maxTryTimeout = TimeSpan.FromHours(24);
+
     extension(IServiceCollection services)
     {
         public IServiceCollection AddConfiguration(IConfigurationRoot configuration)
@@ -37,31 +43,36 @@ public static class ServiceCollectionExtensions
         {
             services.AddSingleton<IFileProvider>(sp => new PhysicalFileProvider(AppContext.BaseDirectory));
             services.AddRedaction();
+            services.AddSingleton<ConnectionMonitor>();
+            services.AddTransient<ConnectionMonitorHandler>();
             services
                 .AddHttpClient(Constants.HttpClientBlizzard, ConfigureHttpClient)
-                .AddResilienceHandler("hdp-pipeline", builder =>
+                .AddHttpMessageHandler<ConnectionMonitorHandler>()
+                .AddResilienceHandler("hdp-pipeline", (builder, context) =>
                 {
                     builder
                         .AddRetry(new HttpRetryStrategyOptions()
                         {
                             ShouldHandle = args => HandleTransientHttpError(args.Outcome),
-                            MaxRetryAttempts = 5,
+                            MaxRetryAttempts = HttpMaxRetryAttempts,
                             BackoffType = DelayBackoffType.Exponential,
                             Delay = TimeSpan.FromSeconds(2),
                         });
+
+                    AddTryTimeout(builder, context.ServiceProvider);
                 });
 
             // for the files missing from a local storage, which can be used without a connection, so there it has to give up quickly instead of holding up the installed files.
             // once the connections keep failing, the circuit breaker fails the requests right away, and tries one again after each break
             services
                 .AddHttpClient(Constants.HttpClientBlizzardMissingFiles, ConfigureHttpClient)
-                .AddResilienceHandler("hdp-missing-files-pipeline", builder =>
+                .AddResilienceHandler("hdp-missing-files-pipeline", (builder, context) =>
                 {
                     builder
                         .AddCircuitBreaker(new HttpCircuitBreakerStrategyOptions()
                         {
-                            // a timeout of the HttpClient is an OperationCanceledException. Any response is a connection, even if the file is not on that server
-                            ShouldHandle = args => ValueTask.FromResult(args.Outcome.Exception is HttpRequestException or OperationCanceledException),
+                            // any response is a connection, even if the file is not on that server
+                            ShouldHandle = args => ValueTask.FromResult(args.Outcome.Exception is HttpRequestException or TimeoutRejectedException),
                             FailureRatio = 0.9,
                             MinimumThroughput = 5,
                             SamplingDuration = TimeSpan.FromMinutes(2),
@@ -69,11 +80,14 @@ public static class ServiceCollectionExtensions
                         })
                         .AddRetry(new HttpRetryStrategyOptions()
                         {
-                            ShouldHandle = args => HandleTransientHttpError(args.Outcome),
+                            // a try that timed out is not tried again, as it already took a while
+                            ShouldHandle = args => args.Outcome.Exception is TimeoutRejectedException ? PredicateResult.False() : HandleTransientHttpError(args.Outcome),
                             MaxRetryAttempts = 2,
                             BackoffType = DelayBackoffType.Constant,
                             Delay = TimeSpan.FromSeconds(1),
                         });
+
+                    AddTryTimeout(builder, context.ServiceProvider);
                 });
 
             return services;
@@ -237,19 +251,39 @@ public static class ServiceCollectionExtensions
 
     private static void ConfigureHttpClient(IServiceProvider serviceProvider, HttpClient httpClient)
     {
-        HttpClientOptions httpClientOptions = serviceProvider.GetRequiredService<IOptions<HttpClientOptions>>().Value;
-
-        if (httpClientOptions.TimeoutSeconds == 0)
-            httpClient.Timeout = Timeout.InfiniteTimeSpan;
-        else
-            httpClient.Timeout = TimeSpan.FromSeconds(httpClientOptions.TimeoutSeconds);
+        // covers a request with all of its tries and the delays between them, so it has to be long enough for those (see AddTryTimeout for the timeout of a try).
+        // it is still needed for a response that stalls after its headers, which is read outside of the pipeline
+        httpClient.Timeout = GetTryTimeout(serviceProvider) is TimeSpan tryTimeout
+            ? (tryTimeout * (HttpMaxRetryAttempts + 1)) + TimeSpan.FromMinutes(5)
+            : Timeout.InfiniteTimeSpan;
 
         httpClient.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue(Constants.AppNameShort, AppVersion.GetAppVersion()));
+    }
+
+    // the timeout of each try, so it has to be added after the retry strategy
+    private static void AddTryTimeout(ResiliencePipelineBuilder<HttpResponseMessage> builder, IServiceProvider serviceProvider)
+    {
+        if (GetTryTimeout(serviceProvider) is TimeSpan tryTimeout)
+            builder.AddTimeout(tryTimeout);
+    }
+
+    // null for no timeout
+    private static TimeSpan? GetTryTimeout(IServiceProvider serviceProvider)
+    {
+        int timeoutSeconds = serviceProvider.GetRequiredService<IOptions<HttpClientOptions>>().Value.TimeoutSeconds;
+
+        if (timeoutSeconds == 0)
+            return null;
+
+        TimeSpan tryTimeout = TimeSpan.FromSeconds(timeoutSeconds);
+
+        return tryTimeout < _maxTryTimeout ? tryTimeout : _maxTryTimeout;
     }
 
     private static ValueTask<bool> HandleTransientHttpError(Outcome<HttpResponseMessage> outcome) => outcome switch
     {
         { Exception: HttpRequestException } => PredicateResult.True(),
+        { Exception: TimeoutRejectedException } => PredicateResult.True(),
         { Result.StatusCode: HttpStatusCode.RequestTimeout } => PredicateResult.True(),
         { Result.StatusCode: HttpStatusCode.TooManyRequests } => PredicateResult.True(),
         { Result.StatusCode: >= HttpStatusCode.InternalServerError } => PredicateResult.False(),

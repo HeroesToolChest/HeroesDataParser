@@ -103,7 +103,7 @@ public class RootSettings : CommandSettings, ICDNCacheSettings
     public int Threads { get; init; }
 
     [CommandOption("--http-timeout <SECONDS>")]
-    [Description("Timeout in seconds for HTTP requests, 0 for infinite timeout")]
+    [Description("Timeout in seconds for each try of an HTTP request, 0 for infinite timeout")]
     [DefaultValue(Constants.HttpClientTimeoutSeconds)]
     public int HttpTimeout { get; init; }
 

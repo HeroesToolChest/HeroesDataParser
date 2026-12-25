@@ -11,6 +11,7 @@ public class CASCExtractServiceTests
     private readonly TestConsole _console;
     private readonly ICASCStorageService _cascStorageService;
     private readonly ResiliencePipelineProvider<string> _pipelineProvider;
+    private readonly ConnectionMonitor _connectionMonitor = new();
     private readonly List<string> _tempDirectories = [];
 
     public CASCExtractServiceTests()
@@ -800,6 +801,51 @@ public class CASCExtractServiceTests
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void IsConnectionLost_FailedRequests_IsLostOnlyForOnlineStorage(bool isOnline)
+    {
+        // arrange
+        CASCStorageConfig cascConfig = isOnline ? HeroesLoader.GetOnlineCASCConfig(false) : HeroesLoader.GetCASCConfig(TestConstants.TestDirectory);
+        CASCExtractService service = CreateService(new CASCExtractOptions());
+
+        ConnectionSnapshot connectionSnapshot = _connectionMonitor.GetSnapshot();
+        _connectionMonitor.AddFailedRequest();
+
+        // act
+        bool result = service.IsConnectionLost(cascConfig, connectionSnapshot);
+
+        // assert
+        result.Should().Be(isOnline);
+    }
+
+    [TestMethod]
+    public void DisplayStopped_ConnectionLost_DisplaysError()
+    {
+        // arrange
+        CASCExtractService service = CreateService(new CASCExtractOptions());
+
+        // act
+        service.DisplayStopped(12, isCancelled: false);
+
+        // assert
+        _console.Output.Should().Contain("Error: The connection to Blizzard's servers was lost, 12 file(s) were not extracted").And.NotContain("cancelled");
+    }
+
+    [TestMethod]
+    public void DisplayStopped_Cancelled_DisplaysCancelled()
+    {
+        // arrange
+        CASCExtractService service = CreateService(new CASCExtractOptions());
+
+        // act
+        service.DisplayStopped(12, isCancelled: true);
+
+        // assert
+        _console.Output.Should().Contain("Extraction cancelled, 12 file(s) were not extracted").And.NotContain("connection");
+    }
+
+    [TestMethod]
     public async Task RootDirectoryExtract_CancelledWhileGettingVersion_ReturnsFalseAndDisplaysCancelled()
     {
         // arrange
@@ -916,6 +962,6 @@ public class CASCExtractServiceTests
     {
         _options.Value.Returns(options);
 
-        return new CASCExtractService(_logger, _options, _console, _cascStorageService, _pipelineProvider);
+        return new CASCExtractService(_logger, _options, _console, _cascStorageService, _connectionMonitor, _pipelineProvider);
     }
 }
