@@ -101,6 +101,65 @@ public class CASCStorageServiceTests
         cascConfig.CacheDirectory.Should().EndWith(Constants.CDNCacheDirectory);
     }
 
+    [TestMethod]
+    [DataRow("herot", "2.57.1.98674_ptr")]
+    [DataRow("hero", "2.57.1.98674")]
+    public async Task GetVersion_LocalInstallation_IsPtrFromTheBuildConfig(string buildProduct, string expectedVersion)
+    {
+        // arrange
+        string heroesDirectory = Path.Combine(TestConstants.TestDirectory, nameof(GetVersion_LocalInstallation_IsPtrFromTheBuildConfig), buildProduct);
+        CreateInstallation(heroesDirectory, $"# Build Configuration\n\nbuild-name = B98674\nbuild-uid = {buildProduct}\nbuild-product = Hero\n");
+
+        CASCStorageService cascStorageService = CreateCASCStorageService(new CDNCacheOptions());
+        CASCStorageConfig cascConfig = cascStorageService.GetCASCConfig(new StorageLoadOptions() { Type = StorageType.Game, Path = heroesDirectory });
+
+        // act
+        HeroesDataVersion? version = await cascStorageService.GetVersion(cascConfig);
+
+        // assert
+        version.Should().NotBeNull();
+        version.GetAsVersionString().Should().Be(expectedVersion);
+    }
+
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("build-name = B98674\n")]
+    public async Task GetVersion_LocalInstallationWithNoBuildProduct_IsNotPtr(string? buildConfig)
+    {
+        // arrange
+        string heroesDirectory = Path.Combine(TestConstants.TestDirectory, nameof(GetVersion_LocalInstallationWithNoBuildProduct_IsNotPtr), buildConfig is null ? "nofile" : "novalue");
+        CreateInstallation(heroesDirectory, buildConfig);
+
+        CASCStorageService cascStorageService = CreateCASCStorageService(new CDNCacheOptions());
+        CASCStorageConfig cascConfig = cascStorageService.GetCASCConfig(new StorageLoadOptions() { Type = StorageType.Game, Path = heroesDirectory });
+
+        // act
+        HeroesDataVersion? version = await cascStorageService.GetVersion(cascConfig);
+
+        // assert
+        version.Should().NotBeNull();
+        version.GetAsVersionString().Should().Be("2.57.1.98674");
+    }
+
+    // only the files that the version is read from
+    private static void CreateInstallation(string heroesDirectory, string? buildConfig)
+    {
+        const string buildKey = "49725ebf2ce1dbfda65efa1d41bcea50";
+
+        Directory.CreateDirectory(heroesDirectory);
+        File.WriteAllText(
+            Path.Combine(heroesDirectory, ".build.info"),
+            $"Branch!STRING:0|Active!DEC:1|Build Key!HEX:16|Version!STRING:0|Product!STRING:0\nus|1|{buildKey}|2.57.1.98674|\n");
+
+        if (buildConfig is null)
+            return;
+
+        string buildConfigDirectory = Path.Combine(heroesDirectory, "HeroesData", "config", buildKey[..2], buildKey[2..4]);
+
+        Directory.CreateDirectory(buildConfigDirectory);
+        File.WriteAllText(Path.Combine(buildConfigDirectory, buildKey), buildConfig);
+    }
+
     private static CASCStorageService CreateCASCStorageService(CDNCacheOptions cdnCacheOptions)
     {
         IOptions<CDNCacheOptions> options = Substitute.For<IOptions<CDNCacheOptions>>();
