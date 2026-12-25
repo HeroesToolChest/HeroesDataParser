@@ -216,6 +216,31 @@ public class RootCommandTests
     }
 
     [TestMethod]
+    [DataRow("hero,unit", "hero,unit")]
+    [DataRow("hero,unit:i", "hero,unit")]
+    [DataRow("1", "1")]
+    [DataRow("99999999", "99999999")]
+    [DataRow("-1", "-1")]
+    public void RootCommand_ExtractorIsNotASingleName_ReturnsError(string extractor, string invalidExtractor)
+    {
+        // arrange
+        CommandAppTester app = new();
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = app.Run(
+        [
+            "game",
+            "--storage-path", "TestXmlFiles",
+            $"--extractor={extractor}",
+        ]);
+
+        // assert
+        result.ExitCode.Should().Be(-1);
+        result.Output.Should().Contain($"--extractor has an invalid extractor '{invalidExtractor}'");
+    }
+
+    [TestMethod]
     [DataRow("abillink:i")]
     [DataRow("AbilLink:images")]
     public void RootCommand_AbilLinkExtractorWithImageOption_ReturnsError(string extractor)
@@ -235,6 +260,31 @@ public class RootCommandTests
         // assert
         result.ExitCode.Should().Be(-1);
         result.Output.Should().Contain("has no images");
+    }
+
+    [TestMethod]
+    [DataRow("enus,dede")] // parses as an enum value that is only one of the locales
+    [DataRow("dede,eses")] // parses as an enum value of another locale
+    [DataRow("1")]
+    [DataRow("99")]
+    [DataRow("-1")]
+    public void RootCommand_LocaleIsNotASingleName_ReturnsError(string locale)
+    {
+        // arrange
+        CommandAppTester app = new();
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = app.Run(
+        [
+            "game",
+            "--storage-path", "TestXmlFiles",
+            $"--localization={locale}",
+        ]);
+
+        // assert
+        result.ExitCode.Should().Be(-1);
+        result.Output.Should().Contain($"--localization has an invalid locale '{locale}'");
     }
 
     [TestMethod]

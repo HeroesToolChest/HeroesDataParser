@@ -158,8 +158,13 @@ public class RootSettings : CommandSettings, ICDNCacheSettings
             if (locale.Equals("all", StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            if (!Enum.TryParse(locale, true, out StormLocale _))
-                return ValidationResult.Error($"--localization has an invalid locale '{locale}'");
+            // checked by name, since parsing it as an enum also accepts numbers and comma-separated names, which can be another locale
+            if (!Enum.GetNames<StormLocale>().Contains(locale, StringComparer.OrdinalIgnoreCase))
+            {
+                string hint = locale.Contains(',') ? ", specify the option multiple times to select multiple localizations" : string.Empty;
+
+                return ValidationResult.Error($"--localization has an invalid locale '{locale}'{hint}");
+            }
         }
 
         if (GameStringPreserveConstantVars && !GameStringReplaceConstantVars)
@@ -198,8 +203,13 @@ public class RootSettings : CommandSettings, ICDNCacheSettings
         ReadOnlySpan<char> key = extractor[keyPair[0]];
         ReadOnlySpan<char> value = extractor[keyPair[1]]; // images
 
-        if (!Enum.TryParse(key, true, out ExtractDataOptions extractorName))
-            return ValidationResult.Error($"--extractor has an invalid extractor '{key}'");
+        // checked by name, since parsing it as an enum also accepts numbers and comma-separated names
+        if (!Enum.GetNames<ExtractDataOptions>().Contains(key.ToString(), StringComparer.OrdinalIgnoreCase) || !Enum.TryParse(key, true, out ExtractDataOptions extractorName))
+        {
+            string hint = key.Contains(',') ? ", specify the option multiple times to select multiple extractors" : string.Empty;
+
+            return ValidationResult.Error($"--extractor has an invalid extractor '{key}'{hint}");
+        }
 
         if (!value.IsEmpty && !value.Equals("i", StringComparison.OrdinalIgnoreCase) && !value.Equals("images", StringComparison.OrdinalIgnoreCase))
             return ValidationResult.Error($"--extractor has an invalid extractor option '{value}'");

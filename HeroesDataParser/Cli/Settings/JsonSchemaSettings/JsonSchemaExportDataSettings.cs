@@ -29,8 +29,13 @@ public class JsonSchemaExportDataSettings : JsonSchemaExportSettings
 
         foreach (string extractor in Extractors)
         {
-            if (!Enum.TryParse<ExtractDataOptions>(extractor, true, out _))
-                return ValidationResult.Error($"--extractor has an invalid extractor '{extractor}'");
+            // checked by name, since parsing it as an enum also accepts numbers and comma-separated names
+            if (!Enum.GetNames<ExtractDataOptions>().Contains(extractor, StringComparer.OrdinalIgnoreCase))
+            {
+                string hint = extractor.Contains(',') ? ", specify the option multiple times to select multiple extractors" : string.Empty;
+
+                return ValidationResult.Error($"--extractor has an invalid extractor '{extractor}'{hint}");
+            }
         }
 
         if (OutputDirectory is not null && File.Exists(OutputDirectory.FullName))

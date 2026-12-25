@@ -54,6 +54,28 @@ public class JsonSchemaExportDataCommandTests
     }
 
     [TestMethod]
+    [DataRow("hero,unit")]
+    [DataRow("1")]
+    [DataRow("99999999")]
+    [DataRow("-1")]
+    public void JsonSchemaExportDataCommand_ExtractorIsNotASingleName_ReturnsError(string extractor)
+    {
+        // arrange
+        CommandAppTester app = new();
+        app.SetDefaultCommand<JsonSchemaExportDataCommand>();
+
+        // act
+        CommandAppResult result = app.Run(
+        [
+            $"--extractor={extractor}",
+        ]);
+
+        // assert
+        result.ExitCode.Should().Be(-1);
+        result.Output.Should().Contain($"--extractor has an invalid extractor '{extractor}'");
+    }
+
+    [TestMethod]
     public void JsonSchemaExportDataCommand_OutputDirectoryIsAnExistingFile_ReturnsError()
     {
         // arrange
