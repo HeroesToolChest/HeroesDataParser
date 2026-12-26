@@ -37,6 +37,39 @@ public class CASCStorageServiceTests
     }
 
     [TestMethod]
+    [DataRow(8796093022208, 10675200)] // the smallest values that are too large
+    [DataRow(17592186044416, int.MaxValue)] // the size in bytes would overflow to 0
+    [DataRow(long.MaxValue, int.MaxValue)]
+    public void CDNCacheOptions_TooLargeToConvert_IsNoLimit(long maxSizeMB, int maxUnusedDays)
+    {
+        // arrange
+        CDNCacheOptions options = new()
+        {
+            MaxSizeMB = maxSizeMB,
+            MaxUnusedDays = maxUnusedDays,
+        };
+
+        // act & assert
+        options.MaxSizeBytes.Should().BeNull();
+        options.MaxUnusedAge.Should().BeNull();
+    }
+
+    [TestMethod]
+    public void CDNCacheOptions_LargestLimits_AreConverted()
+    {
+        // arrange
+        CDNCacheOptions options = new()
+        {
+            MaxSizeMB = 8796093022207,
+            MaxUnusedDays = 10675199,
+        };
+
+        // act & assert
+        options.MaxSizeBytes.Should().Be(9223372036853727232);
+        options.MaxUnusedAge.Should().Be(TimeSpan.FromDays(10675199));
+    }
+
+    [TestMethod]
     public void GetCASCConfig_CDNCacheOptions_SetsCacheLimits()
     {
         // arrange

@@ -18,7 +18,8 @@ public class CDNCacheOptions
     // files not used for this many days are deleted; zero or less is no limit
     public int MaxUnusedDays { get; set; } = DefaultMaxUnusedDays;
 
-    public long? MaxSizeBytes => MaxSizeMB > 0 ? MaxSizeMB * BytesPerMB : null;
+    // a limit too large to convert is no limit, instead of overflowing to a small one, which would delete the cache
+    public long? MaxSizeBytes => MaxSizeMB > 0 && MaxSizeMB <= long.MaxValue / BytesPerMB ? MaxSizeMB * BytesPerMB : null;
 
-    public TimeSpan? MaxUnusedAge => MaxUnusedDays > 0 ? TimeSpan.FromDays(MaxUnusedDays) : null;
+    public TimeSpan? MaxUnusedAge => MaxUnusedDays > 0 && MaxUnusedDays <= TimeSpan.MaxValue.Days ? TimeSpan.FromDays(MaxUnusedDays) : null;
 }

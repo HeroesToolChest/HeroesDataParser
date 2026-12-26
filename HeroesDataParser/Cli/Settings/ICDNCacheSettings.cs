@@ -10,9 +10,9 @@ public interface ICDNCacheSettings
 
     bool DisableCDNCache { get; }
 
-    // null keeps the default of CDNCacheOptions
+    // null uses the environment variable, or else the default of CDNCacheOptions
     long? CDNCacheMaxSizeMB { get; }
 
-    // null keeps the default of CDNCacheOptions
+    // null uses the environment variable, or else the default of CDNCacheOptions
     int? CDNCacheMaxUnusedDays { get; }
 }
