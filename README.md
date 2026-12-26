@@ -166,7 +166,7 @@ For `mods`, the image files (`.dds`) must also be extracted, even if only the da
 
 ## Options
 ### -s, --storage-path
-The path of the main Heroes of the Storm directory for the `game` storage type, or of an extracted `mods` directory for the `mods` storage type. It is required for both, and cannot be used with the `online` storage type.
+The path of the main Heroes of the Storm directory (the one with the `.build.info` file) for the `game` storage type, or of an extracted `mods` directory for the `mods` storage type. It is required for both, and cannot be used with the `online` storage type.
 
 A `mods` directory must be extracted with the [`casc-extract`](#casc-extract) command, since it needs the `hdp.info` file that the command creates.
 
@@ -1133,11 +1133,21 @@ By default, the XML file is `config-files/portrait-extract.xml` in the directory
 | Code | Description |
 | ---- | ----------- |
 | `0`  | Successful, or there was nothing to do |
-| `1`  | Failed or cancelled |
+| `1`  | Failed or cancelled, or the help was shown because no storage type or command was specified |
 | `2`  | Data extraction only (no command): finished and the output is usable, but some data items or images are missing |
 | `-1` | Invalid arguments or options (`255` on macOS and Linux) |
 
-A data extraction returns `1` instead of `2` if a data or gamestrings file could not be written, if none of the items of a data type could be parsed, if any map could not be parsed, or if none of the images could be written. The result summary shows what is missing.
+With `1`, some of the files may still have been created. For example, if [`casc-extract`](#casc-extract) fails to extract one file, the other files are still extracted.
+
+With `0`, some commands may still have left something out. For example, [`portrait extract-auto`](#portrait-extract-auto) only needs to extract one portrait. This is described in the sections of these commands.
+
+A data extraction returns `1` instead of `2` if any of these happened:
+- A data or gamestrings file could not be written
+- None of the items of a data type could be parsed
+- A map could not be parsed
+- None of the images could be written
+
+The result summary at the end of a data extraction shows what is missing.
 
 ## Additional Settings
 `appsettings.json` contains additional settings that cannot be configured through the command line, such as:
