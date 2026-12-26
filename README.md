@@ -1150,25 +1150,51 @@ A data extraction returns `1` instead of `2` if any of these happened:
 The result summary at the end of a data extraction shows what is missing.
 
 ## Additional Settings
-`appsettings.json` contains additional settings that cannot be configured through the command line, such as:
-- `Serilog:MinimumLevel:Default` - the log level (`Verbose`, `Debug`, `Information`, `Warning`, `Error`, or `Fatal`)
-- `RootOptions:Hidden:AnimatedImageType` - the format of animated images (`apng` or `gif`)
-- `RootOptions:Hidden:HeroImages`, `UnitImages`, and `MapImages` - which images are extracted for heroes, units, and maps
+This section is for advanced users. The `appsettings.json` file has a few settings that are not available through the command line. Most users do not need to change them.
 
-Instead of directly modifying `appsettings.json`, create a file named `appsettings.release.json` in the same directory to override these settings.
+| Setting | Description | Default |
+| ------- | ----------- | ------- |
+| `Serilog:MinimumLevel:Default` | The log level: `Verbose`, `Debug`, `Information`, `Warning`, `Error`, or `Fatal` | `Warning` |
+| `RootOptions:Hidden:AnimatedImageType` | The format of the animated images: `apng` or `gif`. The image file names in the JSON files also use it. | `apng` |
+| `RootOptions:Hidden:AllowHeroHiddenAbilities` | Adds the hidden abilities to the hero data | `false` |
+| `RootOptions:Hidden:AllowHeroSpecialAbilities` | Adds the Taunt, Dance, Spray, and Voice abilities to the hero data | `false` |
+
+The other settings in `RootOptions:Hidden` choose which images are extracted for heroes, units, and maps when their [images](#images) are enabled. They are described by the comments in the file.
+
+Do not modify `appsettings.json` itself. Instead, create a file named `appsettings.release.json` in the same directory, with only the settings to change. For example, to create `.gif` files for the animated images:
+```json
+{
+  "RootOptions": {
+    "Hidden": {
+      "AnimatedImageType": "gif"
+    }
+  }
+}
+```
 
 > [!NOTE]
-> For a .NET tool installation, this directory is specific to the installed version, so `appsettings.release.json` has to be copied over after updating the tool.
+> For a .NET tool installation, `appsettings.json` is in a subdirectory of `.dotnet/tools/.store/heroesdataparser/<version>` in the user's home directory. It is specific to the installed version, so `appsettings.release.json` has to be copied over after updating the tool.
 
 ## Logs and CDN Cache
-Logs and the CDN cache are stored in the following locations depending on the installation type:
-- .NET tool installation: Local application data directory
-  - Windows: `%LOCALAPPDATA%/HeroesDataParser/`
-  - macOS: `~/Library/Application Support/HeroesDataParser/`
-  - Linux: `~/.local/share/HeroesDataParser/`
-- Zip installation: The directory where the zip file was extracted
+The logs and the files downloaded from Blizzard's servers are kept in a directory that depends on the type of installation:
 
-The `HEROESDATAPARSER_DATA_DIR` environment variable can be set to specify a custom location. When set, it takes precedence over the default locations listed above.
+| Installation | Directory |
+| ------------ | --------- |
+| .NET tool on Windows | `%LOCALAPPDATA%\HeroesDataParser` |
+| .NET tool on macOS | `~/Library/Application Support/HeroesDataParser` |
+| .NET tool on Linux | `~/.local/share/HeroesDataParser` |
+| Zip file | The directory of the HDP files |
+
+It has two subdirectories, which can be deleted at any time when HDP is not running:
+- `logs` - Each run creates a new log file, and only the latest 7 are kept. The `tactlib.log` file is about reading the game data, and only has the last run that used the `game` or `online` storage type.
+- `cdn-cache` - The downloaded files, so that later runs do not download them again. See the [CDN cache options](#--no-cdn-cache---cdn-cache-max-size---cdn-cache-max-unused-days) to limit its size or to turn it off.
+
+To use a different directory, set the `HEROESDATAPARSER_DATA_DIR` environment variable to its full path. The directory is created if it does not exist. For example, in PowerShell:
+```
+$env:HEROESDATAPARSER_DATA_DIR = "D:\hdp"
+```
+
+This is also useful for a zip file installation, since a new version in another directory would otherwise start with an empty cache.
 
 ## Developing
 To build and compile the code, it is recommended to use the latest version of [Visual Studio 2026 or Visual Studio Code](https://visualstudio.microsoft.com/downloads/).
