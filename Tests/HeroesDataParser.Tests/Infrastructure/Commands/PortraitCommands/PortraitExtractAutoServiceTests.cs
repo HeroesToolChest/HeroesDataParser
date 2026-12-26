@@ -160,6 +160,99 @@ public class PortraitExtractAutoServiceTests
         _console.Output.Should().Contain("Skipping storm_portrait_blizzcon2026giveaway.png because it was not found.");
         _console.Output.Should().Contain("Skipping storm_portrait_blizzcon2026logo.png because it was not found.");
         _console.Output.Should().Contain("0 portrait images extracted to ");
-        _console.Output.Should().Contain("Only 0 out of 1 texture sheets in the auto-extract xml fil were up to date");
+        _console.Output.Should().Contain("Only 0 out of 1 texture sheets in the auto-extract xml file were up to date");
+    }
+
+    [TestMethod]
+    public async Task Extract_TextureSheetNotInCache_DoesNotDisplayAllFound()
+    {
+        // arrange
+        string directory = CreateDirectory(nameof(Extract_TextureSheetNotInCache_DoesNotDisplayAllFound));
+
+        _options.Value.Returns(new PortraitExtractAutoOptions()
+        {
+            BattleNetCacheDirectory = directory,
+            RewardPortraitDataFilePath = Path.Combine("TestJsonFiles", "rewardportraitdata_96477_enus_1.json"),
+            XmlConfigFilePath = Path.Combine("TestConfigFiles", "portrait-extract-found.xml"),
+            OutputDirectory = Path.Combine(directory, "output"),
+        });
+
+        PortraitExtractAutoService service = new(_logger, _options, _console);
+
+        // act
+        bool isSuccessful = await service.Extract();
+
+        // assert
+        isSuccessful.Should().BeFalse();
+        _console.Output.Should().Contain("Only 0 out of 1 texture sheets were found in the cache");
+        _console.Output.Should().NotContain("All texture sheets in the reward data json file were found in the cache");
+        _console.Output.Should().NotContain("up to date");
+    }
+
+    // the amount of texture sheets is the same in both files, but they are not the same ones
+    [TestMethod]
+    public async Task Extract_TextureSheetNotInXmlWithSameCount_DisplaysTextureSheet()
+    {
+        // arrange
+        string directory = CreateDirectory(nameof(Extract_TextureSheetNotInXmlWithSameCount_DisplaysTextureSheet));
+
+        _options.Value.Returns(new PortraitExtractAutoOptions()
+        {
+            BattleNetCacheDirectory = Path.Combine("TestImages", "PortraitsCache"),
+            RewardPortraitDataFilePath = Path.Combine("TestJsonFiles", "rewardportraitdata_96477_enus_1.json"),
+            XmlConfigFilePath = Path.Combine("TestConfigFiles", "portrait-extract-not-up-to-date.xml"),
+            OutputDirectory = Path.Combine(directory, "output"),
+        });
+
+        PortraitExtractAutoService service = new(_logger, _options, _console);
+
+        // act
+        await service.Extract();
+
+        // assert
+        _console.Output.Should().Contain("The following 1 texture sheet(s) are in the reward data json file and not in the auto-extraction xml file (need to be added)");
+        _console.Output.Should().Contain("ui_heroes_portraits_sheet2.png");
+        _console.Output.Should().NotContain("All texture sheets in the reward data json file were found in the cache");
+    }
+
+    [TestMethod]
+    [DataRow("not json", "<Portraits><TextureSheet><Image>a.png</Image><File>a</File></TextureSheet></Portraits>", "Failed to parse JSON file from", "data.json")]
+    [DataRow("{\"meta\":{\"itemsType\":\"Data\",\"dataType\":\"AnnouncerPackData\"},\"items\":{}}", "<Portraits><TextureSheet><Image>a.png</Image><File>a</File></TextureSheet></Portraits>", "Not a RewardPortraitData file:", "data.json")]
+    [DataRow("{}", "<Portraits>", "Failed to parse XML file from", "config.xml")]
+    [DataRow("{}", "", "Failed to parse XML file from", "config.xml")]
+    public async Task Extract_InvalidFile_ReturnsFalse(string dataText, string xmlText, string expected, string expectedFileName)
+    {
+        // arrange
+        string directory = CreateDirectory(nameof(Extract_InvalidFile_ReturnsFalse));
+        string dataFilePath = Path.Combine(directory, "data.json");
+        string xmlFilePath = Path.Combine(directory, "config.xml");
+        string outputDirectory = Path.Combine(directory, "output");
+        File.WriteAllText(dataFilePath, dataText);
+        File.WriteAllText(xmlFilePath, xmlText);
+
+        _options.Value.Returns(new PortraitExtractAutoOptions()
+        {
+            BattleNetCacheDirectory = directory,
+            RewardPortraitDataFilePath = dataFilePath,
+            XmlConfigFilePath = xmlFilePath,
+            OutputDirectory = outputDirectory,
+        });
+
+        PortraitExtractAutoService service = new(_logger, _options, _console);
+
+        // act
+        bool isSuccessful = await service.Extract();
+
+        // assert
+        isSuccessful.Should().BeFalse();
+        _console.Output.Should().Contain($"{expected} {Path.Combine(directory, expectedFileName)}");
+        Directory.Exists(outputDirectory).Should().BeFalse();
+    }
+
+    private string CreateDirectory(string testName)
+    {
+        _console.Profile.Width = 1000; // so the text is not wrapped
+
+        return Directory.CreateDirectory(Path.Combine(TestConstants.TestDirectory, testName, Guid.NewGuid().ToString())).FullName;
     }
 }

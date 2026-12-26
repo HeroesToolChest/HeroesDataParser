@@ -1,4 +1,5 @@
-﻿using SixLabors.ImageSharp;
+﻿using Heroes.Element;
+using SixLabors.ImageSharp;
 
 namespace HeroesDataParser.Infrastructure.Commands.PortraitCommands;
 
@@ -13,6 +14,22 @@ public abstract class PortraitExtractBase : PortraitBase
     }
 
     protected string OutputDirectory { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Loads the reward portraits of a data file. An error is displayed if the file can't be used.
+    /// </summary>
+    /// <param name="filePath">The path of the reward portraits data file.</param>
+    /// <returns>The reward portraits, or <see langword="null"/> if the file can't be used.</returns>
+    protected async Task<List<RewardPortrait>?> GetRewardPortraits(string filePath)
+    {
+        using JsonDocument? jsonDocument = await ItemsJsonFile.LoadData(filePath, DataType.RewardPortraitData, Logger, Console);
+        if (jsonDocument is null)
+            return null;
+
+        using RewardPortraitDataDocument rewardPortraitDataDocument = RewardPortraitDataDocument.Load(jsonDocument);
+
+        return [.. rewardPortraitDataDocument.GetElements()];
+    }
 
     // IsUpToDate is false if a portrait of the texture sheet was not found in the image
     protected async Task<(bool IsUpToDate, int ExtractedCount)> ExtractImageFiles(List<RewardPortrait> rewardPortraits, string cacheTextureSheetImageFilePath, string textureSheetImageLookup, bool deleteTextureSheet)

@@ -1,4 +1,4 @@
-﻿using Heroes.Element;
+﻿using System.Xml;
 
 namespace HeroesDataParser.Infrastructure.Commands.PortraitCommands;
 
@@ -16,7 +16,9 @@ public class PortraitExtractAutoService : PortraitExtractBase, IPortraitExtractA
     {
         OutputDirectory = _options.OutputDirectory;
 
-        Dictionary<string, PortraitExtract> portraitsByTextureSheetImageXml = LoadPortraitDataFromXml();
+        Dictionary<string, PortraitExtract>? portraitsByTextureSheetImageXml = LoadPortraitDataFromXml();
+        if (portraitsByTextureSheetImageXml is null)
+            return false;
 
         if (portraitsByTextureSheetImageXml.Count < 1)
         {
@@ -26,12 +28,15 @@ public class PortraitExtractAutoService : PortraitExtractBase, IPortraitExtractA
             return false;
         }
 
+        List<RewardPortrait>? rewardPortraits = await GetRewardPortraits(_options.RewardPortraitDataFilePath);
+        if (rewardPortraits is null)
+            return false;
+
         int textureSheetFoundCount = 0;
         int autoExtractUpToDateCount = 0;
         int totalExtractedCount = 0;
 
         List<KeyValuePair<string, PortraitExtract>> notFoundFileFromXml = [];
-        List<RewardPortrait> rewardPortraits = GetRewardPortraits();
 
         HashSet<string> textureSheetImageData = rewardPortraits
             .Select(x => x.TextureSheet.Image)
@@ -98,43 +103,56 @@ public class PortraitExtractAutoService : PortraitExtractBase, IPortraitExtractA
 
         Console.WriteLine();
 
-        if (textureSheetImageData.Count == portraitsByTextureSheetImageXml.Count)
+        List<string> notInXml = [.. textureSheetImageData.Except(portraitsByTextureSheetImageXml.Keys)];
+
+        if (notInXml.Count > 0)
+        {
+            Console.MarkupLineInterpolated($"[yellow]The following {notInXml.Count} texture sheet(s) are in the reward data json file and not in the auto-extraction xml file (need to be added)[/]");
+
+            foreach (string item in notInXml)
+            {
+                Console.WriteLine(item);
+            }
+        }
+        else if (!notFoundFileFromXml.Any(x => textureSheetImageData.Contains(x.Key)))
         {
             Console.MarkupLine("[green]All texture sheets in the reward data json file were found in the cache[/]");
-        }
-        else
-        {
-            if (textureSheetImageData.Count - portraitsByTextureSheetImageXml.Count > 0)
-            {
-                Console.MarkupLineInterpolated($"[yellow]The following {textureSheetImageData.Count - portraitsByTextureSheetImageXml.Count} texture sheet(s) are in the reward data json file and not in the auto-extraction xml file (need to be added)[/]");
-
-                foreach (string item in textureSheetImageData.Except(portraitsByTextureSheetImageXml.Keys))
-                {
-                    Console.WriteLine(item);
-                }
-            }
         }
 
         Console.WriteLine();
 
-        if (autoExtractUpToDateCount == textureSheetFoundCount)
-            Console.MarkupLineInterpolated($"[green]{autoExtractUpToDateCount} out of {textureSheetFoundCount} texture sheets in the auto-extract xml file were up to date[/]");
-        else
-            Console.MarkupLineInterpolated($"[yellow]Only {autoExtractUpToDateCount} out of {textureSheetFoundCount} texture sheets in the auto-extract xml fil were up to date[/]");
+        // nothing to be up to date if none were found
+        if (textureSheetFoundCount > 0)
+        {
+            if (autoExtractUpToDateCount == textureSheetFoundCount)
+                Console.MarkupLineInterpolated($"[green]{autoExtractUpToDateCount} out of {textureSheetFoundCount} texture sheets in the auto-extract xml file were up to date[/]");
+            else
+                Console.MarkupLineInterpolated($"[yellow]Only {autoExtractUpToDateCount} out of {textureSheetFoundCount} texture sheets in the auto-extract xml file were up to date[/]");
+        }
 
         return totalExtractedCount > 0;
     }
 
-    private Dictionary<string, PortraitExtract> LoadPortraitDataFromXml()
+    // returns null if the file is not valid XML
+    private Dictionary<string, PortraitExtract>? LoadPortraitDataFromXml()
     {
-        XDocument document = XDocument.Load(_options.XmlConfigFilePath);
+        XDocument document;
 
-        if (document.Root == null)
-            throw new InvalidOperationException();
+        try
+        {
+            document = XDocument.Load(_options.XmlConfigFilePath);
+        }
+        catch (XmlException ex)
+        {
+            Logger.LogError(ex, "Failed to parse XML file from {FilePath}", _options.XmlConfigFilePath);
+            Console.MarkupLineInterpolated($"[red]Failed to parse XML file from {_options.XmlConfigFilePath}[/]");
+
+            return null;
+        }
 
         Dictionary<string, PortraitExtract> portraitElements = [];
 
-        foreach (XElement element in document.Root.Elements())
+        foreach (XElement element in document.Root!.Elements())
         {
             string? image = element.Element("Image")?.Value;
 
@@ -153,13 +171,5 @@ public class PortraitExtractAutoService : PortraitExtractBase, IPortraitExtractA
         Logger.LogInformation("Loaded {Count} portrait elements from XML configuration.", portraitElements.Count);
 
         return portraitElements;
-    }
-
-    private List<RewardPortrait> GetRewardPortraits()
-    {
-        using JsonDocument jsonDocument = JsonDocument.Parse(File.ReadAllBytes(_options.RewardPortraitDataFilePath));
-        using RewardPortraitDataDocument rewardPortraitDataDocument = RewardPortraitDataDocument.Load(jsonDocument);
-
-        return [.. rewardPortraitDataDocument.GetElements()];
     }
 }

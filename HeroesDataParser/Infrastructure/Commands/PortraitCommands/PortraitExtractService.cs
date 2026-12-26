@@ -1,6 +1,4 @@
-﻿using Heroes.Element;
-
-namespace HeroesDataParser.Infrastructure.Commands.PortraitCommands;
+﻿namespace HeroesDataParser.Infrastructure.Commands.PortraitCommands;
 
 public class PortraitExtractService : PortraitExtractBase, IPortraitExtractService
 {
@@ -16,13 +14,11 @@ public class PortraitExtractService : PortraitExtractBase, IPortraitExtractServi
 
     public async Task<bool> LoadRewardPortraits()
     {
-        using JsonDocument? jsonDocument = await ItemsJsonFile.LoadData(_options.RewardPortraitDataFilePath, DataType.RewardPortraitData, Logger, Console);
-        if (jsonDocument is null)
+        List<RewardPortrait>? rewardPortraits = await GetRewardPortraits(_options.RewardPortraitDataFilePath);
+        if (rewardPortraits is null)
             return false;
 
-        using RewardPortraitDataDocument rewardPortraitDataDocument = RewardPortraitDataDocument.Load(jsonDocument);
-
-        _rewardPortraits = [.. rewardPortraitDataDocument.GetElements()];
+        _rewardPortraits = rewardPortraits;
 
         return true;
     }
