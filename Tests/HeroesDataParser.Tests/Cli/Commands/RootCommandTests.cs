@@ -53,7 +53,7 @@ public sealed class RootCommandTests : IDisposable
         // act
         CommandAppResult result = app.Run(
         [
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
         ]);
 
         // assert
@@ -92,7 +92,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = app.Run(
         [
             "online",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
         ]);
 
         // assert
@@ -117,6 +117,29 @@ public sealed class RootCommandTests : IDisposable
         // assert
         result.ExitCode.Should().Be(-1);
         result.Output.Should().Contain("does not exist");
+    }
+
+    [TestMethod]
+    [DataRow]
+    [DataRow("--heroes-version")]
+    [DataRow("--set-heroes-version", "1.2.3.4")]
+    public void RootCommand_GameStoragePathWithoutBuildInfoFile_ReturnsError(params string[] options)
+    {
+        // arrange
+        CommandAppTester app = new();
+        app.SetDefaultCommand<RootCommand>();
+
+        // act
+        CommandAppResult result = app.Run(
+        [
+            "game",
+            "--storage-path", "TestXmlFiles",
+            .. options,
+        ]);
+
+        // assert
+        result.ExitCode.Should().Be(-1);
+        result.Output.Should().Contain("no '.build.info' file");
     }
 
     [TestMethod]
@@ -172,7 +195,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = app.Run(
         [
             $"{storageType}",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--download-ptr",
         ]);
 
@@ -195,7 +218,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = app.Run(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--set-heroes-version", $"{heroesVersion}",
         ]);
 
@@ -215,7 +238,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = app.Run(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--extractor", "hero",
             "--extractor", "aaa",
         ]);
@@ -236,7 +259,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = app.Run(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--extractor", "hero",
             "--extractor", "unit",
             "--extractor", "announcerpack:aa",
@@ -263,7 +286,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = app.Run(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             $"--extractor={extractor}",
         ]);
 
@@ -285,7 +308,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = app.Run(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--extractor", extractor,
         ]);
 
@@ -310,7 +333,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = app.Run(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             $"--localization={locale}",
         ]);
 
@@ -330,7 +353,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = app.Run(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--localization", "enus",
             "--localization", "aaa",
         ]);
@@ -351,7 +374,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = app.Run(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--gamestring-text", "7",
         ]);
 
@@ -371,7 +394,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = app.Run(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--localized-text", "3",
         ]);
 
@@ -391,7 +414,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = app.Run(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--map-specific-json-output", "4",
         ]);
 
@@ -413,7 +436,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = app.Run(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--threads", $"{num}",
         ]);
 
@@ -435,7 +458,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = app.Run(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--http-timeout", $"{num}",
         ]);
 
@@ -455,7 +478,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = app.Run(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--gs-preserve-constant-vars",
         ]);
 
@@ -475,7 +498,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = app.Run(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--gs-preserve-style-vars",
         ]);
 
@@ -490,6 +513,8 @@ public sealed class RootCommandTests : IDisposable
     public async Task RootCommand_WithDefaultValidArguments_ExecutesSuccessfully(string storageType)
     {
         // arrange
+        string storageDirectory = storageType == "game" ? Path.GetFullPath("TestGameDirectory") : _modsDirectory;
+
         RootOptions rootOptions = new();
         _options.Value.Returns(rootOptions);
 
@@ -504,7 +529,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             $"{storageType}",
-            "--storage-path", _modsDirectory,
+            "--storage-path", storageDirectory,
         ],
         TestContext.CancellationToken);
 
@@ -517,7 +542,7 @@ public sealed class RootCommandTests : IDisposable
         rootOptions.Localizations.Should().Contain(StormLocale.ENUS);
         rootOptions.StorageLoad.Ptr.Should().BeFalse();
         rootOptions.StorageLoad.Type.Should().Be(storageType == "game" ? StorageType.Game : StorageType.Mods);
-        rootOptions.StorageLoad.Path.Should().Be(_modsDirectory);
+        rootOptions.StorageLoad.Path.Should().Be(storageDirectory);
         rootOptions.OutputDirectory.Should().Be(".");
         rootOptions.GameStringText.Type.Should().Be(GameStringTextType.RawText);
         rootOptions.GameStringText.ReplaceFontStylesVars.Should().BeFalse();
@@ -586,7 +611,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "-o", "tests",
         ],
         TestContext.CancellationToken);
@@ -599,7 +624,7 @@ public sealed class RootCommandTests : IDisposable
         rootOptions.Extractors[ExtractDataOptions.Hero].Images.Should().BeFalse();
         rootOptions.StorageLoad.Ptr.Should().BeFalse();
         rootOptions.StorageLoad.Type.Should().Be(StorageType.Game);
-        rootOptions.StorageLoad.Path.Should().EndWith("TestXmlFiles");
+        rootOptions.StorageLoad.Path.Should().EndWith("TestGameDirectory");
         rootOptions.OutputDirectory.Should().EndWith("tests");
     }
 
@@ -621,7 +646,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--set-heroes-version", "1.2.3.4_ptr",
         ],
         TestContext.CancellationToken);
@@ -634,7 +659,7 @@ public sealed class RootCommandTests : IDisposable
         rootOptions.Extractors[ExtractDataOptions.Hero].Images.Should().BeFalse();
         rootOptions.StorageLoad.Ptr.Should().BeFalse();
         rootOptions.StorageLoad.Type.Should().Be(StorageType.Game);
-        rootOptions.StorageLoad.Path.Should().EndWith("TestXmlFiles");
+        rootOptions.StorageLoad.Path.Should().EndWith("TestGameDirectory");
         rootOptions.HeroesVersion.Major.Should().Be(1);
         rootOptions.HeroesVersion.Minor.Should().Be(2);
         rootOptions.HeroesVersion.Revision.Should().Be(3);
@@ -660,7 +685,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "-e", "unit",
             "-e", "announcerpack:images",
         ],
@@ -694,7 +719,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "-e", "all:i",
         ],
         TestContext.CancellationToken);
@@ -735,7 +760,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "-l", "frfr",
             "-l", "dede",
         ],
@@ -766,7 +791,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "-l", "dede",
             "-l", "all",
         ],
@@ -799,7 +824,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "-g", "PlainTextWithScalingWithNewlines",
             "--gs-replace-constant-vars",
             "--gs-replace-style-vars",
@@ -838,7 +863,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--gs-replace-constant-vars",
             "--gs-preserve-constant-vars",
         ],
@@ -871,7 +896,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--gs-replace-style-vars",
             "--gs-preserve-style-vars",
         ],
@@ -904,7 +929,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--localized-text", "extract",
         ],
         TestContext.CancellationToken);
@@ -933,7 +958,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--map-specific-json-output", "Normal",
             "--map-specific-empty-patch",
             "--map-specific-empty-directories",
@@ -966,7 +991,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--custom-configs",
         ],
         TestContext.CancellationToken);
@@ -995,7 +1020,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--map-details",
         ],
         TestContext.CancellationToken);
@@ -1024,7 +1049,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--no-indent",
         ],
         TestContext.CancellationToken);
@@ -1053,7 +1078,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "-t", "4",
         ],
         TestContext.CancellationToken);
@@ -1087,7 +1112,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--http-timeout", $"{httpTimeout}",
         ],
         TestContext.CancellationToken);
@@ -1116,7 +1141,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
         ],
         TestContext.CancellationToken);
 
@@ -1144,7 +1169,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--no-map-specific",
         ],
         TestContext.CancellationToken);
@@ -1175,7 +1200,7 @@ public sealed class RootCommandTests : IDisposable
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--heroes-version",
         ],
         TestContext.CancellationToken);
@@ -1235,7 +1260,7 @@ public sealed class RootCommandTests : IDisposable
         // act
         CommandAppResult result = app.Run(
         [
-            "game", "--storage-path", "TestXmlFiles",
+            "game", "--storage-path", "TestGameDirectory",
             option,
             .. value is null ? Array.Empty<string>() : [value],
         ]);

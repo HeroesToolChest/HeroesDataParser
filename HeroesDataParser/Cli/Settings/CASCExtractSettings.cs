@@ -83,6 +83,9 @@ public class CASCExtractSettings : CommandSettings, ICDNCacheSettings
 
             if (!StorageDirectory.Exists)
                 return ValidationResult.Error("The provided --storage-path does not exist");
+
+            if (!File.Exists(Path.Join(StorageDirectory.FullName, CASCStorageConfigExtensions.BuildInfoFileName)))
+                return ValidationResult.Error($"The provided --storage-path has no '{CASCStorageConfigExtensions.BuildInfoFileName}' file, it must be the main directory of a Heroes of the Storm installation");
         }
 
         if (StorageType == StorageType.Online && StorageDirectory is not null)

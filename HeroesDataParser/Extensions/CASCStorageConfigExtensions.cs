@@ -4,7 +4,11 @@ namespace HeroesDataParser.Extensions;
 
 public static class CASCStorageConfigExtensions
 {
-    private const string BuildInfoFileName = ".build.info";
+    /// <summary>
+    /// The name of the file that every Heroes of the Storm installation has in its main directory.
+    /// </summary>
+    public const string BuildInfoFileName = ".build.info";
+
     private const string BuildKeyName = "BuildKey";
     private const string BuildProductName = "build-uid";
 

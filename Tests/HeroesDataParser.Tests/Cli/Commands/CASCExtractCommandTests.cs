@@ -25,6 +25,25 @@ public class CASCExtractCommandTests
     public TestContext TestContext { get; set; }
 
     [TestMethod]
+    public void CASCExtractCommand_GameStoragePathWithoutBuildInfoFile_ReturnsError()
+    {
+        // arrange
+        CommandAppTester app = new();
+        app.SetDefaultCommand<CASCExtractCommand>();
+
+        // act
+        CommandAppResult result = app.Run(
+        [
+            "game",
+            "--storage-path", "TestXmlFiles",
+        ]);
+
+        // assert
+        result.ExitCode.Should().Be(-1);
+        result.Output.Should().Contain("no '.build.info' file");
+    }
+
+    [TestMethod]
     public void CASCExtractCommand_InvalidStorageTypeRequiredArgument_ReturnsError()
     {
         // arrange
@@ -89,7 +108,7 @@ public class CASCExtractCommandTests
         CommandAppResult result = app.Run(
         [
             "online",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
         ]);
 
         // assert
@@ -128,7 +147,7 @@ public class CASCExtractCommandTests
         [
             "game",
             "--download-ptr",
-            "-s", "TestXmlFiles",
+            "-s", "TestGameDirectory",
         ]);
 
         // assert
@@ -172,7 +191,7 @@ public class CASCExtractCommandTests
         CommandAppResult result = app.Run(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--http-timeout", $"{num}",
         ]);
 
@@ -192,7 +211,7 @@ public class CASCExtractCommandTests
         CommandAppResult result = app.Run(
         [
             "game",
-            "-s", "TestXmlFiles",
+            "-s", "TestGameDirectory",
             "-d", "mods",
             "-o", Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.json"),
         ]);
@@ -240,7 +259,7 @@ public class CASCExtractCommandTests
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "-s", "TestXmlFiles",
+            "-s", "TestGameDirectory",
             "-d", "mods",
             "-o", "TestXmlFiles",
         ],
@@ -250,7 +269,7 @@ public class CASCExtractCommandTests
         await AssertCommandSuccessful(result);
 
         cascExtractOptions.StorageLoad.Type.Should().Be(StorageType.Game);
-        cascExtractOptions.StorageLoad.Path.Should().Be(Path.GetFullPath("TestXmlFiles"));
+        cascExtractOptions.StorageLoad.Path.Should().Be(Path.GetFullPath("TestGameDirectory"));
         cascExtractOptions.StorageLoad.Ptr.Should().BeFalse();
         cascExtractOptions.StorageLoad.DownloadMissing.Should().BeTrue();
         cascExtractOptions.IncludeFilters.Should().ContainSingle().And.Contain(CASCExtractSettings.AllIncludePattern);
@@ -275,7 +294,7 @@ public class CASCExtractCommandTests
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "-s", "TestXmlFiles",
+            "-s", "TestGameDirectory",
             "--no-download-missing",
         ],
         TestContext.CancellationToken);
@@ -549,7 +568,7 @@ public class CASCExtractCommandTests
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
             "--http-timeout", $"{httpTimeout}",
         ],
         TestContext.CancellationToken);
@@ -578,7 +597,7 @@ public class CASCExtractCommandTests
         CommandAppResult result = await app.RunAsync(
         [
             "game",
-            "--storage-path", "TestXmlFiles",
+            "--storage-path", "TestGameDirectory",
         ],
         TestContext.CancellationToken);
 
@@ -727,7 +746,7 @@ public class CASCExtractCommandTests
         // act
         CommandAppResult result = app.Run(
         [
-            "game", "--storage-path", "TestXmlFiles",
+            "game", "--storage-path", "TestGameDirectory",
             "--no-download-missing",
             option,
             .. value is null ? Array.Empty<string>() : [value],
@@ -783,7 +802,7 @@ public class CASCExtractCommandTests
 
     [TestMethod]
     [DataRow("online")]
-    [DataRow("game", "-s", "TestXmlFiles")]
+    [DataRow("game", "-s", "TestGameDirectory")]
     public async Task CASCExtractCommand_NoCDNCacheOption_DisablesCDNCache(params string[] storageArguments)
     {
         // arrange
@@ -813,7 +832,7 @@ public class CASCExtractCommandTests
     [TestMethod]
     [DataRow(0, 0, "online")]
     [DataRow(512, 7, "online")]
-    [DataRow(512, 7, "game", "-s", "TestXmlFiles")]
+    [DataRow(512, 7, "game", "-s", "TestGameDirectory")]
     public async Task CASCExtractCommand_CDNCacheLimitOptions_SetsCDNCacheLimits(int maxSizeMB, int maxUnusedDays, params string[] storageArguments)
     {
         // arrange
