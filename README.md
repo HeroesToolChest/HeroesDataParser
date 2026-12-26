@@ -138,6 +138,7 @@ OPTIONS:
 COMMANDS:
     casc-extract <storage-type>    Extract data files from a Heroes of the Storm directory or from online
     mpq-extract <file-path>        Extract the files from an MPQ file (.s2ma or .StormReplay)
+    cdn-cache                      CDN cache operations
     json-patch                     JSON patching operations
     gamestring-text                Gamestring text formatting and conversion operations
     localized-text                 Localized text operations
@@ -493,7 +494,7 @@ These options can only be used with the `online` storage type (for the [`casc-ex
 
 If a run uses more files than the maximum size, some of them are deleted and have to be downloaded again in the next run. Extracting all of the data and images uses about 600 MiB, which is under the default. The [`casc-extract`](#casc-extract) command uses the same cache and can need well over 5 GiB with a broad `-i, --include-filter` (such as `**/*` or `**/*.dds`), so increase the maximum size or set it to `0` to keep those files.
 
-To clear the cache, delete the `cdn-cache` directory.
+To see the size of the cache, use the [`cdn-cache info`](#cdn-cache-info) command. To clear it, use the [`cdn-cache delete`](#cdn-cache-delete) command.
 
 Example of keeping the cache under 2 GiB:
 ```
@@ -655,6 +656,44 @@ mpq-extract "D:\maps\<name>.s2ma" -i "**/gamestrings.txt" -o "D:\map"
 
 > [!NOTE]
 > Some of the `.s2ma` files are not maps and only have a line of text, such as `Standard Data: Core.StormMod`. For those, the command shows an error that the MPQ file could not be opened.
+
+***
+
+### cdn-cache info
+```
+DESCRIPTION:
+Display the location and size of the cdn-cache directory
+
+USAGE:
+    heroesdataparser cdn-cache info [OPTIONS]
+
+OPTIONS:
+    -h, --help    Prints help information
+```
+Shows where the `cdn-cache` directory is (see [Logs and CDN Cache](#logs-and-cdn-cache)), the number of files in it, and their total size. Nothing is changed.
+
+***
+
+### cdn-cache delete
+```
+DESCRIPTION:
+Delete the cdn-cache directory, which has the files downloaded from Blizzard's servers
+
+USAGE:
+    heroesdataparser cdn-cache delete [OPTIONS]
+
+OPTIONS:
+    -h, --help    Prints help information
+    -y, --yes     Delete the directory without asking for confirmation
+```
+Deletes the `cdn-cache` directory (see [Logs and CDN Cache](#logs-and-cdn-cache) for where it is) and shows how much was deleted. The next run that downloads files creates it again.
+
+It shows the size of the cache and asks for confirmation first. Use `-y, --yes` to delete it without being asked, which is required when the console does not allow input, such as in a script:
+```
+cdn-cache delete --yes
+```
+
+Do not use this while another instance of HDP is running. The exit code is `1` if it was not confirmed, or if some of the files cannot be deleted, such as when they are in use.
 
 ***
 
@@ -1187,7 +1226,7 @@ The logs and the files downloaded from Blizzard's servers are kept in a director
 
 It has two subdirectories, which can be deleted at any time when HDP is not running:
 - `logs` - Each run creates a new log file, and only the latest 7 are kept. The `tactlib.log` file is about reading the game data, and only has the last run that used the `game` or `online` storage type.
-- `cdn-cache` - The downloaded files, so that later runs do not download them again. See the [CDN cache options](#--no-cdn-cache---cdn-cache-max-size---cdn-cache-max-unused-days) to limit its size or to turn it off.
+- `cdn-cache` - The downloaded files, so that later runs do not download them again. See the [CDN cache options](#--no-cdn-cache---cdn-cache-max-size---cdn-cache-max-unused-days) to limit its size or to turn it off, or use the [`cdn-cache info`](#cdn-cache-info) and [`cdn-cache delete`](#cdn-cache-delete) commands to see its size or delete it.
 
 To use a different directory, set the `HEROESDATAPARSER_DATA_DIR` environment variable to its full path. The directory is created if it does not exist. For example, in PowerShell:
 ```
