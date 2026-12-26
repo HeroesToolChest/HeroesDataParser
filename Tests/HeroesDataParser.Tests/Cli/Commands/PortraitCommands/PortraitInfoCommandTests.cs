@@ -12,6 +12,7 @@ public class PortraitInfoCommandTests
         _logger = Substitute.For<ILogger<PortraitInfoCommand>>();
         _options = Substitute.For<IOptions<PortraitInfoOptions>>();
         _portraitInfoService = Substitute.For<IPortraitInfoService>();
+        _portraitInfoService.DisplayInfo().Returns(true);
     }
 
     public TestContext TestContext { get; set; }
@@ -54,11 +55,32 @@ public class PortraitInfoCommandTests
     }
 
     [TestMethod]
-    public async Task PortraitInfoCommand_WithDefaults_ExecutesSuccessfully()
+    [DataRow]
+    [DataRow("-i", "")]
+    public void PortraitInfoCommand_NoDisplayOption_ReturnsError(params string[] options)
     {
         // arrange
-        PortraitInfoOptions portraitInfoOptions = new();
-        _options.Value.Returns(portraitInfoOptions);
+        CommandAppTester app = new();
+        app.SetDefaultCommand<PortraitInfoCommand>();
+
+        // act
+        CommandAppResult result = app.Run(
+        [
+            Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.json"),
+            .. options,
+        ]);
+
+        // assert
+        result.ExitCode.Should().Be(-1);
+        result.Output.Should().Contain("--texture-sheets").And.Contain("--icon-slot").And.Contain("--texture-sheet-image");
+    }
+
+    [TestMethod]
+    public async Task PortraitInfoCommand_ServiceReturnsFalse_ReturnsExitCode1()
+    {
+        // arrange
+        _options.Value.Returns(new PortraitInfoOptions());
+        _portraitInfoService.DisplayInfo().Returns(false);
 
         TypeRegistrar registrar = new(GetServiceCollection());
 
@@ -69,16 +91,12 @@ public class PortraitInfoCommandTests
         CommandAppResult result = await app.RunAsync(
         [
             Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.json"),
+            "-t",
         ],
         TestContext.CancellationToken);
 
         // assert
-        AssertCommandSuccessful(result);
-
-        portraitInfoOptions.RewardPortraitDataFilePath.Should().Be(Path.GetFullPath(Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.json")));
-        portraitInfoOptions.ShowTextureSheetsFileNames.Should().BeFalse();
-        portraitInfoOptions.ShowIconSlotFileNames.Should().BeNull();
-        portraitInfoOptions.TextureSheetImageName.Should().BeNull();
+        result.ExitCode.Should().Be(1);
     }
 
     [TestMethod]
@@ -104,7 +122,10 @@ public class PortraitInfoCommandTests
         // assert
         AssertCommandSuccessful(result);
 
+        portraitInfoOptions.RewardPortraitDataFilePath.Should().Be(Path.GetFullPath(Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus.json")));
         portraitInfoOptions.ShowTextureSheetsFileNames.Should().BeTrue();
+        portraitInfoOptions.ShowIconSlotFileNames.Should().BeNull();
+        portraitInfoOptions.TextureSheetImageName.Should().BeNull();
     }
 
     [TestMethod]

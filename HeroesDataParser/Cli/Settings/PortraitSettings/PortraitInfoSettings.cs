@@ -25,6 +25,9 @@ public class PortraitInfoSettings : PortraitSettings
         if (!FilePath.Exists)
             return ValidationResult.Error("The provided <rewardportrait-file-path> does not exist");
 
+        if (!TextureSheets && !IconSlot.HasValue && string.IsNullOrWhiteSpace(TextureSheetImage))
+            return ValidationResult.Error("At least one of --texture-sheets, --icon-slot, or --texture-sheet-image must be provided");
+
         if (IconSlot.HasValue && IconSlot.Value < 0)
             return ValidationResult.Error("The provided --icon-slot value must be a non-negative integer");
 

@@ -12,9 +12,12 @@ public class PortraitInfoService : PortraitBase, IPortraitInfoService
         _options = options.Value;
     }
 
-    public void DisplayInfo()
+    public async Task<bool> DisplayInfo()
     {
-        using JsonDocument jsonDocument = JsonDocument.Parse(File.ReadAllBytes(_options.RewardPortraitDataFilePath));
+        using JsonDocument? jsonDocument = await ItemsJsonFile.LoadData(_options.RewardPortraitDataFilePath, DataType.RewardPortraitData, Logger, Console);
+        if (jsonDocument is null)
+            return false;
+
         using RewardPortraitDataDocument rewardPortraitDataDocument = RewardPortraitDataDocument.Load(jsonDocument);
 
         List<RewardPortrait> rewardPortraits = [.. rewardPortraitDataDocument.GetElements()];
@@ -22,20 +25,19 @@ public class PortraitInfoService : PortraitBase, IPortraitInfoService
         if (_options.ShowTextureSheetsFileNames)
             DisplayTextureSheetImageFileNames(rewardPortraits);
 
-        if (_options.ShowIconSlotFileNames.HasValue)
-        {
+        bool hasTextureSheetImageName = !string.IsNullOrWhiteSpace(_options.TextureSheetImageName);
+
+        // both of these display the names of the portraits
+        if (_options.ShowIconSlotFileNames.HasValue || hasTextureSheetImageName)
             LocalizedTextWarning(rewardPortraitDataDocument);
 
+        if (_options.ShowIconSlotFileNames.HasValue)
             DisplayFileNamesWithIconSlot(rewardPortraits);
-        }
 
-        if (!string.IsNullOrWhiteSpace(_options.TextureSheetImageName))
-        {
-            if (rewardPortraitDataDocument.Meta.LocalizedText == LocalizedText.Extracted)
-                Console.MarkupLineInterpolated($"[yellow]Localized text is set to 'Extract', the displayed information may not be complete.[/]");
+        if (hasTextureSheetImageName)
+            DisplayPortraitsFromTextureSheetImage(rewardPortraits, _options.TextureSheetImageName!);
 
-            DisplayPortraitsFromTextureSheetImage(rewardPortraits, _options.TextureSheetImageName);
-        }
+        return true;
     }
 
     private static List<RewardPortrait> GetRewardPortraitWithImage(List<RewardPortrait> rewardPortraits)
@@ -75,8 +77,9 @@ public class PortraitInfoService : PortraitBase, IPortraitInfoService
         List<RewardPortrait> rewardPortraitWithImages = GetRewardPortraitWithImage(rewardPortraits);
         List<RewardPortrait> rewardPortraitsWithIconSlot = [
             .. rewardPortraits
-            .Where(x => x.IconSlot == _options.ShowIconSlotFileNames && !string.IsNullOrWhiteSpace(x.TextureSheet.Image) && !string.IsNullOrWhiteSpace(x.Name?.RawText))
-            .OrderBy(x => x.Name?.RawText),
+            .Where(x => x.IconSlot == _options.ShowIconSlotFileNames && !string.IsNullOrWhiteSpace(x.TextureSheet.Image))
+            .OrderBy(x => x.Name?.RawText)
+            .ThenBy(x => x.Id),
         ];
 
         if (rewardPortraitsWithIconSlot.Count < rewardPortraitWithImages.Count)
@@ -98,10 +101,6 @@ public class PortraitInfoService : PortraitBase, IPortraitInfoService
         if (rewardPortraitsWithIconSlot.Count > 0)
         {
             Console.WriteLine($"All the {rewardPortraitsWithIconSlot.Count} texture sheet image file names that have icon slot {_options.ShowIconSlotFileNames}:");
-        }
-        else if (rewardPortraitsWithIconSlot.Count > 0)
-        {
-            Console.MarkupLineInterpolated($"[yellow]All the {rewardPortraitsWithIconSlot.Count} texture sheet image file names that have icon slot {_options.ShowIconSlotFileNames}:[/]");
         }
         else
         {
@@ -130,7 +129,7 @@ public class PortraitInfoService : PortraitBase, IPortraitInfoService
         if (rewardPortraitDataDocument.Meta.LocalizedText == LocalizedText.Extracted)
         {
             Logger.LogWarning("Localized text is set to 'Extract'");
-            Console.MarkupLineInterpolated($"[yellow]Localized text is set to 'Extract', the displayed information may not be complete.[/]");
+            Console.MarkupLineInterpolated($"[yellow]Localized text is set to 'Extract', the names of the portraits are not in the file.[/]");
         }
     }
 }

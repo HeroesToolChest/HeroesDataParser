@@ -1,6 +1,6 @@
 ﻿namespace HeroesDataParser.Cli.Commands.PortraitCommands;
 
-public class PortraitInfoCommand : Command<PortraitInfoSettings>
+public class PortraitInfoCommand : AsyncCommand<PortraitInfoSettings>
 {
     private readonly ILogger<PortraitInfoCommand> _logger;
     private readonly PortraitInfoOptions _options;
@@ -13,7 +13,7 @@ public class PortraitInfoCommand : Command<PortraitInfoSettings>
         _portraitInfoService = portraitInfoService;
     }
 
-    public override int Execute(CommandContext context, PortraitInfoSettings settings, CancellationToken cancellationToken)
+    public override async Task<int> ExecuteAsync(CommandContext context, PortraitInfoSettings settings, CancellationToken cancellationToken)
     {
         _logger.LogInformation("Starting {CommandName}", nameof(PortraitInfoCommand));
 
@@ -22,8 +22,8 @@ public class PortraitInfoCommand : Command<PortraitInfoSettings>
         _options.ShowIconSlotFileNames = settings.IconSlot;
         _options.TextureSheetImageName = settings.TextureSheetImage;
 
-        _portraitInfoService.DisplayInfo();
+        bool result = await _portraitInfoService.DisplayInfo();
 
-        return 0;
+        return result ? 0 : 1;
     }
 }
