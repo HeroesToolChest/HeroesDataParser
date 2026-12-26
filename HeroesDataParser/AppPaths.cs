@@ -14,12 +14,17 @@ public static class AppPaths
 
     public static string GetDirectory(string subDirectory)
     {
-        string baseDirectory = ResolveBaseDirectory();
-        string fullPath = Path.Combine(baseDirectory, subDirectory);
+        string fullPath = GetDirectoryPath(subDirectory);
 
         Directory.CreateDirectory(fullPath);
 
         return fullPath;
+    }
+
+    // does not create the directory
+    public static string GetDirectoryPath(string subDirectory)
+    {
+        return Path.Combine(ResolveBaseDirectory(), subDirectory);
     }
 
     /// <summary>

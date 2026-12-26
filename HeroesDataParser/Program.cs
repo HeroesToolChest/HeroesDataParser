@@ -79,6 +79,14 @@ try
         config.AddCommand<MpqExtractCommand>("mpq-extract")
             .WithDescription("Extract the files from an MPQ file (.s2ma or .StormReplay)");
 
+        config.AddBranch<CDNCacheSettings>("cdn-cache", cdnCache =>
+        {
+            cdnCache.SetDescription("CDN cache operations");
+
+            cdnCache.AddCommand<CDNCacheDeleteCommand>("delete")
+                .WithDescription("Delete the cdn-cache directory, which has the files downloaded from Blizzard's servers");
+        });
+
         config.AddBranch<JsonPatchSettings>("json-patch", jsonPatch =>
         {
             jsonPatch.SetDescription("JSON patching operations");
