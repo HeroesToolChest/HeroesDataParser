@@ -964,14 +964,30 @@ OPTIONS:
     -s, --icon-slot <SLOT>               Display all icon slot names along with the texture sheet image file name for the given slot
     -i, --texture-sheet-image <IMAGE>    Display all reward portrait names and their icon slots for the specified texture sheet image
 ```
-Specify at least one of the options to display the corresponding information about the reward portraits data file.
+Shows which texture sheets the reward portraits are in. A texture sheet is an image that has the portraits in numbered slots, starting at `0`.
 
-Ensure that the provided reward portrait data JSON file contains gamestrings (i.e., it was not created with `--localized-text` set to `Extract`).
+The texture sheets in the Battle.net cache do not have their original file names. This command helps with finding the name of a texture sheet, which is needed for the [`portrait extract`](#portrait-extract) command.
 
-Example command:
+At least one of these options is required, and they can be used together:
+
+| Option | Shows |
+| --- | --- |
+| `-t` | The file names of all texture sheets |
+| `-s <SLOT>` | The portrait in the slot of every texture sheet, and the texture sheets that do not have the slot |
+| `-i <IMAGE>` | All portraits in a texture sheet, with their slots |
+
+Example that shows the first portrait of every texture sheet, which can be compared with the images from the Battle.net cache:
 ```
-portrait info "path\to\rewardportraitdata_96477_enus.json" -s 0
+portrait info "path\to\rewardportraitdata_20000_enus.json" -s 0
 ```
+Some texture sheets do not have a portrait in slot `0`. Use `-s 1` for these.
+
+Example that shows all portraits in a texture sheet. The file name must be the same as shown by `-t`, including the letter case and the file extension:
+```
+portrait info "path\to\rewardportraitdata_20000_enus.json" -i "ui_heroes_portraits_sheet5.png"
+```
+
+If the data file was created with [`--localized-text extract`](#--localized-text), the names of the portraits are not shown, only their ids. Use the [`localized-text import`](#localized-text-import) command to add the names back.
 
 ***
 
@@ -988,19 +1004,26 @@ OPTIONS:
     -c, --battlenet-cache <PATH>    Path to the Battle.net cache directory
     -o, --output-path <PATH>        Output directory for copied texture sheets (defaults to battle.net-cache in the current directory)
 ```
-If the `-c, --battlenet-cache` option is not specified, then an attempt will be made to find the Battle.net cache directory automatically.
+Copies the `.wafl` files, which are images, from the Battle.net cache and gives them the correct file extension, such as `.dds` or `.png`. The reward portrait texture sheets are among these files.
 
-If `-o, --output-path` is not specified, the files will be copied to a `battle.net-cache` directory in the current directory.
+The copied images can be opened and compared with the portraits shown by the [`portrait info`](#portrait-info) command, then used with the [`portrait extract`](#portrait-extract) command. The [`portrait extract-auto`](#portrait-extract-auto) command does not need them, since it reads the cache directly.
 
-The file extensions of the files are automatically converted into their proper image format (`.dds`, `.png`, `.jpg`, etc).
+The texture sheets are downloaded by the game while it is running, so they may not all be in the cache. Read the [wiki](https://github.com/HeroesToolChest/HeroesDataParser/wiki/Reward-Portrait-Extraction) for how to download them.
+
+Example that copies the images from the default cache directory on Windows:
+```
+portrait battlenet-cache -o "path\to\texture-sheets"
+```
+
+The cache directory is only found automatically on Windows, at `C:\ProgramData\Blizzard Entertainment\Battle.net\Cache`. For any other location or operating system, use `-c, --battlenet-cache`:
+```
+portrait battlenet-cache -c "path/to/battle.net/cache" -o "path/to/texture-sheets"
+```
+
+Existing files in the output directory with the same name are replaced. If a `.wafl` file is not an image or cannot be copied, it is skipped and the others are still copied, but the exit code is `1`.
 
 > [!NOTE]
-> This copies ALL .wafl files, which StarCraft II uses as well.
-
-Example command:
-```
-portrait battlenet-cache -c "path\to\battlenet\cache"
-```
+> All `.wafl` files are copied, so there may also be images that are not reward portraits or that are from other games, such as StarCraft II.
 
 ***
 
@@ -1022,14 +1045,31 @@ OPTIONS:
         --delete-texture-sheet                    Delete texture sheet after extracting portraits
     -o, --output-path <PATH>                      Output directory for extracted portraits (defaults to images/portraitrewards in the current directory)
 ```
-If the `-i, --texture-sheet-image` or `-c, --cache-texture-sheet-image` option is not specified, the user will be prompted for the missing option.
+Saves each reward portrait in a texture sheet as its own image. Try the [`portrait extract-auto`](#portrait-extract-auto) command first, then use this command for the texture sheets that it could not extract.
 
-If `-o, --output-path` is not specified, the portraits will be extracted to an `images/portraitrewards` directory in the current directory.
+This requires finding the image that matches the texture sheet by eye. In short:
+1. Copy the images from the Battle.net cache with the [`portrait battlenet-cache`](#portrait-battlenet-cache) command.
+2. Run this command and enter the name of a texture sheet. To see all the names, use [`portrait info`](#portrait-info) with `-t`.
+3. Compare the portraits that are listed with the copied images, then enter the path of the matching image.
 
-Example command:
+Read the [wiki](https://github.com/HeroesToolChest/HeroesDataParser/wiki/Reward-Portrait-Extraction) for the full steps.
+
+Example that asks for the texture sheet and the image:
 ```
-portrait extract "path\to\rewardportraitdata_96477_enus.json" -i "portrait_texture_sheet_0.png" -c "path\to\cache\3f2859d0a3e0e3d9ad00331a6fe5e164aef1e8a2539b3a1730677ecf45283f3f.dds"
+portrait extract "path\to\rewardportraitdata_20000_enus.json"
 ```
+
+Example with both specified, which is required if it is run from a script:
+```
+portrait extract "path\to\rewardportraitdata_20000_enus.json" -i "ui_heroes_portraits_sheet5.png" -c "path\to\texture-sheets\cd5096f2fbaf2a93498f8195870068317fa783b1448f3c214b0b3161e6bfb05e.dds"
+```
+
+> [!IMPORTANT]
+> Check that the image matches the texture sheet. If it is another texture sheet, the portraits are still extracted, but they have the wrong file names.
+
+The images are named `storm_portrait_<id>.png`, the same as the `image` property in the data file. Existing images with the same name are replaced.
+
+`--delete-texture-sheet` deletes the file that was specified for the image, even if it is the original file in the Battle.net cache. It is not deleted if no portraits were extracted.
 
 ***
 
@@ -1051,16 +1091,43 @@ OPTIONS:
         --delete-texture-sheet      Delete texture sheet after extracting portraits
     -o, --output-path <PATH>        Output directory for extracted portraits (defaults to images/portraitrewards in the current directory)
 ```
-If the `-c, --battlenet-cache` option is not specified, then an attempt will be made to find the Battle.net cache directory automatically.
+Saves each reward portrait as its own image, from all texture sheets that are found in the Battle.net cache.
 
-`-x, --xml-config` is for an optional XML config file, by default it will use the built-in XML config file.
+Start the game first, since it downloads the texture sheets while it is running. Read the [wiki](https://github.com/HeroesToolChest/HeroesDataParser/wiki/Reward-Portrait-Extraction) for the full steps.
 
-If `-o, --output-path` is not specified, the portraits will be extracted to an `images/portraitrewards` directory in the current directory.
-
-Example command:
+Example that uses the default cache directory on Windows:
 ```
-portrait extract-auto "path\to\rewardportraitdata_96477_enus.json" -c "path\to\battlenet\cache"
+portrait extract-auto "path\to\rewardportraitdata_20000_enus.json"
 ```
+
+For any other location or operating system, use `-c, --battlenet-cache`. This can also be the output directory of the [`portrait battlenet-cache`](#portrait-battlenet-cache) command:
+```
+portrait extract-auto "path\to\rewardportraitdata_20000_enus.json" -c "path/to/battle.net/cache"
+```
+
+The images are named `storm_portrait_<id>.png`, the same as the `image` property in the data file. Existing images with the same name are replaced.
+
+> [!WARNING]
+> `--delete-texture-sheet` deletes the original files in the Battle.net cache, unless `-c` is another directory.
+
+#### Missing texture sheets
+The texture sheets are found by their file names in the cache, which are listed in an XML file. The file names may change when the game is updated, and may be different for each region.
+
+The summary at the end shows the texture sheets that are missing from the cache or from the XML file. Use the [`portrait extract`](#portrait-extract) command for these. The exit code is `0` if at least one portrait was extracted, even if there are missing texture sheets.
+
+By default, the XML file is `config-files/portrait-extract.xml` in the directory of HDP. Use `-x, --xml-config` for another file, which has an element for each texture sheet:
+```xml
+<Portraits>
+  <TextureSheet>
+    <Image>ui_heroes_portraits_sheet5.png</Image>
+    <Zero>TreasureGoblinPortrait</Zero>
+    <File>cd5096f2fbaf2a93498f8195870068317fa783b1448f3c214b0b3161e6bfb05e</File>
+  </TextureSheet>
+</Portraits>
+```
+- `Image` - the name of the texture sheet in the data file
+- `Zero` - optional, the id of the portrait in slot `0`, or use `One` for slot `1`. These are only shown if the texture sheet is not found, to help with finding it
+- `File` - the file name in the cache, without the file extension
 
 ## Exit Codes
 | Code | Description |
