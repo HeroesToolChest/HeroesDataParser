@@ -39,6 +39,9 @@
     <None Update="TestConfigFiles\**\*">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestGameDirectory\.build.info">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestImages\**\*">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
