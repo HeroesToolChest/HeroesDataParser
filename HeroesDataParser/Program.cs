@@ -6,15 +6,14 @@ Console.OutputEncoding = Encoding.UTF8;
 
 SetAppCulture();
 
-IConfigurationRoot configuration = new ConfigurationBuilder()
-    .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "appsettings.json"), optional: false, reloadOnChange: false)
-#if DEBUG
-    .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "appsettings.Development.json"), optional: true, reloadOnChange: false)
-#endif
-    .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "appsettings.release.json"), optional: true, reloadOnChange: false)
-    .Build();
+IConfigurationRoot? configuration = AppSettings.Load(AppContext.BaseDirectory, AnsiConsole.Console);
+if (configuration is null)
+    return 1;
 
 AppPaths.Initialize(configuration);
+
+if (!AppPaths.CanWriteTo(SerilogLogging.LogDirectoryName, AnsiConsole.Console))
+    return 1;
 
 Log.Logger = new LoggerConfiguration()
     .Enrich.FromLogContext()
