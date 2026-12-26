@@ -2,13 +2,20 @@
 
 public static class PortraitCommandHelpers
 {
+    private const string UseOptionMessage = "[red]Use the -c, --battlenet-cache option to specify the directory[/]";
+
     public static bool SetBattleNetCacheDirectory(IAnsiConsole console, PortraitCacheOptions options)
     {
-        string programDataPath = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+        return SetBattleNetCacheDirectory(console, options, Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData));
+    }
 
+    internal static bool SetBattleNetCacheDirectory(IAnsiConsole console, PortraitCacheOptions options, string programDataPath)
+    {
         if (string.IsNullOrWhiteSpace(programDataPath))
         {
             console.MarkupLine("[red]Could not find the common application data folder[/]");
+            console.MarkupLine(UseOptionMessage);
+
             return false;
         }
 
@@ -16,7 +23,9 @@ public static class PortraitCommandHelpers
 
         if (!Directory.Exists(cachePath))
         {
-            console.MarkupLine("[red]Could not find the Battle.net cache directory[/]");
+            console.MarkupLineInterpolated($"[red]Could not find the Battle.net cache directory at {cachePath}[/]");
+            console.MarkupLine(UseOptionMessage);
+
             return false;
         }
 
