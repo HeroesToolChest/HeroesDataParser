@@ -83,6 +83,9 @@ try
         {
             cdnCache.SetDescription("CDN cache operations");
 
+            cdnCache.AddCommand<CDNCacheInfoCommand>("info")
+                .WithDescription("Display the location and size of the cdn-cache directory");
+
             cdnCache.AddCommand<CDNCacheDeleteCommand>("delete")
                 .WithDescription("Delete the cdn-cache directory, which has the files downloaded from Blizzard's servers");
         });

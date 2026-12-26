@@ -3,15 +3,17 @@ namespace HeroesDataParser.Infrastructure.Commands.CDNCacheCommands;
 public class CDNCacheDeleteService : ICDNCacheDeleteService
 {
     private readonly ILogger<CDNCacheDeleteService> _logger;
+    private readonly CDNCacheDeleteOptions _options;
     private readonly IAnsiConsole _console;
 
-    public CDNCacheDeleteService(ILogger<CDNCacheDeleteService> logger, IAnsiConsole console)
+    public CDNCacheDeleteService(ILogger<CDNCacheDeleteService> logger, IOptions<CDNCacheDeleteOptions> options, IAnsiConsole console)
     {
         _logger = logger;
+        _options = options.Value;
         _console = console;
     }
 
-    public bool Delete()
+    public async Task<bool> Delete(CancellationToken cancellationToken = default)
     {
         DirectoryInfo cacheDirectory = new(AppPaths.GetDirectoryPath(Constants.CDNCacheDirectory));
 
@@ -27,12 +29,15 @@ public class CDNCacheDeleteService : ICDNCacheDeleteService
 
         try
         {
-            (int fileCount, long totalSize) = GetFileTotals(cacheDirectory);
+            CDNCacheFileTotals totals = CDNCacheFileTotals.Get(cacheDirectory);
+
+            if (!_options.SkipConfirmation && !await Confirm(totals, cancellationToken))
+                return false;
 
             cacheDirectory.Delete(true);
 
-            _logger.LogInformation("Deleted the CDN cache directory {CacheDirectory} with {FileCount} files ({TotalSize} bytes)", cacheDirectory.FullName, fileCount, totalSize);
-            _console.WriteLine($"Deleted {fileCount} file(s) ({FileSizeFormatter.Format(totalSize)})");
+            _logger.LogInformation("Deleted the CDN cache directory {CacheDirectory} with {FileCount} files ({TotalSize} bytes)", cacheDirectory.FullName, totals.FileCount, totals.TotalSize);
+            _console.WriteLine($"Deleted {totals.FileCount} file(s) ({FileSizeFormatter.Format(totals.TotalSize)})");
 
             return true;
         }
@@ -47,24 +52,35 @@ public class CDNCacheDeleteService : ICDNCacheDeleteService
         }
     }
 
-    private static (int FileCount, long TotalSize) GetFileTotals(DirectoryInfo directory)
+    private async Task<bool> Confirm(CDNCacheFileTotals totals, CancellationToken cancellationToken)
     {
-        // links are not followed, as deleting the directory does not delete what they point to
-        EnumerationOptions enumerationOptions = new()
+        // can't be asked for, e.g. when run from a script
+        if (!_console.Profile.Capabilities.Interactive)
         {
-            RecurseSubdirectories = true,
-            AttributesToSkip = FileAttributes.ReparsePoint,
-        };
+            _logger.LogError("Missing the --yes option in a non-interactive console");
+            _console.MarkupLine("[red]The --yes option is required, since the console does not allow input[/]");
 
-        int fileCount = 0;
-        long totalSize = 0;
-
-        foreach (FileInfo file in directory.EnumerateFiles("*", enumerationOptions))
-        {
-            fileCount++;
-            totalSize += file.Length;
+            return false;
         }
 
-        return (fileCount, totalSize);
+        bool isConfirmed = false;
+
+        try
+        {
+            isConfirmed = await _console.ConfirmAsync($"Delete the directory with {totals.FileCount} file(s) ({FileSizeFormatter.Format(totals.TotalSize)})?", false, cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // the same as answering no, on its own line as the prompt has no answer
+            _console.WriteLine();
+        }
+
+        if (!isConfirmed)
+        {
+            _logger.LogWarning("Deletion of the CDN cache directory cancelled");
+            _console.MarkupLine("[yellow]Cancelled, nothing was deleted[/]");
+        }
+
+        return isConfirmed;
     }
 }

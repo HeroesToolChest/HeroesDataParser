@@ -1,21 +1,25 @@
 namespace HeroesDataParser.Cli.Commands.CDNCacheCommands;
 
-public class CDNCacheDeleteCommand : Command<CDNCacheDeleteSettings>
+public class CDNCacheDeleteCommand : AsyncCommand<CDNCacheDeleteSettings>
 {
     private readonly ILogger<CDNCacheDeleteCommand> _logger;
+    private readonly CDNCacheDeleteOptions _options;
     private readonly ICDNCacheDeleteService _cdnCacheDeleteService;
 
-    public CDNCacheDeleteCommand(ILogger<CDNCacheDeleteCommand> logger, ICDNCacheDeleteService cdnCacheDeleteService)
+    public CDNCacheDeleteCommand(ILogger<CDNCacheDeleteCommand> logger, IOptions<CDNCacheDeleteOptions> options, ICDNCacheDeleteService cdnCacheDeleteService)
     {
         _logger = logger;
+        _options = options.Value;
         _cdnCacheDeleteService = cdnCacheDeleteService;
     }
 
-    public override int Execute(CommandContext context, CDNCacheDeleteSettings settings, CancellationToken cancellationToken)
+    public override async Task<int> ExecuteAsync(CommandContext context, CDNCacheDeleteSettings settings, CancellationToken cancellationToken)
     {
         _logger.LogInformation("Starting {CommandName}", nameof(CDNCacheDeleteCommand));
 
-        bool result = _cdnCacheDeleteService.Delete();
+        _options.SkipConfirmation = settings.SkipConfirmation;
+
+        bool result = await _cdnCacheDeleteService.Delete(cancellationToken);
 
         return result ? 0 : 1;
     }

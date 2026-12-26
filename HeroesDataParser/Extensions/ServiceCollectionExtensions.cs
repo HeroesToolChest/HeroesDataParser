@@ -234,6 +234,7 @@ public static class ServiceCollectionExtensions
         {
             services.AddSingleton<ICASCExtractService, CASCExtractService>();
             services.AddSingleton<IMpqExtractService, MpqExtractService>();
+            services.AddSingleton<ICDNCacheInfoService, CDNCacheInfoService>();
             services.AddSingleton<ICDNCacheDeleteService, CDNCacheDeleteService>();
             services.AddSingleton<IJsonApplyService, JsonApplyService>();
             services.AddSingleton<IJsonCreateService, JsonCreateService>();
