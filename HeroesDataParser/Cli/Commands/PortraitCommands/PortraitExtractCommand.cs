@@ -23,6 +23,17 @@ public class PortraitExtractCommand : AsyncCommand<PortraitExtractSettings>
     {
         _logger.LogInformation("Starting {CommandName}", nameof(PortraitExtractCommand));
 
+        bool isMissingOption = string.IsNullOrWhiteSpace(settings.TextureSheetImage) || settings.CacheTextureSheetImage is null;
+
+        // the missing options can't be asked for, e.g. when run from a script
+        if (isMissingOption && !_console.Profile.Capabilities.Interactive)
+        {
+            _logger.LogError("Missing options in a non-interactive console");
+            _console.MarkupLine("[red]The --texture-sheet-image and --cache-texture-sheet-image options are both required, since the console does not allow input[/]");
+
+            return 1;
+        }
+
         string outputDirectory;
         if (settings.OutputDirectory is null)
             outputDirectory = Path.Combine(Path.GetFullPath("."), Constants.ImagesDirectory, Constants.PortraitRewardsDirectory);
@@ -33,10 +44,24 @@ public class PortraitExtractCommand : AsyncCommand<PortraitExtractSettings>
         _options.RewardPortraitDataFilePath = settings.FilePath.FullName;
         _options.DeleteTextureSheet = settings.DeleteTextureSheet;
 
+        if (!await _portraitExtractService.LoadRewardPortraits())
+            return 1;
+
         if (string.IsNullOrWhiteSpace(settings.TextureSheetImage))
-            _options.RewardPortraitTextureSheetImage = _console.Ask<string>("Enter the texturesheet image (from rewardportraitdata): ").Trim('"');
+        {
+            do
+            {
+                _options.RewardPortraitTextureSheetImage = _console.Ask<string>("Enter the texturesheet image (from rewardportraitdata): ").Trim('"');
+            }
+            while (!_portraitExtractService.HasTextureSheetImage());
+        }
         else
+        {
             _options.RewardPortraitTextureSheetImage = settings.TextureSheetImage;
+
+            if (!_portraitExtractService.HasTextureSheetImage())
+                return 1;
+        }
 
         if (settings.CacheTextureSheetImage is null)
         {
@@ -51,7 +76,7 @@ public class PortraitExtractCommand : AsyncCommand<PortraitExtractSettings>
 
                 string filePath = filePathSpan.ToString();
 
-                if (!string.IsNullOrWhiteSpace(filePath) && !File.Exists(filePath))
+                if (!File.Exists(filePath))
                 {
                     _console.MarkupLineInterpolated($"[red]File does not exist at path: {filePath}[/]");
 

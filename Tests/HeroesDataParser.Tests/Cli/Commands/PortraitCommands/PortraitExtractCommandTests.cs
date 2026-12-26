@@ -12,6 +12,8 @@ public class PortraitExtractCommandTests
         _logger = Substitute.For<ILogger<PortraitExtractCommand>>();
         _options = Substitute.For<IOptions<PortraitExtractOptions>>();
         _portraitExtractService = Substitute.For<IPortraitExtractService>();
+        _portraitExtractService.LoadRewardPortraits().Returns(true);
+        _portraitExtractService.HasTextureSheetImage().Returns(true);
         _portraitExtractService.Extract().Returns(true);
     }
 
@@ -253,6 +255,105 @@ public class PortraitExtractCommandTests
         // assert
         result.ExitCode.Should().Be(1);
         await _portraitExtractService.Received(1).Extract();
+    }
+
+    [TestMethod]
+    [DataRow(false, true)]
+    [DataRow(true, false)]
+    public async Task PortraitExtractCommand_DataFileOrTextureSheetImageNotUsable_ReturnsExitCode1(bool isLoaded, bool hasTextureSheetImage)
+    {
+        // arrange
+        _options.Value.Returns(new PortraitExtractOptions());
+        _portraitExtractService.LoadRewardPortraits().Returns(isLoaded);
+        _portraitExtractService.HasTextureSheetImage().Returns(hasTextureSheetImage);
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+
+        CommandAppTester app = new(registrar);
+        app.SetDefaultCommand<PortraitExtractCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            Path.Combine("TestJsonFiles", "rewardportraitdata_96477_enus.json"),
+            "-i", "other.png",
+            "-c", Path.Combine("TestImages", "portraits_with_blank.dds"),
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        result.ExitCode.Should().Be(1);
+        await _portraitExtractService.DidNotReceive().Extract();
+    }
+
+    [TestMethod]
+    public async Task PortraitExtractCommand_InteractiveInvalidInput_AsksAgain()
+    {
+        // arrange
+        PortraitExtractOptions portraitExtractOptions = new();
+        _options.Value.Returns(portraitExtractOptions);
+        _portraitExtractService.HasTextureSheetImage().Returns(x => portraitExtractOptions.RewardPortraitTextureSheetImage == "ui_heroes_portraits_sheet5.png");
+
+        string imageFilePath = Path.Combine("TestImages", "portraits_with_blank.dds");
+
+        TestConsole console = new();
+        console.Profile.Capabilities.Interactive = true;
+        console.Input.PushTextWithEnter("other.png");
+        console.Input.PushTextWithEnter("ui_heroes_portraits_sheet5.png");
+        console.Input.PushTextWithEnter("\"\"");
+        console.Input.PushTextWithEnter(imageFilePath);
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+
+        CommandAppTester app = new(registrar, console: console);
+        app.SetDefaultCommand<PortraitExtractCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            Path.Combine("TestJsonFiles", "rewardportraitdata_96477_enus.json"),
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        await AssertCommandSuccessful(result);
+
+        portraitExtractOptions.RewardPortraitTextureSheetImage.Should().Be("ui_heroes_portraits_sheet5.png");
+        portraitExtractOptions.CacheTextureSheetImageFilePath.Should().Be(imageFilePath);
+        _portraitExtractService.Received(1).DisplayAvailablePortraits();
+    }
+
+    // e.g. when it is run from a script
+    [TestMethod]
+    [DataRow("-i", "ui_heroes_portraits_sheet5.png")]
+    [DataRow("-c", "TestImages/portraits_with_blank.dds")]
+    [DataRow]
+    public async Task PortraitExtractCommand_NotInteractiveWithMissingOption_ReturnsExitCode1(params string[] options)
+    {
+        // arrange
+        _options.Value.Returns(new PortraitExtractOptions());
+
+        TestConsole console = new();
+        console.Profile.Capabilities.Interactive = false;
+        console.Profile.Width = 1000; // so the text is not wrapped
+
+        TypeRegistrar registrar = new(GetServiceCollection());
+
+        CommandAppTester app = new(registrar, console: console);
+        app.SetDefaultCommand<PortraitExtractCommand>();
+
+        // act
+        CommandAppResult result = await app.RunAsync(
+        [
+            Path.Combine("TestJsonFiles", "rewardportraitdata_96477_enus.json"),
+            .. options,
+        ],
+        TestContext.CancellationToken);
+
+        // assert
+        result.ExitCode.Should().Be(1);
+        result.Output.Should().Contain("--texture-sheet-image and --cache-texture-sheet-image options are both required");
+        await _portraitExtractService.DidNotReceive().Extract();
     }
 
     private ServiceCollection GetServiceCollection()

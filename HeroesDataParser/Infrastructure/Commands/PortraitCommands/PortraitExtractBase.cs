@@ -25,6 +25,10 @@ public abstract class PortraitExtractBase : PortraitBase
             return (false, 0);
         }
 
+        using DDSImage? image = LoadTextureSheet(cacheTextureSheetImageFilePath);
+        if (image is null || !IsLargeEnough(image, rewardPortraits, cacheTextureSheetImageFilePath, textureSheetImageLookup))
+            return (false, 0);
+
         bool isUpToDate = true;
 
         Directory.CreateDirectory(OutputDirectory);
@@ -32,7 +36,6 @@ public abstract class PortraitExtractBase : PortraitBase
         Console.WriteLine("Extracting portraits from texture sheet...");
 
         int count = 0;
-        using DDSImage image = new(cacheTextureSheetImageFilePath);
 
         foreach (RewardPortrait rewardPortrait in rewardPortraits)
         {
@@ -86,5 +89,36 @@ public abstract class PortraitExtractBase : PortraitBase
         Console.WriteLine($"{count} portrait images extracted to {OutputDirectory}");
 
         return (isUpToDate, count);
+    }
+
+    private DDSImage? LoadTextureSheet(string filePath)
+    {
+        try
+        {
+            return new DDSImage(filePath);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Failed to load the texture sheet image file {FilePath}", filePath);
+            Console.MarkupLineInterpolated($"[red]{filePath} is not a valid texture sheet image file[/]");
+
+            return null;
+        }
+    }
+
+    private bool IsLargeEnough(DDSImage image, List<RewardPortrait> rewardPortraits, string filePath, string textureSheetImage)
+    {
+        List<RewardPortrait> textureSheetPortraits = [.. rewardPortraits.Where(x => textureSheetImage.Equals(x.TextureSheet.Image, StringComparison.Ordinal))];
+
+        int width = textureSheetPortraits.Select(x => x.TextureSheet.Columns ?? 0).DefaultIfEmpty().Max() * PortraitWidth;
+        int height = textureSheetPortraits.Select(x => x.TextureSheet.Rows ?? 0).DefaultIfEmpty().Max() * PortraitHeight;
+
+        if (image.Width >= width && image.Height >= height)
+            return true;
+
+        Logger.LogError("The image file {FilePath} is too small to be {TextureSheetImage}, it is {ImageWidth}x{ImageHeight} instead of {Width}x{Height}", filePath, textureSheetImage, image.Width, image.Height, width, height);
+        Console.MarkupLineInterpolated($"[red]{filePath} is too small to be the texture sheet, it is {image.Width}x{image.Height} instead of {width}x{height}[/]");
+
+        return false;
     }
 }
