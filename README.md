@@ -501,6 +501,25 @@ Example of keeping the cache under 2 GiB:
 online -e hero --cdn-cache-max-size 2048
 ```
 
+#### Environment variables
+To use the same settings for every run, set these environment variables instead of the options. They are also used by the [`casc-extract`](#casc-extract) command.
+
+| Environment variable | Same as | Value |
+| --- | --- | --- |
+| `HEROESDATAPARSER_CDN_CACHE_MAX_SIZE` | `--cdn-cache-max-size` | `0` or a positive integer |
+| `HEROESDATAPARSER_CDN_CACHE_MAX_UNUSED_DAYS` | `--cdn-cache-max-unused-days` | `0` or a positive integer |
+| `HEROESDATAPARSER_NO_CDN_CACHE` | `--no-cdn-cache` | `true` or `1` to turn off the cache, `false` or `0` to keep it on |
+
+For example, in PowerShell:
+```
+$env:HEROESDATAPARSER_CDN_CACHE_MAX_SIZE = "2048"
+```
+
+- An option on the command line is used over its environment variable.
+- `HEROESDATAPARSER_NO_CDN_CACHE` is used over the other two environment variables, but is ignored if `--cdn-cache-max-size` or `--cdn-cache-max-unused-days` is on the command line.
+- They are ignored if the run does not download files, such as with the `game` storage type, so they can always be set.
+- A value that is not valid is an error.
+
 ## Commands
 ### casc-extract
 ```
