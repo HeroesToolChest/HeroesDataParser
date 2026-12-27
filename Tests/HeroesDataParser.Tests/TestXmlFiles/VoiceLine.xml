@@ -66,6 +66,16 @@
   <CVoiceLine id="AbathurBase_VoiceLine03" parent="Abathur_VoiceLine03Common" />
   <CVoiceLine id="AbathurBase_VoiceLine04" parent="Abathur_VoiceLine04Common" />
   <CVoiceLine id="AbathurBase_VoiceLine05" parent="Abathur_VoiceLine05Common" />
+  <CVoiceLine id="AbathurMecha_VoiceLine01" />
+  <CVoiceLine id="AbathurMecha_VoiceLine02" />
+  <CVoiceLine id="AbathurMecha_VoiceLine03" />
+  <CVoiceLine id="AbathurMecha_VoiceLine04" />
+  <CVoiceLine id="AbathurMecha_VoiceLine05" />
+  <CVoiceLine id="MephistoToys19_VoiceLine01" />
+  <CVoiceLine id="MephistoToys19_VoiceLine02" />
+  <CVoiceLine id="MephistoToys19_VoiceLine03" />
+  <CVoiceLine id="MephistoToys19_VoiceLine04" />
+  <CVoiceLine id="MephistoToys19_VoiceLine05" />
   <CVoiceLine default="1" id="Greymane_VoiceLine01Common" parent="StormVoiceLine01Common">
     <?token id="heroid" type="CHeroLink" value="Greymane"?>
     <AttributeId value="GRE1" />

@@ -18,12 +18,18 @@ public class SkinParser : LoadoutItemParserBase<Skin>
 
         foreach ((_, StormXmlMember item) in stormElement.GetArrayItems("VariationArray"))
         {
-            collectionObject.VariationSkinIds.Add(item.Value.GetString());
+            string value = item.Value.GetString();
+
+            if (StormCatalog.ElementExists("Skin", value))
+                collectionObject.VariationSkinIds.Add(value);
         }
 
         foreach ((_, StormXmlMember item) in stormElement.GetArrayItems("VoiceLineArray"))
         {
-            collectionObject.VoiceLineIds.Add(item.Value.GetString());
+            string value = item.Value.GetString();
+
+            if (StormCatalog.ElementExists("VoiceLine", value))
+                collectionObject.VoiceLineIds.Add(value);
         }
     }
 }

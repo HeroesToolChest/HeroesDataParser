@@ -105,4 +105,34 @@ public class SkinParserTests
         skin.RewardLicenseIds.Should().ContainSingle()
             .And.Contain("Abathur");
     }
+
+    [TestMethod]
+    public void Parse_VariationDoesNotExist_ReturnsOnlyExistingVariations()
+    {
+        // arrange
+        SkinParser skinParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
+
+        // act
+        Skin? skin = skinParser.Parse("TestSkinMissingIds");
+
+        // assert
+        skin.Should().NotBeNull();
+        skin.VariationSkinIds.Should().ContainSingle()
+            .And.Contain("AbathurMechaVar1");
+    }
+
+    [TestMethod]
+    public void Parse_VoiceLineDoesNotExist_ReturnsOnlyExistingVoiceLines()
+    {
+        // arrange
+        SkinParser skinParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
+
+        // act
+        Skin? skin = skinParser.Parse("TestSkinMissingIds");
+
+        // assert
+        skin.Should().NotBeNull();
+        skin.VoiceLineIds.Should().ContainSingle()
+            .And.Contain("AbathurMecha_VoiceLine01");
+    }
 }
