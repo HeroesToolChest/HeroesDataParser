@@ -67,4 +67,35 @@ public class AnnouncerParserTests
         announcer.IsFreePlay.Should().BeTrue();
         announcer.RewardLicenseIds.Should().BeEmpty();
     }
+
+    [TestMethod]
+    public void Parse_GarroshAHasHeroIdAttribute_ReturnsHeroIdAndHyperlinkId()
+    {
+        // arrange
+        AnnouncerPackParser announcerParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
+
+        // act
+        AnnouncerPack? announcer = announcerParser.Parse("GarroshA");
+
+        // assert
+        announcer.Should().NotBeNull();
+        announcer.HeroId.Should().Be("Garrosh");
+        announcer.HyperlinkId.Should().Be("GarroshAnnouncer");
+    }
+
+    [TestMethod]
+    public void Parse_CookHasNoHeroIdAttribute_HeroIdAndHyperlinkIdAreNull()
+    {
+        // arrange
+        AnnouncerPackParser announcerParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
+
+        // act
+        AnnouncerPack? announcer = announcerParser.Parse("Cook");
+
+        // assert
+        announcer.Should().NotBeNull();
+        announcer.AttributeId.Should().Be("COOK");
+        announcer.HeroId.Should().BeNull();
+        announcer.HyperlinkId.Should().BeNull();
+    }
 }

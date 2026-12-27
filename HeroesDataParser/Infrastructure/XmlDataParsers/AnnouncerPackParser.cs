@@ -2,6 +2,9 @@ namespace HeroesDataParser.Infrastructure.XmlDataParsers;
 
 public class AnnouncerPackParser : LoadoutItemParserBase<AnnouncerPack>
 {
+    // stays in the values when the announcer does not have a heroid attribute
+    private const string HeroIdPlaceHolder = "##heroid##";
+
     public AnnouncerPackParser(ILogger<AnnouncerPackParser> logger, IOptions<RootOptions> options, IHeroesStormLoaderService heroesStormLoaderService, IGameStringTextService gameStringTextService)
         : base(logger, options, heroesStormLoaderService, gameStringTextService)
     {
@@ -19,4 +22,17 @@ public class AnnouncerPackParser : LoadoutItemParserBase<AnnouncerPack>
         if (string.IsNullOrEmpty(collectionObject.HeroId) && stormElement.TryGetMemberValue("Hero", out StormXmlValue heroValue))
             collectionObject.HeroId = heroValue.GetString();
     }
+
+    protected override void SetValidatedProperties(AnnouncerPack collectionObject)
+    {
+        base.SetValidatedProperties(collectionObject);
+
+        if (HasHeroIdPlaceHolder(collectionObject.HeroId))
+            collectionObject.HeroId = null;
+
+        if (HasHeroIdPlaceHolder(collectionObject.HyperlinkId))
+            collectionObject.HyperlinkId = null;
+    }
+
+    private static bool HasHeroIdPlaceHolder(string? value) => value is not null && value.Contains(HeroIdPlaceHolder, StringComparison.OrdinalIgnoreCase);
 }
