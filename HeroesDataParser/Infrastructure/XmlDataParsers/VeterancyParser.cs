@@ -121,7 +121,7 @@ public class VeterancyParser : DataParser<Veterancy>
             veterancyModification.VitalMaxValue.Energy = energy;
         }
 
-        if (TryGetIndexedDouble(modificationData, "VitalMaxArray", "Shield", out double shield))
+        if (TryGetIndexedDouble(modificationData, "VitalMaxArray", "Shields", out double shield))
         {
             veterancyModification.VitalMaxValue ??= new();
             veterancyModification.VitalMaxValue.Shield = shield;
@@ -142,7 +142,7 @@ public class VeterancyParser : DataParser<Veterancy>
             veterancyModification.VitalMaxFraction.Energy = energy;
         }
 
-        if (TryGetIndexedDouble(modificationData, "VitalMaxFractionArray", "Shield", out double shield))
+        if (TryGetIndexedDouble(modificationData, "VitalMaxFractionArray", "Shields", out double shield))
         {
             veterancyModification.VitalMaxFraction ??= new();
             veterancyModification.VitalMaxFraction.Shield = shield;
@@ -163,7 +163,7 @@ public class VeterancyParser : DataParser<Veterancy>
             veterancyModification.VitalRegeneration.Energy = energy;
         }
 
-        if (TryGetIndexedDouble(modificationData, "VitalRegenArray", "Shield", out double shield))
+        if (TryGetIndexedDouble(modificationData, "VitalRegenArray", "Shields", out double shield))
         {
             veterancyModification.VitalRegeneration ??= new();
             veterancyModification.VitalRegeneration.Shield = shield;
@@ -184,7 +184,7 @@ public class VeterancyParser : DataParser<Veterancy>
             veterancyModification.VitalRegenerationFraction.Energy = energy;
         }
 
-        if (TryGetIndexedDouble(modificationData, "VitalRegenFractionArray", "Shield", out double shield))
+        if (TryGetIndexedDouble(modificationData, "VitalRegenFractionArray", "Shields", out double shield))
         {
             veterancyModification.VitalRegenerationFraction ??= new();
             veterancyModification.VitalRegenerationFraction.Shield = shield;

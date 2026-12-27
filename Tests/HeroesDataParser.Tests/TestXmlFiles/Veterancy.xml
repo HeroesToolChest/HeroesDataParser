@@ -1092,16 +1092,16 @@
         <DamageDealtFraction index="Splash" value="0.75" />
         <VitalMaxArray index="Life" value="10" />
         <VitalMaxArray index="Energy" value="20" />
-        <VitalMaxArray index="Shield" value="30" />
+        <VitalMaxArray index="Shields" value="30" />
         <VitalMaxFractionArray index="Life" value="0.05"/>
         <VitalMaxFractionArray index="Energy" value="0.15"/>
-        <VitalMaxFractionArray index="Shield" value="0.25"/>
+        <VitalMaxFractionArray index="Shields" value="0.25"/>
         <VitalRegenArray index="Life" value="0.0976" />
         <VitalRegenArray index="Energy" value="0.1976" />
-        <VitalRegenArray index="Shield" value="0.2976" />
+        <VitalRegenArray index="Shields" value="0.2976" />
         <VitalRegenFractionArray index="Life" value="1.0976" />
         <VitalRegenFractionArray index="Energy" value="2.1976" />
-        <VitalRegenFractionArray index="Shield" value="3.2976" />
+        <VitalRegenFractionArray index="Shields" value="3.2976" />
       </Modification>
     </VeterancyLevelArray>
   </CBehaviorVeterancy>
