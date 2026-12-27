@@ -43,7 +43,13 @@ public class MapParser : DataParser<Map>
             SetMapName(map, stormMap);
             SetPreviewImage(map, stormMap);
             SetMinimapImages(map, stormMap);
-            SetMapObjectives(map, stormMap);
+
+            XElement? loadingScreenElement = GetLoadingScreenElement(stormMap);
+            if (loadingScreenElement is not null)
+            {
+                SetLoadingScreenImage(map, loadingScreenElement);
+                SetMapObjectives(map, loadingScreenElement);
+            }
 
             _logger.LogTrace("Parsing map title {MapTitle} complete", id);
 
@@ -55,6 +61,11 @@ public class MapParser : DataParser<Map>
     {
         // Parse method was overridden, so this method is not needed
         return;
+    }
+
+    private static bool IsHidden(XElement frameElement)
+    {
+        return bool.TryParse(frameElement.Element("Visible")?.Attribute("val")?.Value, out bool visibleResult) && !visibleResult;
     }
 
     private static string GetImagePath(string path)
@@ -181,20 +192,20 @@ public class MapParser : DataParser<Map>
         }
     }
 
-    private void SetMapObjectives(Map map, StormMap stormMap)
+    private XElement? GetLoadingScreenElement(StormMap stormMap)
     {
         if (!StormCatalog.TryGetStormLayoutFile(stormMap.LayoutFilePath, out StormFile? layoutStormFile))
         {
             _logger.LogWarning("No StormFile found for {LayoutFilePath}", stormMap.LayoutFilePath);
 
-            return;
+            return null;
         }
 
         if (!HeroesLoader.FileExists(layoutStormFile))
         {
             _logger.LogWarning("No layout file found for {@LayoutStormFile}", layoutStormFile);
 
-            return;
+            return null;
         }
 
         XDocument document = GetLayoutDocument(layoutStormFile);
@@ -203,17 +214,37 @@ public class MapParser : DataParser<Map>
         if (frameElement is null)
         {
             _logger.LogWarning("Could not find the Frame element for {@LayoutStormFile}", layoutStormFile);
-            return;
+            return null;
         }
 
         if (frameElement.Attribute("name")?.Value.Equals(Path.GetFileNameWithoutExtension(stormMap.LayoutLoadingScreenFrame), StringComparison.OrdinalIgnoreCase) is not true)
         {
             _logger.LogWarning("No element found for Frame {LayoutLoadingScreenFrame}", stormMap.LayoutLoadingScreenFrame);
-            return;
+            return null;
         }
 
-        IEnumerable<XElement> mapObjectiveFrames = frameElement.Elements("Frame")
-            .Where(e => e.Attribute("name")?.Value.StartsWith("MapObjective", StringComparison.OrdinalIgnoreCase) is true);
+        return frameElement;
+    }
+
+    // the background set in the layout is used instead of the draft image, which stays if there is none or it could not be found
+    private void SetLoadingScreenImage(Map map, XElement loadingScreenElement)
+    {
+        XElement? backgroundElement = loadingScreenElement.Elements("Frame")
+            .FirstOrDefault(x => x.Attribute("name")?.Value.Equals("BackgroundImage", StringComparison.OrdinalIgnoreCase) is true);
+
+        string? texturePath = GetResolvedTexturePath(backgroundElement?.Element("Texture")?.Attribute("val")?.Value);
+        if (string.IsNullOrEmpty(texturePath) || !StormCatalog.TryGetAssetFile(texturePath, out StormFile? stormAssetFile))
+            return;
+
+        map.LoadingScreenImage = GetImagePath(stormAssetFile.RelativePath);
+        map.LoadingScreenImagePath = CreateImagePath(stormAssetFile);
+    }
+
+    private void SetMapObjectives(Map map, XElement loadingScreenElement)
+    {
+        // some loading screens hide the objectives, which have no data
+        IEnumerable<XElement> mapObjectiveFrames = loadingScreenElement.Elements("Frame")
+            .Where(e => e.Attribute("name")?.Value.StartsWith("MapObjective", StringComparison.OrdinalIgnoreCase) is true && !IsHidden(e));
 
         foreach (XElement mapObjectiveElement in mapObjectiveFrames)
         {

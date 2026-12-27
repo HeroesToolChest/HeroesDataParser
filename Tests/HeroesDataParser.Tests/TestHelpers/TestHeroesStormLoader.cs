@@ -404,11 +404,31 @@ public static class TestHeroesStormLoader
                         S2MAFilePath = "TestS2MAFiles/minimaps.s2ma",
                         S2MVFilePath = "Maps/Test1/Test1.s2mv",
                     },
+                    new StormMap
+                    {
+                        Name = "HiddenObjectives",
+                        MapId = "HiddenObjectives",
+                        MapLink = "Test1",
+                        MapSize = new(100, 100),
+                        NameByLocale = new Dictionary<StormLocale, string>
+                        {
+                            [StormLocale.ENUS] = "HiddenObjectives",
+                        },
+                        LoadingScreenImagePath = string.Empty,
+                        LayoutFilePath = "TestLayoutFiles/HiddenObjectives_Loading.StormLayout",
+                        LayoutLoadingScreenFrame = "ScreenMapLoading_HiddenObjectives",
+                        ReplayPreviewImagePath = string.Empty,
+                        CustomMinimapImagePath = string.Empty,
+                        MinimapHoverImagePath = string.Empty,
+                        S2MAFilePath = "Maps/Test1/Test1.s2ma",
+                        S2MVFilePath = "Maps/Test1/Test1.s2mv",
+                    },
                 ])
                 .AddLayoutFilePaths(
                 [
                     Path.Join("TestLayoutFiles", "AlteracValley_Loading.StormLayout"),
                     Path.Join("TestLayoutFiles", "BattlefieldOfEternity_Loading.StormLayout"),
+                    Path.Join("TestLayoutFiles", "HiddenObjectives_Loading.StormLayout"),
                 ])
                 .AddAssetTexts(
                 [

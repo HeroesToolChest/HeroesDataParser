@@ -165,6 +165,31 @@ public class MapParserTests
     }
 
     [TestMethod]
+    public void Parse_LayoutHasBackgroundImageAndHiddenObjectives_UsesBackgroundImageAndSkipsHiddenObjectives()
+    {
+        // arrange
+        RootOptions rootOptions = new()
+        {
+            CurrentLocale = StormLocale.ENUS,
+        };
+
+        _options.Value.Returns(rootOptions);
+        _gameStringTextService.GetGameStringTextFromId("UI/MapLoadingScreen/HiddenObjectives/Title2").Returns(new GameStringText("Title 2"));
+
+        MapParser mapParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
+
+        // act
+        Map? map = mapParser.Parse("HiddenObjectives");
+
+        // assert
+        map.Should().NotBeNull();
+        map.LoadingScreenImage.Should().Be("test-image2.png");
+        map.LoadingScreenImagePath!.FilePath.Should().EndWith("test-image2.dds");
+        map.MapObjectives.Should().ContainSingle();
+        map.MapObjectives[0].Title!.RawText.Should().Be("Title 2");
+    }
+
+    [TestMethod]
     public void Parse_MpqReplayPreviewInBaseStormAssets_ReturnsMapData()
     {
         // arrange

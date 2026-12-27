@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<Desc>
+  <Frame type="Frame" name="ScreenMapLoading_HiddenObjectives" template="LoadingShared/LoadingTemplate">
+    <Anchor relative="$parent" />
+    <Frame type="Image" name="BackgroundImage">
+      <Texture val="Assets\Textures\test-image2.dds" />
+    </Frame>
+    <Frame type="Frame" name="MapObjective1" template="LoadingShared/MapIconTemplate">
+      <Visible val="false" />
+      <Alpha val="0" />
+    </Frame>
+    <Frame type="Frame" name="MapObjective2">
+      <Visible val="true" />
+      <Frame type="Label" name="ObjectiveTitle">
+        <Text val="@UI/MapLoadingScreen/HiddenObjectives/Title2" />
+      </Frame>
+    </Frame>
+    <Frame type="Frame" name="MapObjective3" template="LoadingShared/MapIconTemplate">
+      <Visible val="False" />
+      <Alpha val="0" />
+    </Frame>
+  </Frame>
+</Desc>
