@@ -17,7 +17,12 @@ public class RewardPortraitParser : StoreItemParserBase<RewardPortrait>
             collectionObject.DescriptionUnearned = GameStringTextService.GetGameStringTextFromId(descriptionUnearnedData.GetString());
 
         if (stormElement.TryGetMemberValue("PortraitPack", out StormXmlValue portraitPackIdData))
-            collectionObject.PortraitPackId = portraitPackIdData.GetString();
+        {
+            string portraitPackId = portraitPackIdData.GetString();
+
+            if (StormCatalog.ElementExists("PortraitPack", portraitPackId))
+                collectionObject.PortraitPackId = portraitPackId;
+        }
 
         if (stormElement.TryGetMemberValue("Hero", out StormXmlValue heroIdData))
             collectionObject.HeroId = heroIdData.GetString();

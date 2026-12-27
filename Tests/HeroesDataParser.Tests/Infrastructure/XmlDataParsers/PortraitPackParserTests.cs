@@ -95,4 +95,33 @@ public class PortraitPackParserTests
         portraitPack.RewardPortraitIds.Should().ContainSingle()
             .And.ContainInOrder("ArthasCrimsonCountHallowsEndPortrait");
     }
+
+    [TestMethod]
+    public void Parse_RewardPortraitIdHasDifferentCase_RewardPortraitIdsIsEmpty()
+    {
+        // arrange
+        PortraitPackParser portraitPackParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
+
+        // act
+        PortraitPack? portraitPack = portraitPackParser.Parse("LiLiNexomaniaPortrait20");
+
+        // assert
+        portraitPack.Should().NotBeNull();
+        portraitPack.Id.Should().Be("LiLiNexomaniaPortrait20");
+        portraitPack.RewardPortraitIds.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public void Parse_RewardPortraitDoesNotExist_RewardPortraitIdsIsEmpty()
+    {
+        // arrange
+        PortraitPackParser portraitPackParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
+
+        // act
+        PortraitPack? portraitPack = portraitPackParser.Parse("MooncakeBadLunarFestivalPortrait");
+
+        // assert
+        portraitPack.Should().NotBeNull();
+        portraitPack.RewardPortraitIds.Should().BeEmpty();
+    }
 }

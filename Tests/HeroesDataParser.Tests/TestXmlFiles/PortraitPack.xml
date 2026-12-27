@@ -22,4 +22,7 @@
   <CPortraitPack id="ArthasCrimsonCountHallowsEndPortrait" parent="HallowsEndPortraitParent">
     <ProductId value="31840" />
   </CPortraitPack>
+  <CPortraitPack id="AbathurToys18Portrait" />
+  <CPortraitPack id="LiLiNexomaniaPortrait20" />
+  <CPortraitPack id="MooncakeBadLunarFestivalPortrait" />
 </PortraitPack>

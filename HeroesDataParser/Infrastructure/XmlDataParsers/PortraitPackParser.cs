@@ -13,7 +13,10 @@ public class PortraitPackParser : StoreItemParserBase<PortraitPack>
     {
         foreach ((_, StormXmlMember item) in stormElement.GetArrayItems("PortraitArray"))
         {
-            collectionObject.RewardPortraitIds.Add(item.Value.GetString());
+            string value = item.Value.GetString();
+
+            if (StormCatalog.ElementExists("Reward", value))
+                collectionObject.RewardPortraitIds.Add(value);
         }
     }
 }

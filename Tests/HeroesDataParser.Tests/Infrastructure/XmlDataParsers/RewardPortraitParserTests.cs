@@ -81,4 +81,33 @@ public class RewardPortraitParserTests
         rewardPortrait.RewardLicenseIds.Should().ContainSingle()
             .And.Contain("AbathurToys18Portrait");
     }
+
+    [TestMethod]
+    public void Parse_PortraitPackIdHasDifferentCase_PortraitPackIdIsNull()
+    {
+        // arrange
+        RewardPortraitParser rewardPortraitParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
+
+        // act
+        RewardPortrait? rewardPortrait = rewardPortraitParser.Parse("LiliNexomaniaPortrait20");
+
+        // assert
+        rewardPortrait.Should().NotBeNull();
+        rewardPortrait.Id.Should().Be("LiliNexomaniaPortrait20");
+        rewardPortrait.PortraitPackId.Should().BeNull();
+    }
+
+    [TestMethod]
+    public void Parse_PortraitPackDoesNotExist_PortraitPackIdIsNull()
+    {
+        // arrange
+        RewardPortraitParser rewardPortraitParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
+
+        // act
+        RewardPortrait? rewardPortrait = rewardPortraitParser.Parse("StukovPortraitPirate");
+
+        // assert
+        rewardPortrait.Should().NotBeNull();
+        rewardPortrait.PortraitPackId.Should().BeNull();
+    }
 }

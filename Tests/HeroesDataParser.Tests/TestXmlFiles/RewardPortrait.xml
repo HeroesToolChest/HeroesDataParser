@@ -49,4 +49,8 @@
     <HyperlinkId value="CaterpillathurPortrait" />
     <License value="35888" />
   </CRewardPortrait>
+  <CRewardPortrait id="AbathurCarbotsPortrait" parent="LootBoxPortraitParent" />
+  <CRewardPortrait id="StukovPortraitPirate" parent="LootBoxPortraitParent" />
+  <CRewardPortrait id="ArthasCrimsonCountHallowsEndPortrait" parent="LootBoxPortraitParent" />
+  <CRewardPortrait id="LiliNexomaniaPortrait20" parent="LootBoxPortraitParent" />
 </RewardPortrait>
