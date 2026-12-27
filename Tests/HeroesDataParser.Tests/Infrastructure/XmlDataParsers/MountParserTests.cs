@@ -64,4 +64,19 @@ public class MountParserTests
         mount.Should().NotBeNull();
         mount.RewardLicenseIds.Should().BeEmpty();
     }
+
+    [TestMethod]
+    public void Parse_VariationDoesNotExist_ReturnsOnlyExistingVariations()
+    {
+        // arrange
+        MountParser mountParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
+
+        // act
+        Mount? mount = mountParser.Parse("TestMountMissingIds");
+
+        // assert
+        mount.Should().NotBeNull();
+        mount.VariationMountIds.Should().ContainSingle()
+            .And.Contain("MountCloudVar1");
+    }
 }

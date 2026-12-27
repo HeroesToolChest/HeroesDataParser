@@ -18,7 +18,10 @@ public class MountParser : LoadoutItemParserBase<Mount>
 
         foreach ((_, StormXmlMember item) in stormElement.GetArrayItems("VariationArray"))
         {
-            collectionObject.VariationMountIds.Add(item.Value.GetString());
+            string value = item.Value.GetString();
+
+            if (StormCatalog.ElementExists("Mount", value))
+                collectionObject.VariationMountIds.Add(value);
         }
     }
 }

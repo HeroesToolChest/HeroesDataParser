@@ -61,6 +61,12 @@
     <ReleaseDate Month="9" Day="5" Year="2017"/>
     <HyperlinkId value="EarthbreakerGrizzly"/>
   </CMount>
+  <CMount id="MountBearRank17BaseVar1" parent="MountBearRank17BaseCommon">
+    <AttributeId value="BEA6"/>
+  </CMount>
+  <CMount id="MountBearRank17BaseVar2" parent="MountBearRank17BaseCommon">
+    <AttributeId value="BEA7"/>
+  </CMount>
   <CRewardMount id="MountBearRank17Base">
     <License value="23823"/>
   </CRewardMount>
@@ -104,5 +110,10 @@
     <ProductId value="23786"/>
     <HyperlinkId value="AzureNimbusCloud"/>
     <Rarity value="Legendary"/>
+  </CMount>
+  <CMount id="TestMountMissingIds">
+    <AttributeId value="TeMi"/>
+    <VariationArray value="MountCloudVar1"/>
+    <VariationArray value="TestMountDoesNotExist"/>
   </CMount>
 </Mount>
