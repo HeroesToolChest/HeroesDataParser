@@ -3,32 +3,32 @@
 [![Release](https://img.shields.io/github/release/HeroesToolChest/HeroesDataParser.svg)](https://github.com/HeroesToolChest/HeroesDataParser/releases/latest)
 [![NuGet](https://img.shields.io/nuget/v/HeroesDataParser.svg)](https://www.nuget.org/packages/HeroesDataParser/)
 
-Heroes Data Parser (HDP) is a .NET command line tool that extracts Heroes of the Storm game data into JSON files, including gamestrings and images.
+Heroes Data Parser (HDP) is a .NET command line tool that extracts the game data of Heroes of the Storm, such as heroes, talents, skins, and maps, into JSON files. It can also extract the images and the text in every language of the game. The data can come from an installed game, a direct download from Blizzard, or already extracted files.
 
 Extracts the following:
- - Heroes (includes images)
- - Units (includes images)  
- - Match Awards (includes images)
- - Hero Skins
- - Mounts
- - Banners
- - Sprays (includes images)
  - Announcer Packs (includes images)
- - Voice Lines (includes images)
- - Portrait Packs
- - Reward Portraits (images involve manual extraction, read [wiki](https://github.com/HeroesToolChest/HeroesDataParser/wiki/Reward-Portrait-Extraction))
- - Reward License IDs
+ - Banners
+ - Boosts
+ - Bundles (includes images)
  - Emoticons (includes images)
  - Emoticon Packs
- - Veterancy data
- - Bundles (includes images)
- - Boosts
+ - Heroes (includes images)
  - Loot Chests
+ - Match Awards (includes images)
+ - Mounts
+ - Portrait Packs
+ - Reward License IDs
+ - Reward Portraits (images involve manual extraction, read [wiki](https://github.com/HeroesToolChest/HeroesDataParser/wiki/Reward-Portrait-Extraction))
+ - Skins
+ - Sprays (includes images)
  - Type Description data (includes images)
+ - Units (includes images)  
+ - Veterancy data
+ - Voice Lines (includes images)
  - Ability Links
  - Maps (includes images)
 
-Visit the [wiki](https://github.com/HeroesToolChest/HeroesDataParser/wiki) for more information.
+See the [wiki](https://github.com/HeroesToolChest/HeroesDataParser/wiki) for what is in each of the created files, and for how to use the data, such as parsing the gamestrings and working out values at any hero level.
 
 ### Other Helpful Repositories
 - [Heroes Data](https://github.com/HeroesToolChest/heroes-data2) contains the data and gamestrings JSON files extracted with HDP for each game version, along with their JSON schema files
