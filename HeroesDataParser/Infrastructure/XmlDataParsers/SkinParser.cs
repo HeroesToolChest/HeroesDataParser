@@ -31,5 +31,10 @@ public class SkinParser : LoadoutItemParserBase<Skin>
             if (StormCatalog.ElementExists("VoiceLine", value))
                 collectionObject.VoiceLineIds.Add(value);
         }
+
+        foreach ((_, StormXmlMember item) in stormElement.GetArrayItems("AdditionalMountCategoryArray"))
+        {
+            collectionObject.MountCategoryIds.Add(item.Value.GetString());
+        }
     }
 }

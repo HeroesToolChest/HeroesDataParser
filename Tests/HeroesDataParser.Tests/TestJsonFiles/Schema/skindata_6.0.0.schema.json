@@ -211,6 +211,12 @@
               "type": "string"
             }
           },
+          "mountCategoryIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "searchText": {
             "type": [
               "string",

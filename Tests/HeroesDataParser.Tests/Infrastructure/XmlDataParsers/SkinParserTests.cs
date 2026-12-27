@@ -107,6 +107,21 @@ public class SkinParserTests
     }
 
     [TestMethod]
+    public void Parse_HasAdditionalMountCategory_ReturnsMountCategoryIds()
+    {
+        // arrange
+        SkinParser skinParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
+
+        // act
+        Skin? skin = skinParser.Parse("ArthasCrimsonCount");
+
+        // assert
+        skin.Should().NotBeNull();
+        skin.MountCategoryIds.Should().ContainSingle()
+            .And.Contain("CountArthasMorphForm");
+    }
+
+    [TestMethod]
     public void Parse_VariationDoesNotExist_ReturnsOnlyExistingVariations()
     {
         // arrange

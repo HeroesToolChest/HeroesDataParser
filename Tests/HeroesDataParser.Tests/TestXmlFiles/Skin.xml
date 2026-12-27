@@ -150,6 +150,11 @@
   <CRewardSkin id="MephistoToys19Var4">
     <License value="51305"/>
   </CRewardSkin>
+  <CSkin id="ArthasCrimsonCount">
+    <AttributeId value="TeAr"/>
+    <AdditionalMountCategoryArray value="CountArthasMorphForm"/>
+    <DefaultMount value="CountArthasMorphForm"/>
+  </CSkin>
   <CSkin id="TestSkinMissingIds">
     <AttributeId value="TeMi"/>
     <VariationArray value="AbathurMechaVar1"/>
