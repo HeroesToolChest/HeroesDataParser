@@ -191,6 +191,111 @@ public class UnitParserTests
     }
 
     [TestMethod]
+    public void Parse_ArmorSetHasMultipleDamageTypes_ReturnsAllDamageTypes()
+    {
+        // arrange - like Alterac Pass' ReaverMinion, which has all the damage types in each armor set
+        string unitId = "ArmorUnit";
+
+        LoadArmorUnit(
+            unitId,
+            """
+            <ArmorSet index="Structure">
+              <ArmorMitigationTable index="Splash" value="75" />
+              <ArmorMitigationTable index="Basic" value="50" />
+              <ArmorMitigationTable index="Ability" value="25" />
+            </ArmorSet>
+            """);
+
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
+
+        // act
+        Unit? unit = unitParser.Parse(unitId);
+
+        // assert
+        unit.Should().NotBeNull();
+        unit.Armor.Should().ContainSingle();
+        unit.Armor[ArmorSet.Structure].BasicArmor.Should().Be(50);
+        unit.Armor[ArmorSet.Structure].AbilityArmor.Should().Be(25);
+        unit.Armor[ArmorSet.Structure].SplashArmor.Should().Be(75);
+    }
+
+    [TestMethod]
+    public void Parse_MultipleArmorSets_ReturnsArmorOfEachArmorSet()
+    {
+        // arrange
+        string unitId = "ArmorUnit";
+
+        LoadArmorUnit(
+            unitId,
+            """
+            <ArmorSet index="Structure">
+              <ArmorMitigationTable index="Splash" value="75" />
+              <ArmorMitigationTable index="Basic" value="70" />
+              <ArmorMitigationTable index="Ability" value="65" />
+            </ArmorSet>
+            """,
+            """
+            <ArmorSet index="Minion">
+              <ArmorMitigationTable index="Basic" value="-50" />
+              <ArmorMitigationTable index="Ability" value="20" />
+            </ArmorSet>
+            """,
+            """
+            <ArmorSet index="Hero">
+              <ArmorMitigationTable index="Basic" value="10" />
+            </ArmorSet>
+            """,
+            """
+            <ArmorSet index="Merc" />
+            """);
+
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
+
+        // act
+        Unit? unit = unitParser.Parse(unitId);
+
+        // assert
+        unit.Should().NotBeNull();
+        unit.Armor.Keys.Should().BeEquivalentTo([ArmorSet.Hero, ArmorSet.Structure, ArmorSet.Minion]); // Merc has no damage types
+        unit.Armor[ArmorSet.Structure].BasicArmor.Should().Be(70);
+        unit.Armor[ArmorSet.Structure].AbilityArmor.Should().Be(65);
+        unit.Armor[ArmorSet.Structure].SplashArmor.Should().Be(75);
+        unit.Armor[ArmorSet.Minion].BasicArmor.Should().Be(-50);
+        unit.Armor[ArmorSet.Minion].AbilityArmor.Should().Be(20);
+        unit.Armor[ArmorSet.Minion].SplashArmor.Should().Be(0);
+        unit.Armor[ArmorSet.Hero].BasicArmor.Should().Be(10);
+        unit.Armor[ArmorSet.Hero].AbilityArmor.Should().Be(0);
+        unit.Armor[ArmorSet.Hero].SplashArmor.Should().Be(0);
+    }
+
+    [TestMethod]
+    public void Parse_ArmorSetIsNotKnown_ReturnsArmorAsUnknown()
+    {
+        // arrange
+        string unitId = "ArmorUnit";
+
+        LoadArmorUnit(
+            unitId,
+            """
+            <ArmorSet index="NewArmorSet">
+              <ArmorMitigationTable index="Basic" value="50" />
+              <ArmorMitigationTable index="Ability" value="25" />
+            </ArmorSet>
+            """);
+
+        UnitParser unitParser = new(_logger, _options, _heroesStormLoaderService, _abilityParser, _gameStringTextService);
+
+        // act
+        Unit? unit = unitParser.Parse(unitId);
+
+        // assert
+        unit.Should().NotBeNull();
+        unit.Armor.Should().ContainSingle();
+        unit.Armor[ArmorSet.Unknown].BasicArmor.Should().Be(50);
+        unit.Armor[ArmorSet.Unknown].AbilityArmor.Should().Be(25);
+    }
+
+    [TestMethod]
     public void Parse_AbathurSymbiote_ReturnsData()
     {
         // arrange
@@ -841,4 +946,14 @@ public class UnitParserTests
         AbilityType = AbilityType.B,
         Tier = AbilityTier.Hearth,
     };
+
+    private void LoadArmorUnit(string unitId, params string[] armorSets)
+    {
+        _heroesStormLoader.LoadCustomMod(new ManualModLoader("armor")
+            .AddElements(
+            [
+                XElement.Parse($"<CUnit id=\"{unitId}\"><ArmorLink value=\"{unitId}Armor\" /></CUnit>"),
+                XElement.Parse($"<CArmor id=\"{unitId}Armor\">{string.Concat(armorSets)}</CArmor>"),
+            ]));
+    }
 }

@@ -327,13 +327,16 @@ public class UnitParser : DataParser<Unit>, IUnitParser
         // <ArmorSet index="Hero">
         foreach ((string type, StormXmlMember typeData) in armorStormElement.GetArrayItems("ArmorSet"))
         {
+            UnitArmor? unitArmor = null;
+
             // <ArmorMitigationTable index="Ability" value="15" />
             foreach ((string damageType, StormXmlMember damageTypeItem) in typeData.GetArrayItems("ArmorMitigationTable"))
             {
                 if (!damageTypeItem.Value.HasValue)
                     continue;
 
-                UnitArmor unitArmor = new();
+                // one for the armor set, which can have an item for each damage type
+                unitArmor ??= new UnitArmor();
 
                 double armorValue = damageTypeItem.Value.GetDouble();
 
@@ -343,16 +346,19 @@ public class UnitParser : DataParser<Unit>, IUnitParser
                     unitArmor.AbilityArmor = armorValue;
                 else if (damageType.Equals("splash", StringComparison.OrdinalIgnoreCase))
                     unitArmor.SplashArmor = armorValue;
+            }
 
-                if (Enum.TryParse(type, true, out ArmorSet armorSet))
-                {
-                    elementObject.Armor[armorSet] = unitArmor;
-                }
-                else
-                {
-                    Logger.LogWarning("Unknown armor set type {ArmorSet}", type);
-                    elementObject.Armor[ArmorSet.Unknown] = unitArmor;
-                }
+            if (unitArmor is null)
+                continue;
+
+            if (Enum.TryParse(type, true, out ArmorSet armorSet))
+            {
+                elementObject.Armor[armorSet] = unitArmor;
+            }
+            else
+            {
+                Logger.LogWarning("Unknown armor set type {ArmorSet}", type);
+                elementObject.Armor[ArmorSet.Unknown] = unitArmor;
             }
         }
     }
