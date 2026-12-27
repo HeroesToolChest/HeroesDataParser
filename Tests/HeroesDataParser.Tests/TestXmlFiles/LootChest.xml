@@ -32,4 +32,8 @@
     <ServerId value="125" />
     <RequiredRewardArray value="LootChestHalloween2018EpicReward" />
   </CLootChest>
+  <CLootChest id="BoostPromoLegendaryChest" parent="BaseLootChest">
+    <Rarity value="Legendary" />
+    <TypeDescription value="##id##" />
+  </CLootChest>
 </LootChest>

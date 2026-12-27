@@ -11,6 +11,12 @@
   <CTypeDescription default="1">
     <RewardIcon TextureSheet="RewardIconSheet" />
   </CTypeDescription>
+  <CTypeDescription id="LootChestCommon">
+    <RewardIcon Index="0" />
+  </CTypeDescription>
+  <CTypeDescription id="LootChestHalloween2018Epic">
+    <RewardIcon Index="41" />
+  </CTypeDescription>
   <CTypeDescription id="LootChestSummer2018Epic">
     <RewardIcon Index="37" />
     <LargeIcon value="@UI/Storm_UI_ProfileDialog_ProgressionReward_Icon_EpicSummerLootChest" />

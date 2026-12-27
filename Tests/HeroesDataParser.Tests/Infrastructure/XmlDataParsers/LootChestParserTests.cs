@@ -79,4 +79,19 @@ public class LootChestParserTests
         lootChest.Rarity.Should().Be(Rarity.Epic);
         lootChest.TypeDescriptionId.Should().Be("LootChestHalloween2018Epic");
     }
+
+    [TestMethod]
+    public void Parse_TypeDescriptionDoesNotExist_TypeDescriptionIdIsNull()
+    {
+        // arrange
+        LootChestParser lootChestParser = new(_logger, _options, _heroesStormLoaderService, _gameStringTextService);
+
+        // act
+        LootChest? lootChest = lootChestParser.Parse("BoostPromoLegendaryChest");
+
+        // assert
+        lootChest.Should().NotBeNull();
+        lootChest.Rarity.Should().Be(Rarity.Legendary);
+        lootChest.TypeDescriptionId.Should().BeNull();
+    }
 }

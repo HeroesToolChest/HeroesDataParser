@@ -21,6 +21,11 @@ public class LootChestParser : DataParser<LootChest>
             elementObject.MaxRerolls = maxRerollsValue;
 
         if (stormElement.TryGetMemberValue("TypeDescription", out StormXmlValue typeDescriptionValue))
-            elementObject.TypeDescriptionId = typeDescriptionValue.GetString();
+        {
+            string typeDescriptionId = typeDescriptionValue.GetString();
+
+            // set to null as the default is an empty string, which would not be left out of the json
+            elementObject.TypeDescriptionId = StormCatalog.ElementExists("TypeDescription", typeDescriptionId) ? typeDescriptionId : null;
+        }
     }
 }
