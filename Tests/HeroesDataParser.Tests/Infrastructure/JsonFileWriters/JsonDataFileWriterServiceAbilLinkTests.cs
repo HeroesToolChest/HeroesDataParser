@@ -45,7 +45,7 @@ public class JsonDataFileWriterServiceAbilLinkTests
 
         File.Exists(expectedFilePath).Should().BeTrue();
 
-        string text = File.ReadAllText(expectedFilePath).ReplaceLineEndings("\n");
+        string text = File.ReadAllText(expectedFilePath);
         text.Should().Be(
             """
             {
@@ -63,7 +63,7 @@ public class JsonDataFileWriterServiceAbilLinkTests
                 "10": "AlarakDiscordStrike"
               }
             }
-            """);
+            """.ReplaceLineEndings("\n"));
 
         using AbilLinkDataDocument document = AbilLinkDataDocument.Load(JsonDocument.Parse(text));
         document.GetAbilLinkId(10).Should().Be("AlarakDiscordStrike");
