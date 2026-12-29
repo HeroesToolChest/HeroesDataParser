@@ -17,7 +17,7 @@
     <RepositoryUrl>https://github.com/HeroesToolChest/HeroesDataParser</RepositoryUrl>
     <PackageReleaseNotes>https://github.com/HeroesToolChest/HeroesDataParser/releases</PackageReleaseNotes>
     <PackageTags>hots heroes-of-the-storm HeroesOfTheStorm blizzard</PackageTags>
-    <Description>Extracts Heroes of the Storm game data into JSON format</Description>
+    <Description>Extracts Heroes of the Storm game data, text, and images into JSON and image files</Description>
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
@@ -27,8 +27,9 @@
   </PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Heroes.Element" Version="1.2.0-alpha.10" />
-		<PackageReference Include="Heroes.StormData" Version="2.0.0-alpha.23" />  
+		<PackageReference Include="Heroes.Element" Version="2.0.0" />
+		<PackageReference Include="Heroes.MpqTool" Version="1.5.1" />
+		<PackageReference Include="Heroes.StormData" Version="2.0.0" />  
 		<PackageReference Include="JsonPatch.Net" Version="5.1.1" />
 		<PackageReference Include="Microsoft.Extensions.Compliance.Redaction" Version="10.11.1" />
 		<PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />
