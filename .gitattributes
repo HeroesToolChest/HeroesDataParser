@@ -3,6 +3,9 @@
 ###############################################################################
 * text=auto
 
+# json files are generated with \n on every platform
+*.json text eol=lf
+
 ###############################################################################
 # Set default behavior for command prompt diff.
 #
