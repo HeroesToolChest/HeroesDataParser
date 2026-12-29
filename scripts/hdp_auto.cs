@@ -8,6 +8,8 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 
 const string VersionFile = ".version.json";
+const string CreateFullScript = "heroesdata_create_full.cs";
+const string CreatePatchScript = "heroesdata_create_patch.cs";
 
 if (args.Length < 8)
 {
@@ -74,6 +76,14 @@ if (hotsVersion == "unknown")
     return 1;
 }
 
+// checked before the extraction, since the extraction takes a while
+if (jsonCreate == "patch")
+{
+    int exitCode = await ExecuteScript(CreatePatchScript, outputDirectory, heroesdataDirectory, hotsVersion, args[6], "true");
+    if (exitCode != 0)
+        return exitCode;
+}
+
 string outputHeroesVersionDirectory = Path.Combine(outputDirectory, $"heroes_{hotsVersion}"); // subdirectory for the output
 string versionFile = Path.Combine(heroesdataDirectory, VersionFile);
 
@@ -137,13 +147,13 @@ else if (hdpExitCode != 0)
 
 if (jsonCreate == "full")
 {
-    int exitCode = await ExecuteHeroesDataCreateFull($"{outputHeroesVersionDirectory} {heroesdataDirectory} {hotsVersion} {args[6]}");
+    int exitCode = await ExecuteScript(CreateFullScript, outputHeroesVersionDirectory, heroesdataDirectory, hotsVersion, args[6]);
     if (exitCode != 0)
         return exitCode;
 }
 else if (jsonCreate == "patch")
 {
-    int exitCode = await ExecuteHeroesDataCreatePatch($"{outputHeroesVersionDirectory} {heroesdataDirectory} {hotsVersion} {args[6]}");
+    int exitCode = await ExecuteScript(CreatePatchScript, outputHeroesVersionDirectory, heroesdataDirectory, hotsVersion, args[6]);
     if (exitCode != 0)
         return exitCode;
 }
@@ -168,9 +178,18 @@ Console.WriteLine($"- latest full: {versionJsonNode["latest-full"]!.GetValue<str
 Console.WriteLine($"- date: {versionJsonNode["date"]!.GetValue<string>()}");
 
 // copy the images to the heroesimages repo
-Console.WriteLine($"Copying images to heroesimages repo...");
-MoveDirectory(Path.Combine(outputHeroesVersionDirectory, "images"), heroesimagesDirectory); 
-Console.WriteLine($"Copied images to: {heroesimagesDirectory}");   
+string outputImagesDirectory = Path.Combine(outputHeroesVersionDirectory, "images");
+if (Directory.Exists(outputImagesDirectory))
+{
+    Console.WriteLine($"Copying images to heroesimages repo...");
+    MoveDirectory(outputImagesDirectory, heroesimagesDirectory);
+    Console.WriteLine($"Copied images to: {heroesimagesDirectory}");
+}
+else
+{
+    // the images are not enabled in the root options
+    Console.WriteLine($"Warning: '{outputImagesDirectory}' does not exist, no images to copy");
+}
 
 if (hasHdpWarnings)
     Console.WriteLine("Hdp auto done, with warnings: some data items or images are missing, see the HDP result summary above.");
@@ -218,43 +237,15 @@ async Task<int> ExecuteHDPNoCapture(string arguments)
     return process.ExitCode;
 }
 
-static async Task<int> ExecuteHeroesDataCreateFull(string arguments)
+// runs another script that is in the current directory, using dotnet since only Linux and macOS can start a .cs file
+static async Task<int> ExecuteScript(string scriptName, params string[] arguments)
 {
-    Process process = new()
+    using Process process = Process.Start(new ProcessStartInfo("dotnet", ["run", "--file", scriptName, "--", .. arguments])
     {
-        StartInfo = new ProcessStartInfo
-        {
-            FileName = "./heroesdata_create_full.cs",
-            Arguments = arguments,
-            RedirectStandardOutput = false,
-            RedirectStandardError = false,
-            UseShellExecute = false,
-            CreateNoWindow = true
-        }
-    };
+        UseShellExecute = false,
+        CreateNoWindow = true,
+    })!;
 
-    process.Start();
-    await process.WaitForExitAsync();
-
-    return process.ExitCode;
-}
-
-static async Task<int> ExecuteHeroesDataCreatePatch(string arguments)
-{
-    Process process = new()
-    {
-        StartInfo = new ProcessStartInfo
-        {
-            FileName = "./heroesdata_create_patch.cs",
-            Arguments = arguments,
-            RedirectStandardOutput = false,
-            RedirectStandardError = false,
-            UseShellExecute = false,
-            CreateNoWindow = true
-        }
-    };
-
-    process.Start();
     await process.WaitForExitAsync();
 
     return process.ExitCode;

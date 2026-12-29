@@ -36,6 +36,12 @@ string heroesdataVersionGameStringMapsDirectory = Path.Combine(heroesdataVersion
 
 Console.WriteLine("Creating new version full...");
 
+if (!Directory.Exists(outputGameStringDirectory))
+{
+    Console.WriteLine($"Error: '{outputGameStringDirectory}' does not exist. The gamestrings need to be in their own files, use the HDP option '--localized-text extract'.");
+    return 1;
+}
+
 // get HeroesDataParser version, done first so that nothing is copied if it fails
 Console.Write("HDP version: ");
 (string version, int versionExitCode) = await ExecuteHDP("--version");

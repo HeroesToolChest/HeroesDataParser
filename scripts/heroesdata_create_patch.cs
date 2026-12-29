@@ -17,7 +17,7 @@ const string PrevDirectory = "prev"; // temp directory for patching up
 
 if (args.Length < 4)
 {
-    Console.Error.WriteLine("Usage: <output_directory> <heroesdata_directory> <new_version_name> <use_tool>");
+    Console.Error.WriteLine("Usage: <output_directory> <heroesdata_directory> <new_version_name> <use_tool> [check_only]");
     return 1;
 }
 
@@ -25,6 +25,7 @@ string outputDirectory = args[0];
 string heroesdataDirectory = args[1]; // heroesdata directory in heroes-data2 repository
 string newVersionName = args[2]; // e.g 2.55.16.96881
 bool useTool = args[3] == "true" || args[3] == "True" || args[3] == "1"; // whether to use the hdp global tool or not
+bool checkOnly = args.Length > 4 && (args[4] == "true" || args[4] == "True" || args[4] == "1"); // only check if a patch can be created with this HDP version, the output directory is not used
 
 string outputDataDirectory = Path.Combine(outputDirectory, DataDirectory);
 string outputDataMapsDirectory = Path.Combine(outputDirectory, DataDirectory, MapsDirectory);
@@ -86,13 +87,62 @@ if (latestFullIndex > latestIndex)
     return 1;
 }
 
+// a skipped version has no files, so the patch is created from the last version that was extracted
+int latestExtractedIndex = latestIndex;
+HdpJsonFile hdpJsonFile = ReadHdpJsonFile(versionsDirectories[latestExtractedIndex]);
+
+while (hdpJsonFile.Extracted is false && latestExtractedIndex > latestFullIndex)
+{
+    Console.WriteLine($"Version '{versionsDirectories[latestExtractedIndex]}' is not extracted, using the version before it");
+
+    latestExtractedIndex--;
+    hdpJsonFile = ReadHdpJsonFile(versionsDirectories[latestExtractedIndex]);
+}
+
+if (hdpJsonFile.Extracted is false)
+{
+    Console.WriteLine($"Error: 'latest-full' version '{latestFullDirectory}' is not extracted");
+    return 1;
+}
+
+string latestExtractedDirectory = versionsDirectories[latestExtractedIndex];
+
+// get HeroesDataParser version
+Console.Write("HDP version: ");
+string version = (await ExecuteHDP("--version")).TrimEnd('\r', '\n');
+
+// Another major version can have other properties in the files. When the existing versions are patched up, HDP writes the files with its own properties,
+// so the patch would be created from files that are different from the published ones, and could not be applied to them.
+if (version.Split('.')[0] != hdpJsonFile.Hdp.Split('.')[0])
+{
+    Console.WriteLine($"Error: A patch cannot be created with HDP {version}, since the latest version '{latestExtractedDirectory}' was created with HDP {hdpJsonFile.Hdp}. Use 'full' instead.");
+    return 1;
+}
+
+if (checkOnly)
+    return 0;
+
+if (!Directory.Exists(outputGameStringDirectory))
+{
+    Console.WriteLine($"Error: '{outputGameStringDirectory}' does not exist. The gamestrings need to be in their own files, use the HDP option '--localized-text extract'.");
+    return 1;
+}
+
+// a file that is not in the latest version has nothing to create a patch from
+List<string> newKeys = GetNewKeys(hdpJsonFile);
+if (newKeys.Count > 0)
+{
+    Console.WriteLine($"Error: A patch cannot be created, since the latest version '{latestExtractedDirectory}' does not have: {string.Join(", ", newKeys)}. Use 'full' instead.");
+    return 1;
+}
+
 // the source directory for the original files to patch up from, either the heroesdata root directory if no patching up needed, or the output 'prev' directory after patching up
 string rootDirectory = heroesdataDirectory;
 bool isPatchedUp = false;
 
-// check if needing to patch up from latest-full to latest
+// check if needing to patch up from latest-full to the latest extracted
 // patches up the existing heroesdata and creates the patched files in the output 'prev' directory
-if (latestFullIndex < latestIndex)
+if (latestFullIndex < latestExtractedIndex)
 {
     // seed 'prev' with copies of the latest-full data and gamestrings files
     string heroesdataLatestFullDirectory = Path.Combine(heroesdataDirectory, latestFullDirectory);
@@ -101,7 +151,7 @@ if (latestFullIndex < latestIndex)
     CopyDirectory(Path.Combine(heroesdataLatestFullDirectory, DataDirectory), Path.Combine(prevLatestFullDirectory, DataDirectory));
     CopyDirectory(Path.Combine(heroesdataLatestFullDirectory, GameStringsDirectory), Path.Combine(prevLatestFullDirectory, GameStringsDirectory));
 
-    for (int i = latestFullIndex + 1; i < latestIndex + 1; i++)
+    for (int i = latestFullIndex + 1; i < latestExtractedIndex + 1; i++)
     {
         Console.WriteLine($"Applying patch version (to root): {versionsDirectories[i]}");
 
@@ -112,10 +162,6 @@ if (latestFullIndex < latestIndex)
     isPatchedUp = true;
     rootDirectory = outputPrevDirectory;
 }
-
-
-string hdpJsonFilePath = Path.Combine(heroesdataDirectory, latestDirectory, HdpJsonFile);
-HdpJsonFile hdpJsonFile = JsonSerializer.Deserialize<HdpJsonFile>(File.ReadAllText(hdpJsonFilePath))!;
 
 // for .hdp.json
 Dictionary<string, object> dataFileNamesByKey = [];
@@ -203,16 +249,12 @@ await CopyOverMapFiles(outputGameStringMapsDirectory, heroesdataVersionGameStrin
     return null;
 });
 
-// get HeroesDataParser version
-Console.Write("HDP version: ");
-string version = await ExecuteHDP("--version");
-
 // create .hdp.json file
 HdpJsonFile hdpJson = new()
 {
-    Hdp = version.TrimEnd('\r', '\n'),
+    Hdp = version,
     Json = "patch",
-    DependsOn = latestDirectory,
+    DependsOn = latestExtractedDirectory,
     RootVersion = latestFullDirectory,
     Extracted = true,
     Files = new HdpJsonFiles
@@ -248,6 +290,36 @@ Console.WriteLine("Done.");
 
 return 0;
 
+HdpJsonFile ReadHdpJsonFile(string versionName)
+{
+    return JsonSerializer.Deserialize<HdpJsonFile>(File.ReadAllText(Path.Combine(heroesdataDirectory, versionName, HdpJsonFile)))!;
+}
+
+// the .hdp.json keys of the output files that the latest version does not have
+List<string> GetNewKeys(HdpJsonFile latestHdpJsonFile)
+{
+    List<string> keys = [];
+
+    foreach (string filePath in Directory.EnumerateFiles(outputDataDirectory, "*.json"))
+    {
+        if (TryGetKeyFromDataFileName(Path.GetFileName(filePath), out string? dataType) && !latestHdpJsonFile.Files.Data.ContainsKey(dataType))
+            keys.Add(dataType);
+    }
+
+    foreach (string filePath in Directory.EnumerateFiles(outputGameStringDirectory, "*.json"))
+    {
+        if (!TryGetKeysFromGameStringFileName(Path.GetFileNameWithoutExtension(filePath), out string? locale, out string? mapdata))
+            continue;
+
+        string key = string.IsNullOrWhiteSpace(mapdata) ? locale : $"{mapdata}|{locale}";
+
+        if (!latestHdpJsonFile.Files.GameStrings.ContainsKey(key))
+            keys.Add(key);
+    }
+
+    return keys;
+}
+
 async Task CreateGameStringPatchFile(string newGameStringJsonFilePath, string gamestringLocaleFileName)
 {
     string latestGameStringLocaleFilePath = Path.Combine(rootDirectory, latestFullDirectory, GameStringsDirectory, gamestringLocaleFileName);
@@ -258,6 +330,12 @@ async Task CreateGameStringPatchFile(string newGameStringJsonFilePath, string ga
 async Task CopyOverMapFiles(string outputMapsDirectory, string heroesdataMapsDirectory, Dictionary<string, object> fileNamesByKey, Func<string, string?> getKey)
 {
     SortedDictionary<string, object> patchFilesByBattleground = [];
+
+    if (!Directory.Exists(outputMapsDirectory))
+    {
+        Console.WriteLine($"Warning: '{outputMapsDirectory}' does not exist, skipping map files");
+        return;
+    }
 
     IEnumerable<string> battlegroundDirectories = Directory.EnumerateDirectories(outputMapsDirectory);
 
@@ -304,9 +382,7 @@ async Task PatchUp(string sourceDirectory, string sourceVersionName, string targ
     string sourceVersionDirectory = Path.Combine(sourceDirectory, sourceVersionName);
     string heroesdataTargetVersionDirectory = Path.Combine(heroesdataDirectory, targetVersionName);
 
-    string hdpJsonTargetFilePath = Path.Combine(heroesdataTargetVersionDirectory, HdpJsonFile);
-
-    HdpJsonFile hdpJsonTargetFile = JsonSerializer.Deserialize<HdpJsonFile>(File.ReadAllText(hdpJsonTargetFilePath))!;
+    HdpJsonFile hdpJsonTargetFile = ReadHdpJsonFile(targetVersionName);
 
     Console.WriteLine($"Patching up from version '{sourceVersionName}' to '{targetVersionName}'...");
 
@@ -363,14 +439,15 @@ async Task ApplyGameStringPatchUp(string sourceGameStringsDirectory, string sour
             continue;
         }
 
-        string gamestringPatchFileName;
+        string key = string.IsNullOrWhiteSpace(mapdata) ? locale : $"mapdata|{locale}";
 
-        if (!string.IsNullOrWhiteSpace(mapdata))
-            gamestringPatchFileName = hdpJsonTargetFile.Files.GameStrings[$"mapdata|{locale}"].ToString()!;
-        else
-            gamestringPatchFileName = hdpJsonTargetFile.Files.GameStrings[locale].ToString()!;
+        if (!hdpJsonTargetFile.Files.GameStrings.TryGetValue(key, out object? gamestringPatchFileName))
+        {
+            Console.WriteLine($"Error: key '{key}' not found in target .hdp.json");
+            continue;
+        }
 
-        await ExecuteHDP($"json-patch apply \"{originalFilePath}\" \"{Path.Combine(targetGameStringsDirectory, gamestringPatchFileName)}\" -o \"{Path.Combine(outputPrevDirectory, sourceVersionName, GameStringsDirectory)}\"");
+        await ExecuteHDP($"json-patch apply \"{originalFilePath}\" \"{Path.Combine(targetGameStringsDirectory, gamestringPatchFileName.ToString()!)}\" -o \"{Path.Combine(outputPrevDirectory, sourceVersionName, GameStringsDirectory)}\"");
 
         File.Delete(originalFilePath);
     }

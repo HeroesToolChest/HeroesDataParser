@@ -32,6 +32,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="Scripts\FakeHeroesDataParser.cs" />
+    <None Include="Scripts\FakeHeroesDataParser.cs" Link="scripts\FakeHeroesDataParser.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\scripts\*.cs" Link="scripts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
   </ItemGroup>
   
