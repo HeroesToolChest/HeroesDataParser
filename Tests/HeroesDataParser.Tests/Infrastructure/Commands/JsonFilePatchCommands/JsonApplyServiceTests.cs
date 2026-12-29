@@ -164,7 +164,7 @@ public class JsonApplyServiceTests
         isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("JSON patch applied successfully");
 
-        string patchedText = File.ReadAllText(outputFilePath).ReplaceLineEndings("\n");
+        string patchedText = File.ReadAllText(outputFilePath);
         string comparedToText = File.ReadAllText(Path.Combine("TestJsonFiles", "announcerpackdata_96477_enus_patched_map.json")).ReplaceLineEndings("\n");
 
         patchedText.Should().BeEquivalentTo(comparedToText);
@@ -195,7 +195,7 @@ public class JsonApplyServiceTests
         isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("JSON patch applied successfully");
 
-        string patchedText = File.ReadAllText(outputFilePath).ReplaceLineEndings("\n");
+        string patchedText = File.ReadAllText(outputFilePath);
         string comparedToText = File.ReadAllText(Path.Combine("TestJsonFiles", "abillinkdata_97407_patched_map.json")).ReplaceLineEndings("\n");
 
         patchedText.Should().Be(comparedToText.TrimEnd('\n'));
@@ -227,7 +227,7 @@ public class JsonApplyServiceTests
         isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("JSON patch applied successfully");
 
-        string patchedText = File.ReadAllText(outputFilePath).ReplaceLineEndings("\n");
+        string patchedText = File.ReadAllText(outputFilePath);
         string comparedToText = File.ReadAllText(Path.Combine("TestJsonFiles", "gamestrings_96477_enus_patched_map.json")).ReplaceLineEndings("\n");
 
         patchedText.Should().BeEquivalentTo(comparedToText);
@@ -298,7 +298,7 @@ public class JsonApplyServiceTests
         isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("JSON patch applied successfully");
 
-        string patchedText = File.ReadAllText(outputFilePath).ReplaceLineEndings("\n");
+        string patchedText = File.ReadAllText(outputFilePath);
         string comparedToText = File.ReadAllText(Path.Combine("TestJsonFiles", "bundledata_97407_patched.json")).ReplaceLineEndings("\n");
 
         patchedText.Should().BeEquivalentTo(comparedToText);
@@ -329,7 +329,7 @@ public class JsonApplyServiceTests
         isSuccessful.Should().BeTrue();
         _console.Output.Should().Contain("JSON patch applied successfully");
 
-        string patchedText = File.ReadAllText(outputFilePath).ReplaceLineEndings("\n");
+        string patchedText = File.ReadAllText(outputFilePath);
         string comparedToText = File.ReadAllText(Path.Combine("TestJsonFiles", "herodata_97407_patched.json")).ReplaceLineEndings("\n");
 
         patchedText.Should().BeEquivalentTo(comparedToText);

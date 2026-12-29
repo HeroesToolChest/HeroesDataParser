@@ -6,7 +6,8 @@ public static class FileCompare
     {
         File.Exists(createdFilePath).Should().BeTrue();
 
-        string newFileContent = File.ReadAllText(createdFilePath).ReplaceLineEndings("\n");
+        // the line endings are left as they are, the created files must always use \n
+        string newFileContent = File.ReadAllText(createdFilePath);
         string comparedToText = File.ReadAllText(testAgainstFilePath).ReplaceLineEndings("\n");
 
         newFileContent.Should().Be(comparedToText);

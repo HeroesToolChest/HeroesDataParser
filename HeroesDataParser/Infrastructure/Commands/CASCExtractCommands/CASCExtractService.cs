@@ -18,6 +18,7 @@ public class CASCExtractService : ICASCExtractService
     private readonly JsonSerializerOptions _jsonSerializerOptions = new()
     {
         WriteIndented = true,
+        NewLine = "\n",
     };
 
     public CASCExtractService(

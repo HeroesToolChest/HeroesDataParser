@@ -1,4 +1,4 @@
-﻿namespace HeroesDataParser.Tests;
+namespace HeroesDataParser.Tests;
 
 [TestClass]
 public class AssemblyHooks

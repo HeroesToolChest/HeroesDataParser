@@ -370,6 +370,7 @@ public class JsonSchemaExporterService : IJsonSchemaExporterService
         {
             Indented = _options.JsonIndent,
             Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+            NewLine = "\n",
         });
 
         schema.WriteTo(writer, _jsonSerializerOptions);

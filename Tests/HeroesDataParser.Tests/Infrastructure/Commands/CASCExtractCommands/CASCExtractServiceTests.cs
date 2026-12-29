@@ -573,6 +573,24 @@ public class CASCExtractServiceTests
     }
 
     [TestMethod]
+    public async Task TryCreateInfoFile_Version_WritesInfoFileWithLineFeedsOnly()
+    {
+        // arrange
+        string outputDirectory = CreateTempOutputDirectory();
+        CASCExtractService service = CreateService(new CASCExtractOptions());
+
+        // act
+        bool result = await service.TryCreateInfoFile(outputDirectory, new HeroesDataVersion(2, 57, 1, 98858, false));
+
+        // assert
+        result.Should().BeTrue();
+
+        string infoFileContent = File.ReadAllText(CASCExtractService.GetInfoFilePath(outputDirectory));
+        infoFileContent.Should().Contain("\n");
+        infoFileContent.Should().NotContain("\r");
+    }
+
+    [TestMethod]
     public async Task TryCreateInfoFile_VersionWithExistingFile_ReplacesIt()
     {
         // arrange
