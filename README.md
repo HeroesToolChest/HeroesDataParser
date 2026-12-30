@@ -28,7 +28,7 @@ Extracts the following:
  - Ability Links
  - Maps (includes images)
 
-See the [wiki](https://github.com/HeroesToolChest/HeroesDataParser/wiki) for what is in each of the created files, and for how to use the data, such as parsing the gamestrings and working out values at any hero level.
+See the [wiki](https://github.com/HeroesToolChest/HeroesDataParser/wiki) for what is in each of the created files, and for how to use the data, such as parsing the gamestrings and calculating values at any hero level.
 
 ### Other Helpful Repositories
 - [Heroes Data](https://github.com/HeroesToolChest/heroes-data2) contains the data and gamestrings JSON files extracted with HDP for each game version, along with their JSON schema files
@@ -322,14 +322,14 @@ In `RawText` and `ColoredTextWithScaling`, the scaling info is in a custom const
 
 Which format to use:
 - `RawText` is recommended, as it keeps everything that the other formats remove. It can be converted to any of them later with the [`gamestring-text format`](#gamestring-text-format) command, or with a custom parser.
-- `ColoredText` is also recommended, as it is the ingame format. With the tags parsed and each level expression (see below) replaced by its value, it is what appears ingame for text and tooltips.
+- `ColoredText` is also recommended, as it is the in-game format. With the tags parsed and each level expression (see below) replaced by its value, it is what appears in game for text and tooltips.
 
 The XML tags, such as `<c>` for colors and `<s>` for styles, need to be parsed to display the text. See [Parsing GameStrings](https://github.com/HeroesToolChest/HeroesDataParser/wiki/Parsing-GameStrings) for tips.
 
 #### Level expressions
-In all of the formats, a value that changes with the hero's level is written as a level expression, `{{value:formula:precision}}`:
+In all of the formats, a value that scales with the hero's level is written as a level expression, `{{value:formula:precision}}`:
 - `value` - the value that the tooltip shows at level 0
-- `formula` - how to work out the value at any level
+- `formula` - how to calculate the value at any level
 - `precision` - the number of decimal places to round the result of the formula to
 
 See [Scaled Values at a Level](https://github.com/HeroesToolChest/HeroesDataParser/wiki/Scaled-Values-at-a-Level) for how to use them. If the formula is not known, only the value is written. To always write only the value, use [`--gs-remove-level-expressions`](#--gs-remove-level-expressions).
@@ -549,7 +549,7 @@ OPTIONS:
         --cdn-cache-max-size <SIZE>                      Most MiB (1024 x 1024 bytes) the cdn-cache directory keeps, deleting the least recently used files, 0 for no limit
         --cdn-cache-max-unused-days <DAYS>               Days a file in the cdn-cache directory can go unused before it is deleted, 0 for no limit
 ```
-Extracts the game files as they are. The extracted files can be used by the root command with the `mods` [storage type](#storage-type), or viewed on their own.
+Extracts the raw game files, without parsing or converting them. The extracted files can be used by the root command with the `mods` [storage type](#storage-type), or viewed on their own.
 
 The [`--storage-path`](#-s---storage-path), [`--download-ptr`](#--download-ptr), and [CDN cache](#--no-cdn-cache---cdn-cache-max-size---cdn-cache-max-unused-days) options work the same as for the root command, except that the CDN cache options can also be used with the `game` storage type. The `mods` storage type cannot be used.
 
