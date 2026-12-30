@@ -43,12 +43,12 @@
 		<PackageReference Include="Serilog.Sinks.Async" Version="2.2.0" />
 		<PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
 		<PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
-		<PackageReference Include="Spectre.Console" Version="0.57.2" />
+		<PackageReference Include="Spectre.Console" Version="0.58.0" />
 		<PackageReference Include="Spectre.Console.Analyzer" Version="1.0.1-preview.0.1">
 		  <PrivateAssets>all</PrivateAssets>
 		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
-		<PackageReference Include="Spectre.Console.Cli" Version="0.57.2" />
+		<PackageReference Include="Spectre.Console.Cli" Version="0.58.0" />
 		<PackageReference Include="StyleCop.Analyzers" Version="1.4.47-beta">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
