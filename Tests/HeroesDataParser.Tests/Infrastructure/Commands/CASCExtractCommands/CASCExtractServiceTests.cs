@@ -518,11 +518,9 @@ public class CASCExtractServiceTests
     }
 
     [TestMethod]
+    [OSCondition(OperatingSystems.Windows)] // drives are Windows only
     public void IsPathInDirectory_FileOnAnotherDrive_ReturnsFalse()
     {
-        if (!OperatingSystem.IsWindows())
-            Assert.Inconclusive("Drives are Windows only.");
-
         // arrange
         string directory = @"C:\out";
 
@@ -676,11 +674,9 @@ public class CASCExtractServiceTests
     }
 
     [TestMethod]
+    [OSCondition(OperatingSystems.Windows)] // only Windows refuses to delete a file that is open
     public async Task TryDeleteExistingInfoFile_FileThatCannotBeDeleted_KeepsItAndReturnsFalse()
     {
-        if (!OperatingSystem.IsWindows())
-            Assert.Inconclusive("Only Windows refuses to delete a file that is open.");
-
         // arrange
         string outputDirectory = CreateTempOutputDirectory();
         string infoFilePath = CASCExtractService.GetInfoFilePath(outputDirectory);

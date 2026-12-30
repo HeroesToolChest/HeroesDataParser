@@ -132,7 +132,8 @@ public class PortraitExtractAutoCommandTests
     }
 
     [TestMethod]
-    public async Task PortraitExtractAutoCommand_NoCacheDirectory_ExecutesSuccessfully()
+    [OSCondition(OperatingSystems.Linux)] // there is no default cache directory on Linux
+    public async Task PortraitExtractAutoCommand_NoCacheDirectory_ReturnsError()
     {
         // arrange
         PortraitExtractAutoOptions portraitExtractAutoOptions = new();
@@ -151,11 +152,8 @@ public class PortraitExtractAutoCommandTests
         TestContext.CancellationToken);
 
         // assert
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-        {
-            result.ExitCode.Should().Be(1);
-            result.Output.Should().Contain("Could not find");
-        }
+        result.ExitCode.Should().Be(1);
+        result.Output.Should().Contain("Could not find");
     }
 
     [TestMethod]

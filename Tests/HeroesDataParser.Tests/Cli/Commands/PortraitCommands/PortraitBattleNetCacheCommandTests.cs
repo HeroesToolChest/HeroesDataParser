@@ -1,4 +1,4 @@
-﻿namespace HeroesDataParser.Cli.Commands.PortraitCommands.Tests;
+namespace HeroesDataParser.Cli.Commands.PortraitCommands.Tests;
 
 [TestClass]
 public class PortraitBattleNetCacheCommandTests
@@ -72,7 +72,8 @@ public class PortraitBattleNetCacheCommandTests
     }
 
     [TestMethod]
-    public async Task PortraitBattleNetCacheCommand_NoCacheDirectory_ExecutesSuccessfully()
+    [OSCondition(OperatingSystems.Linux)] // there is no default cache directory on Linux
+    public async Task PortraitBattleNetCacheCommand_NoCacheDirectory_ReturnsError()
     {
         // arrange
         PortraitBattleNetCacheOptions portraitBattleNetCacheOptions = new();
@@ -89,11 +90,8 @@ public class PortraitBattleNetCacheCommandTests
         TestContext.CancellationToken);
 
         // assert
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-        {
-            result.ExitCode.Should().Be(1);
-            result.Output.Should().Contain("Could not find");
-        }
+        result.ExitCode.Should().Be(1);
+        result.Output.Should().Contain("Could not find");
     }
 
     [TestMethod]
