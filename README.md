@@ -163,7 +163,7 @@ Specifies where to load the game data from.
 
 If the game is installed, `game` is the simplest to use. With `online`, the downloaded files are kept for later runs (see [Logs and CDN Cache](#logs-and-cdn-cache)).
 
-For `mods`, the image files (`.dds`) must also be extracted, even if only the data is needed. Otherwise, the image file names will be missing from the data JSON files.
+For `mods`, the image files (`.dds`) are not required to extract the data. However, without them, the image file names will be missing from the data JSON files.
 
 ## Options
 ### -s, --storage-path
@@ -562,7 +562,15 @@ mods -s "D:\extracted\mods" -e all
 #### Filters
 By default, all files are extracted. Use `-i, --include-filter` to select which files to extract and `-e, --exclude-filter` to leave files out. Both can be specified multiple times, and a file that matches both is left out.
 
+> [!WARNING]
+> The default include filter (`**/*`) extracts about 1.2 million files, which is more than 50 GiB.
+
 The filters are [glob patterns](https://learn.microsoft.com/en-us/dotnet/core/extensions/file-globbing#pattern-formats) that are matched against the whole file path, which starts with `mods/` (e.g. `mods/core.stormmod/base.stormdata/gamedata.xml`). They are case-insensitive.
+
+Example that extracts only the English gamestrings:
+```
+casc-extract online -i "**/enus.stormdata/**/gamestrings.txt"
+```
 
 For the files needed by the root command, use both of these include filters:
 
@@ -584,19 +592,12 @@ For the files needed by the root command, use both of these include filters:
 **/documentinfo
 ```
 
-Example that downloads the English gamestrings:
-```
-casc-extract online -i "**/enus.stormdata/**/gamestrings.txt"
-```
-
 #### Missing files
 The game only installs some files, such as voices and some of the images, for its speech language. With the `game` storage type, the selected files that are not installed are downloaded from Blizzard's servers and kept in the [CDN cache](#logs-and-cdn-cache). The Heroes of the Storm directory is not changed.
 
-For the filters `:hdp:` and `**/*.dds`, this is about 180 MiB. Without any filters, the voices of all the other languages are also downloaded, which is more than 20 GiB and can take a very long time.
+With the filters `:hdp:` and `**/*.dds`, most of the files are already installed and only about 180 MiB is downloaded. Without any filters, the voices of all the other languages are also downloaded, which is more than 20 GiB and can take a very long time.
 
 Use `--no-download-missing` to not download anything and skip the missing files. The root command does not need the missing images, so the extracted files can still be used.
-
-Without this option, a missing file that could not be downloaded, such as when there is no connection, is reported as failed and the exit code is `1`. All the installed files are still extracted.
 
 Example that extracts only the installed files:
 ```
@@ -657,7 +658,7 @@ The files keep their directory structure and names, and files that already exist
 
 The filter and flatten options work the same as in the `casc-extract` command (see [Filters](#filters) and [Flatten](#flatten)), except that there is no `:hdp:` shorthand.
 
-A file with no known name is extracted as `unknown_` followed by its number (e.g. `unknown_0012`). Encrypted files are not supported and are reported as failed. Both are rare.
+A file with no known name is extracted as `unknown_` followed by its number (e.g. `unknown_0012`).
 
 Example that extracts a replay to a `my replay` directory in the current directory:
 ```
